@@ -32,3 +32,8 @@ class User(BaseModel):
         back_populates="user",
         cascade="all, delete-orphan"
     )
+    recommendation_logs = relationship(
+        "RecommendationLog",
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )

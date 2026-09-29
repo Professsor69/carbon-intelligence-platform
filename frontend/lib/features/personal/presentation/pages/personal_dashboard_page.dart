@@ -14,6 +14,7 @@ import '../widgets/historical_chart_card.dart';
 import '../widgets/carbon_breakdown_card.dart';
 import '../widgets/activity_history_card.dart';
 import '../widgets/add_activity_dialog.dart';
+import 'package:carbon_intelligence/features/ai_recommendations/presentation/widgets/ai_recommendations_card.dart';
 
 class PersonalDashboardPage extends ConsumerWidget {
   const PersonalDashboardPage({super.key});
@@ -270,6 +271,11 @@ class PersonalDashboardPage extends ConsumerWidget {
                         ),
                       ],
                     ),
+
+                  const SizedBox(height: 20),
+
+                  // AI-Driven Recommendations (US-7 / Task-702)
+                  const AiRecommendationsCard(),
 
                   const SizedBox(height: 20),
 

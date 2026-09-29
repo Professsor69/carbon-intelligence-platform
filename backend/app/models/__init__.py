@@ -5,6 +5,7 @@ from app.models.organization import Organization, OrganizationMember, Enterprise
 from app.models.workspace import Workspace, Invitation, InvitationStatus
 from app.models.emission_factor import EmissionFactor
 from app.models.personal_activity import PersonalActivity
+from app.models.recommendation_log import RecommendationLog, RecommendationStatus
 
 __all__ = [
     "BaseModel",
@@ -19,4 +20,6 @@ __all__ = [
     "InvitationStatus",
     "EmissionFactor",
     "PersonalActivity",
+    "RecommendationLog",
+    "RecommendationStatus",
 ]
