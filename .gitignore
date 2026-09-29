@@ -42,11 +42,27 @@ htmlcov/
 .env.test.local
 .env.production.local
 .env.*
+!.env.example
 secrets/
 *.pem
 *.key
 *.cert
 *.p12
+
+# ─── Flutter & Dart ───────────────────────────────────────────────────────────
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+ephemeral/
+**/windows/flutter/ephemeral/
+**/linux/flutter/ephemeral/
+**/macos/Flutter/ephemeral/
+**/ios/Flutter/ephemeral/
+*.iml
 
 # ─── IDEs & Editors ───────────────────────────────────────────────────────────
 .vscode/
