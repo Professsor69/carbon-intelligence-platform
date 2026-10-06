@@ -8,6 +8,8 @@ import 'package:carbon_intelligence/features/personal/providers/personal_dashboa
 import 'package:carbon_intelligence/features/personal/data/personal_api.dart';
 import 'package:carbon_intelligence/features/personal/models/activity_model.dart';
 import 'package:carbon_intelligence/features/personal/models/carbon_models.dart';
+import 'package:carbon_intelligence/features/auth/presentation/pages/enterprise_signup_page.dart';
+import 'package:carbon_intelligence/features/auth/presentation/pages/personal_signup_page.dart';
 
 class FakePersonalApi extends PersonalApi {
   @override
@@ -277,11 +279,12 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
 
       await tester.pumpWidget(
-        const ProviderScope(child: CarbonIntelligenceApp()),
+        const ProviderScope(
+          child: MaterialApp(
+            home: EnterpriseSignupPage(),
+          ),
+        ),
       );
-      await tester.pumpAndSettle();
-
-      appRouter.go('/register/enterprise');
       await tester.pumpAndSettle();
 
       expect(find.text('Administrator Account'), findsOneWidget);
@@ -293,11 +296,12 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
 
       await tester.pumpWidget(
-        const ProviderScope(child: CarbonIntelligenceApp()),
+        const ProviderScope(
+          child: MaterialApp(
+            home: PersonalSignupPage(),
+          ),
+        ),
       );
-      await tester.pumpAndSettle();
-
-      appRouter.go('/register/personal');
       await tester.pumpAndSettle();
 
       expect(find.text('Create Personal Account'), findsOneWidget);

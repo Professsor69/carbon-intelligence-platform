@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/colors.dart';
-import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/typography.dart';
 import 'package:carbon_intelligence/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:carbon_intelligence/features/personal/providers/personal_dashboard_controller.dart';
@@ -14,6 +13,7 @@ import '../widgets/historical_chart_card.dart';
 import '../widgets/carbon_breakdown_card.dart';
 import '../widgets/activity_history_card.dart';
 import '../widgets/add_activity_dialog.dart';
+import 'package:carbon_intelligence/features/ai_recommendations/presentation/widgets/ai_recommendations_card.dart';
 
 /// Navigation items for the Personal Suite Sidebar
 enum PersonalNavTab {
@@ -387,6 +387,11 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
               ),
             ],
           ),
+
+        const SizedBox(height: 20),
+
+        // AI Recommendations Section (Merged directly into personal dashboard)
+        const AiRecommendationsCard(),
 
         const SizedBox(height: 20),
 

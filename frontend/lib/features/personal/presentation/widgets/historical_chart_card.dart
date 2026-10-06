@@ -98,21 +98,12 @@ class _HistoricalChartCardState extends State<HistoricalChartCard> {
             SizedBox(
               height: 220,
               width: double.infinity,
-              child: MouseRegion(
-                onExit: (_) => setState(() => _hoveredIndex = null),
+              child: GestureDetector(
+                onTapDown: (details) => _handleInteraction(details.localPosition, MediaQuery.of(context).size.width, data.length),
                 child: CustomPaint(
                   painter: _HistoricalChartPainter(
                     data: data,
                     hoveredIndex: _hoveredIndex,
-                  ),
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      return GestureDetector(
-                        onPanUpdate: (details) => _handleInteraction(details.localPosition, constraints.maxWidth, data.length),
-                        onTapDown: (details) => _handleInteraction(details.localPosition, constraints.maxWidth, data.length),
-                        child: Container(color: Colors.transparent),
-                      );
-                    },
                   ),
                 ),
               ),
