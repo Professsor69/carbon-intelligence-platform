@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/colors.dart';
+import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/typography.dart';
 import 'package:carbon_intelligence/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:carbon_intelligence/features/personal/providers/personal_dashboard_controller.dart';
@@ -107,26 +108,32 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
 
           // ── Main Content Area ──────────────────────────────────────────────
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Top Header Bar
-                _buildTopHeader(context),
+            child: Container(
+              color: CIColors.surfaceOffWhite,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Top Header Bar
+                  _buildTopHeader(context),
 
-                // Scrollable Content View
-                Expanded(
-                  child: SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(24),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 1180),
-                        child: _buildActiveTabContent(dashboardState),
+                  // Scrollable Content View
+                  Expanded(
+                    child: SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: isDesktop ? 24 : 16,
+                        vertical: 20,
+                      ),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 1180),
+                          child: _buildActiveTabContent(dashboardState),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ],
