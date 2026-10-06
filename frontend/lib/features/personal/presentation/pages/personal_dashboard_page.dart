@@ -71,8 +71,16 @@ class PersonalDashboardPage extends ConsumerWidget {
           ],
         ),
         actions: [
+          // ── AI Insights shortcut ────────────────────────────────────────
+          IconButton(
+            icon: const Icon(Icons.auto_awesome_rounded,
+                color: Colors.white, size: 20),
+            tooltip: 'AI Insights',
+            onPressed: () => context.go('/personal/insights'),
+          ),
+          // ── User avatar ────────────────────────────────────────────────
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Center(
               child: Row(
                 children: [
@@ -80,7 +88,9 @@ class PersonalDashboardPage extends ConsumerWidget {
                     radius: 14,
                     backgroundColor: CIColors.forestBadgeBg,
                     child: Text(
-                      (user?.fullName.isNotEmpty ?? false) ? user!.fullName[0].toUpperCase() : 'U',
+                      (user?.fullName.isNotEmpty ?? false)
+                          ? user!.fullName[0].toUpperCase()
+                          : 'U',
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -103,14 +113,13 @@ class PersonalDashboardPage extends ConsumerWidget {
               ),
             ),
           ),
+          // ── Logout ─────────────────────────────────────────────────────
           IconButton(
             icon: const Icon(Icons.logout, color: Colors.white, size: 18),
             tooltip: 'Sign Out',
             onPressed: () async {
               await ref.read(authControllerProvider.notifier).logout();
-              if (context.mounted) {
-                context.go('/login');
-              }
+              if (context.mounted) context.go('/login');
             },
           ),
         ],
