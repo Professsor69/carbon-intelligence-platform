@@ -63,6 +63,7 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
               backgroundColor: CIColors.forest800,
               elevation: 0,
               title: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
                     padding: const EdgeInsets.all(4),
@@ -77,9 +78,12 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    'Carbon Intelligence',
-                    style: CITypography.h3.copyWith(color: Colors.white, fontSize: 15),
+                  Flexible(
+                    child: Text(
+                      'Carbon Intelligence',
+                      overflow: TextOverflow.ellipsis,
+                      style: CITypography.h3.copyWith(color: Colors.white, fontSize: 15),
+                    ),
                   ),
                 ],
               ),
@@ -223,7 +227,7 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
           ElevatedButton.icon(
             onPressed: () => AddActivityDialog.show(context),
             icon: const Icon(Icons.add, size: 16, color: Colors.white),
-            label: const Text('+ Log Activity', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13)),
+            label: const Text('Log Activity', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13)),
             style: ElevatedButton.styleFrom(
               backgroundColor: CIColors.forest800,
               elevation: 0,
