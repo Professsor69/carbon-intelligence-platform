@@ -115,23 +115,13 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
 
                 // Scrollable Content View
                 Expanded(
-                  child: RefreshIndicator(
-                    onRefresh: () async {
-                      await ref
-                          .read(personalDashboardProvider.notifier)
-                          .loadDashboardData();
-                      await ref
-                          .read(recommendationsProvider.notifier)
-                          .loadRecommendations();
-                    },
-                    child: SingleChildScrollView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.all(24),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 1180),
-                          child: _buildActiveTabContent(dashboardState),
-                        ),
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(24),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 1180),
+                        child: _buildActiveTabContent(dashboardState),
                       ),
                     ),
                   ),
@@ -146,6 +136,7 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
 
   // ── Top Header Bar ──────────────────────────────────────────────────────────
   Widget _buildTopHeader(BuildContext context) {
+    final isMobile = MediaQuery.of(context).size.width < 650;
     String title;
     String subtitle;
 
@@ -182,6 +173,52 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
         title = 'Account Settings';
         subtitle = 'Profile, preferences, and notification configurations';
         break;
+    }
+
+    if (isMobile) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          border: Border(bottom: BorderSide(color: CIColors.borderLight)),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: CITypography.h2.copyWith(fontSize: 15),
+                  ),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: CITypography.subtitle.copyWith(fontSize: 11),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            ElevatedButton.icon(
+              onPressed: () => AddActivityDialog.show(context),
+              icon: const Icon(Icons.add, size: 14, color: Colors.white),
+              label: const Text('Log Activity', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 12)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: CIColors.forest800,
+                elevation: 0,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              ),
+            ),
+          ],
+        ),
+      );
     }
 
     return Container(
