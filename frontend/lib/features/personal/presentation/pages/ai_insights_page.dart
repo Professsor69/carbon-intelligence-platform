@@ -284,7 +284,7 @@ class _CriticalAlertsSection extends StatelessWidget {
         ? state.recommendations.first
         : null;
     final totalSaving = state.recommendations
-        .fold<double>(0, (sum, r) => sum + r.estimatedAnnualSavingKg);
+        .fold<double>(0, (sum, r) => sum + r.estimatedSavingKgCo2ePerYear);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -306,7 +306,7 @@ class _CriticalAlertsSection extends StatelessWidget {
           icon: Icons.trending_up_rounded,
           title: 'High-impact opportunities identified',
           description: topRec != null
-              ? 'Your top action is "${topRec.title}" — could save ${topRec.estimatedAnnualSavingKg.toStringAsFixed(0)} kg CO₂e/year.'
+              ? 'Your top action is "${topRec.title}" — could save ${topRec.estimatedSavingKgCo2ePerYear.toStringAsFixed(0)} kg CO₂e/year.'
               : 'Review your recommendations below to start reducing.',
         ),
         const SizedBox(height: 8),

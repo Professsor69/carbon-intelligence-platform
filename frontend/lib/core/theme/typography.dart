@@ -46,8 +46,21 @@ class CITypography {
         height: 1.5,
       );
 
+  static TextStyle get bodyMedium => GoogleFonts.inter(
+        fontSize: 13,
+        fontWeight: FontWeight.w500,
+        color: CIColors.textPrimary,
+        height: 1.4,
+      );
+
   static TextStyle get bodyMuted => GoogleFonts.inter(
         fontSize: 13,
+        fontWeight: FontWeight.w400,
+        color: CIColors.textSecondary,
+      );
+
+  static TextStyle get caption => GoogleFonts.inter(
+        fontSize: 12,
         fontWeight: FontWeight.w400,
         color: CIColors.textSecondary,
       );

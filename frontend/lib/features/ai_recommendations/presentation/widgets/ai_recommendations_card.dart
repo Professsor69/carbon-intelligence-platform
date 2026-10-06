@@ -22,8 +22,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/typography.dart';
-import '../models/recommendation_model.dart';
-import '../providers/recommendations_controller.dart';
+import '../../models/recommendation_model.dart';
+import '../../providers/recommendations_controller.dart';
 
 // ── Colour palette for effort levels ────────────────────────────────────────
 const _effortColors = {

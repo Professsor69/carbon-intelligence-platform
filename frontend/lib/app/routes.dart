@@ -13,17 +13,20 @@ import '../features/enterprise/presentation/pages/enterprise_dashboard_page.dart
 /// Public routes that do NOT require authentication.
 const _publicRoutes = {'/login', '/register/personal', '/register/enterprise', '/forgot-password'};
 
+/// Static app router instance for testing and direct navigation.
+final appRouter = _buildRouter(null);
+
 /// Creates the app router with an auth-redirect guard.
 ///
 /// The [ref] is the Riverpod [ProviderContainer] / [Ref] so we can read
 /// [authControllerProvider] inside the redirect callback.
-GoRouter createAppRouter(WidgetRef ref) => _buildRouter(ref);
+GoRouter createAppRouter(WidgetRef? ref) => _buildRouter(ref);
 
-GoRouter _buildRouter(WidgetRef ref) {
+GoRouter _buildRouter(WidgetRef? ref) {
   return GoRouter(
     initialLocation: '/login',
     // ── Auth guard ────────────────────────────────────────────────────────
-    redirect: (context, state) {
+    redirect: ref == null ? null : (context, state) {
       final authState   = ref.read(authControllerProvider);
       final isLoading   = authState.status == AuthStatus.initial ||
                           authState.status == AuthStatus.loading;
