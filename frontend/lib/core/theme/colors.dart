@@ -10,6 +10,7 @@ class CIColors {
   static const Color forest700 = Color(0xFF244832); // Grid line subtle tone
   static const Color forest600 = Color(0xFF2E583E);
   static const Color forest500 = Color(0xFF3F7554);
+  static const Color forest400 = Color(0xFF52966E);
 
   // Accents on Forest Background
   static const Color forestBadge = Color(0xFF76A685); // "ENTERPRISE SUITE" badge
