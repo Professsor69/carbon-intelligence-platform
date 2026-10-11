@@ -102,4 +102,11 @@ class UserModel {
       memberships: membershipsList,
     );
   }
+
+  String get organizationName {
+    if (memberships.isNotEmpty) {
+      return memberships.first.organizationName;
+    }
+    return '';
+  }
 }

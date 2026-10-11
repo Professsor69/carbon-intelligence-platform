@@ -194,19 +194,15 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Personal Footprint Dashboard'), findsOneWidget);
-      expect(find.text("Today's Emissions"), findsOneWidget);
-      expect(find.text('Transportation'), findsWidgets);
-      expect(find.text('Household Power'), findsOneWidget);
-      expect(find.text('Emissions Trend'), findsOneWidget);
-      expect(find.text('7 Days'), findsOneWidget);
-      expect(find.text('30 Days'), findsOneWidget);
-      expect(find.text('Category Breakdown'), findsOneWidget);
-      expect(find.text('Activity Ledger'), findsOneWidget);
-      expect(find.text('Log Activity'), findsOneWidget);
+      expect(find.text('Good morning, Sarah'), findsOneWidget);
+      expect(find.text('Total Emissions'), findsOneWidget);
+      expect(find.text('Scope Breakdown'), findsOneWidget);
+      expect(find.text('Emissions by Category'), findsOneWidget);
+      expect(find.text('2030 Reduction Goal'), findsOneWidget);
+      expect(find.text('Generate Report'), findsOneWidget);
     });
 
-    testWidgets('Opens Add Activity modal dialog with Transport and Electricity tabs', (WidgetTester tester) async {
+    testWidgets('Navigates through Carbon Intel tabs to Activity, Targets, Scenarios, Insights', (WidgetTester tester) async {
       tester.view.physicalSize = const Size(1440, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -223,28 +219,34 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Tap "Log Activity" button
-      await tester.tap(find.text('Log Activity'));
+      // Tap "Emissions" tab
+      await tester.tap(find.text('Emissions').first);
       await tester.pumpAndSettle();
+      expect(find.text('Apply Filters'), findsOneWidget);
 
-      // Dialog opens
-      expect(find.text('Log Carbon Activity'), findsOneWidget);
-      expect(find.text('Transportation'), findsWidgets);
-      expect(find.text('Electricity'), findsWidgets);
-      expect(find.text('Distance (Kilometers)'), findsOneWidget);
-      expect(find.text('Record Activity'), findsOneWidget);
-
-      // Switch to Electricity tab
-      await tester.tap(find.text('Electricity').first);
+      // Tap "Activity & Sources" tab
+      await tester.tap(find.text('Activity & Sources').first);
       await tester.pumpAndSettle();
+      expect(find.text('TOTAL CONSUMPTION'), findsOneWidget);
+      expect(find.text('Import Activity Data'), findsOneWidget);
 
-      expect(find.text('Electricity Consumption (kWh)'), findsOneWidget);
-
-      // Close modal dialog
-      await tester.tap(find.text('Cancel'));
+      // Tap "Targets" tab
+      await tester.tap(find.text('Targets').first);
       await tester.pumpAndSettle();
+      expect(find.text('Baseline Configuration'), findsOneWidget);
+      expect(find.text('Download Target Report'), findsOneWidget);
 
-      expect(find.text('Log Carbon Activity'), findsNothing);
+      // Tap "Scenarios" tab
+      await tester.tap(find.text('Scenarios').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Configurable Reduction Levers'), findsOneWidget);
+      expect(find.text('Scenario Impact Summary'), findsOneWidget);
+
+      // Tap "Insights" tab
+      await tester.tap(find.text('Insights').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Emissions Hotspots'), findsOneWidget);
+      expect(find.text('Recommended Opportunities'), findsOneWidget);
     });
 
     testWidgets('Renders Personal Dashboard on Mobile screen (390x844)', (WidgetTester tester) async {
@@ -264,9 +266,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Personal Footprint Dashboard'), findsOneWidget);
-      expect(find.text("Today's Emissions"), findsOneWidget);
-      expect(find.text('Log Activity'), findsOneWidget);
+      expect(find.text('Good morning, Sarah'), findsOneWidget);
+      expect(find.text('Total Emissions'), findsOneWidget);
+      expect(find.text('Generate Report'), findsOneWidget);
     });
   });
 
