@@ -22,4 +22,10 @@ class ApiEndpoints {
   static String orgMembers(String id) => '/organizations/$id/members';
   static String orgInvite(String id) => '/organizations/$id/invite';
   static String orgWorkspaces(String id) => '/organizations/$id/workspaces';
+
+  // Financial Analysis (US-02 & US-06)
+  static const String enterpriseFinancialCorrelation = '/enterprise/financial/correlation';
+  static const String enterpriseCarbonPrices = '/enterprise/financial/carbon-prices';
+  static const String enterpriseRefreshCarbonPrices = '/enterprise/financial/carbon-prices/refresh';
+  static const String enterpriseSimulateCost = '/enterprise/financial/simulate-cost';
 }
