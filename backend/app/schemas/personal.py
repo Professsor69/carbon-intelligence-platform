@@ -22,6 +22,7 @@ class PersonalActivityCreate(BaseModel):
     activity_type: str = Field(..., description="e.g. 'car', 'bus', 'train', 'grid_electricity', etc.")
     amount: float = Field(..., gt=0, description="Positive numeric quantity consumed or traveled")
     unit: str = Field(..., description="'km' or 'kWh'")
+    region: Optional[str] = Field("GLOBAL", description="Region code: 'GLOBAL', 'US', 'UK', 'EU', 'IN'")
     activity_metadata: Optional[Dict[str, Any]] = None
 
 
@@ -30,6 +31,7 @@ class PersonalActivityUpdate(BaseModel):
     activity_type: Optional[str] = None
     amount: Optional[float] = Field(None, gt=0)
     unit: Optional[str] = None
+    region: Optional[str] = None
     activity_metadata: Optional[Dict[str, Any]] = None
 
 
@@ -43,6 +45,8 @@ class PersonalActivityResponse(BaseModel):
     activity_type: str
     amount: float
     unit: str
+    scope: Optional[str] = "Scope 1"
+    region: Optional[str] = "GLOBAL"
     emission_factor_id: Optional[str] = None
     calculated_emissions_kg: float
     activity_metadata: Optional[Dict[str, Any]] = None

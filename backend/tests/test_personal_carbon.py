@@ -154,3 +154,112 @@ def test_user_ownership_isolation():
     # User B attempts to delete User A's activity
     res_b_del = client.delete(f"/api/v1/personal/activities/{act_a_id}", headers=headers_b)
     assert res_b_del.status_code == 404
+
+
+def test_regional_emission_factors_and_scope_classification():
+    token, _ = _create_test_user("region_user")
+    headers = {"Authorization": f"Bearer {token}"}
+    today_str = date.today().isoformat()
+
+    # 1. Car in US: 100 km * 0.192 = 19.2 kg, classified as Scope 1
+    res_us = client.post(
+        "/api/v1/personal/activities",
+        json={
+            "activity_date": today_str,
+            "category": "transportation",
+            "activity_type": "car",
+            "amount": 100.0,
+            "unit": "km",
+            "region": "US",
+        },
+        headers=headers,
+    )
+    assert res_us.status_code == 201
+    data_us = res_us.json()
+    assert data_us["calculated_emissions_kg"] == 19.2
+    assert data_us["scope"] == "Scope 1"
+    assert data_us["region"] == "US"
+
+    # 2. Electricity in UK: 100 kWh * 0.207 = 20.7 kg, classified as Scope 2
+    res_uk = client.post(
+        "/api/v1/personal/activities",
+        json={
+            "activity_date": today_str,
+            "category": "electricity",
+            "activity_type": "grid_electricity",
+            "amount": 100.0,
+            "unit": "kWh",
+            "region": "UK",
+        },
+        headers=headers,
+    )
+    assert res_uk.status_code == 201
+    data_uk = res_uk.json()
+    assert data_uk["calculated_emissions_kg"] == 20.7
+    assert data_uk["scope"] == "Scope 2"
+    assert data_uk["region"] == "UK"
+
+    # 3. Public Bus in EU: 100 km * 0.078 = 7.8 kg, classified as Scope 3
+    res_eu = client.post(
+        "/api/v1/personal/activities",
+        json={
+            "activity_date": today_str,
+            "category": "transportation",
+            "activity_type": "bus",
+            "amount": 100.0,
+            "unit": "km",
+            "region": "EU",
+        },
+        headers=headers,
+    )
+    assert res_eu.status_code == 201
+    data_eu = res_eu.json()
+    assert data_eu["calculated_emissions_kg"] == 7.8
+    assert data_eu["scope"] == "Scope 3"
+    assert data_eu["region"] == "EU"
+
+    # 4. Electricity in IN (India): 100 kWh * 0.713 = 71.3 kg, classified as Scope 2
+    res_in = client.post(
+        "/api/v1/personal/activities",
+        json={
+            "activity_date": today_str,
+            "category": "electricity",
+            "activity_type": "grid_electricity",
+            "amount": 100.0,
+            "unit": "kWh",
+            "region": "IN",
+        },
+        headers=headers,
+    )
+    assert res_in.status_code == 201
+    data_in = res_in.json()
+    assert data_in["calculated_emissions_kg"] == 71.3
+    assert data_in["scope"] == "Scope 2"
+
+
+def test_12_month_historical_trend():
+    token, _ = _create_test_user("trend_user")
+    headers = {"Authorization": f"Bearer {token}"}
+    today_str = date.today().isoformat()
+
+    # Log activity
+    client.post(
+        "/api/v1/personal/activities",
+        json={
+            "activity_date": today_str,
+            "category": "transportation",
+            "activity_type": "car",
+            "amount": 50.0,
+            "unit": "km",
+        },
+        headers=headers,
+    )
+
+    # Request 365 days / 12 months history
+    hist12_res = client.get("/api/v1/personal/carbon/history?days=365", headers=headers)
+    assert hist12_res.status_code == 200
+    data = hist12_res.json()
+    assert data["days"] == 365
+    assert len(data["data"]) == 12
+    assert data["total_emissions_kg"] == 8.5
+

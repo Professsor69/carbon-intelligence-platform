@@ -101,7 +101,7 @@ def get_today_carbon(
 
 @router.get("/carbon/history", response_model=HistoryCarbonResponse)
 def get_carbon_history(
-    days: int = Query(7, description="Number of days: 7 or 30"),
+    days: int = Query(7, description="Number of days: 7, 30, or 365 (12 months)"),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
