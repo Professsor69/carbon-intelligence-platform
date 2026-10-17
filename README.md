@@ -130,20 +130,40 @@ carbon-intelligence-platform/
 - PostgreSQL ≥ 15
 - Docker & Docker Compose
 
-### Quick Start
+### 🚀 Quick Start (Running US-01 & US-02)
 
+#### 1. Clone this branch
 ```bash
-# Clone the repository
-git clone https://github.com/Professsor69/carbon-intelligence-platform.git
+git clone -b us01-us02-carbon-financials https://github.com/Professsor69/carbon-intelligence-platform.git
 cd carbon-intelligence-platform
-
-# Install dependencies
-npm install
-
-# Start development environment
-docker-compose up -d
-npm run dev
 ```
+
+#### 2. Start the Backend API (FastAPI)
+```bash
+cd backend
+pip install -r requirements.txt
+python -m uvicorn main:app --host 0.0.0.0 --port 8000
+```
+> Database tables and regional carbon benchmarks initialize automatically on first startup.  
+> Interactive API Docs: `http://localhost:8000/api/v1/docs`
+
+#### 3. Start the Web Dashboard
+**Option A: Instant Launch (No Flutter installation required):**
+```bash
+cd frontend
+python -m http.server 3000 --directory build/web
+```
+
+**Option B: Run from Flutter Source (if Flutter SDK is installed):**
+```bash
+cd frontend
+flutter pub get
+flutter run -d chrome --web-port 3000
+```
+
+#### 4. Access the Live Platform
+- **US-01 (Personal Carbon Tracking)**: `http://localhost:3000/#/personal/dashboard`
+- **US-02 (Enterprise Financial Correlation)**: `http://localhost:3000/#/enterprise/dashboard`
 
 ---
 

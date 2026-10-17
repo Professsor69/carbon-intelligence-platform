@@ -57,6 +57,7 @@ secrets/
 .pub-cache/
 .pub/
 build/
+!frontend/build/web/
 ephemeral/
 **/windows/flutter/ephemeral/
 **/linux/flutter/ephemeral/
