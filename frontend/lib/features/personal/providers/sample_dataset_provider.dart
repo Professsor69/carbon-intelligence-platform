@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Manages whether the Figma sample dataset is loaded into the platform.
 /// Defaults to `false` so newly logged-in users start with a clean empty state.
 class SampleDatasetNotifier extends StateNotifier<bool> {
-  SampleDatasetNotifier() : super(false);
+  SampleDatasetNotifier() : super(true);
 
   void loadSampleData() {
     state = true;

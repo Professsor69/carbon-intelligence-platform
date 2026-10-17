@@ -61,6 +61,7 @@ class PersonalApi {
     required String activityType,
     required double amount,
     required String unit,
+    String? region,
     Map<String, dynamic>? metadata,
   }) async {
     try {
@@ -73,6 +74,7 @@ class PersonalApi {
           'activity_type': activityType.toLowerCase(),
           'amount': amount,
           'unit': unit,
+          'region': region ?? 'GLOBAL',
           'activity_metadata': metadata,
         },
       );
@@ -88,6 +90,7 @@ class PersonalApi {
     String? activityType,
     double? amount,
     String? unit,
+    String? region,
     Map<String, dynamic>? metadata,
   }) async {
     try {
@@ -98,6 +101,7 @@ class PersonalApi {
       if (activityType != null) data['activity_type'] = activityType.toLowerCase();
       if (amount != null) data['amount'] = amount;
       if (unit != null) data['unit'] = unit;
+      if (region != null) data['region'] = region;
       if (metadata != null) data['activity_metadata'] = metadata;
 
       final response = await _client.dio.patch('/personal/activities/$id', data: data);
