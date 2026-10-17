@@ -178,53 +178,71 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
             const SizedBox(height: CISpacing.sm),
 
-            // Remember me + Forgot password row
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              runSpacing: 8,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: Checkbox(
-                        value: _rememberMe,
-                        onChanged: (val) {
+            // Remember me + Forgot password row (full-width spaced)
+            SizedBox(
+              width: double.infinity,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Flexible(
+                    child: MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () {
                           setState(() {
-                            _rememberMe = val ?? false;
+                            _rememberMe = !_rememberMe;
                           });
                         },
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: Checkbox(
+                                value: _rememberMe,
+                                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
+                                onChanged: (val) {
+                                  setState(() {
+                                    _rememberMe = val ?? false;
+                                  });
+                                },
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                'Remember me',
+                                style: CITypography.bodyMuted.copyWith(fontSize: 13),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          _rememberMe = !_rememberMe;
-                        });
-                      },
-                      child: Text(
-                        'Remember me',
-                        style: CITypography.bodyMuted.copyWith(fontSize: 13),
-                      ),
-                    ),
-                  ],
-                ),
-                GestureDetector(
-                  onTap: () => context.push('/forgot-password'),
-                  child: Text(
-                    'Forgot password?',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: CIColors.forest800,
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(width: 8),
+                  MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => context.push('/forgot-password'),
+                      child: Text(
+                        'Forgot password?',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: CIColors.forest800,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
 
             const SizedBox(height: CISpacing.lg),
@@ -265,6 +283,33 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             // Google OAuth Button
             SocialAuthButton(
               onPressed: _handleGoogleSignIn,
+            ),
+
+            const SizedBox(height: CISpacing.md),
+
+            // Demo Platform Access Button (One-click entry to Figma Platform)
+            SizedBox(
+              width: double.infinity,
+              height: 44,
+              child: OutlinedButton.icon(
+                onPressed: () {
+                  context.go('/personal/dashboard');
+                },
+                icon: const Icon(Icons.auto_awesome, size: 16, color: Color(0xFF0F291E)),
+                label: const Text(
+                  'Explore Demo Platform (Acme Corp)',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF0F291E),
+                  ),
+                ),
+                style: OutlinedButton.styleFrom(
+                  side: const BorderSide(color: Color(0xFF86EFAC), width: 1.5),
+                  backgroundColor: const Color(0xFFF0FDF4),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                ),
+              ),
             ),
 
             const SizedBox(height: CISpacing.xl),

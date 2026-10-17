@@ -109,6 +109,7 @@ class FakePersonalApi extends PersonalApi {
     required String activityType,
     required double amount,
     required String unit,
+    String? region,
     Map<String, dynamic>? metadata,
   }) async {
     return PersonalActivityModel(
@@ -120,6 +121,32 @@ class FakePersonalApi extends PersonalApi {
       amount: amount,
       unit: unit,
       calculatedEmissionsKg: amount * 0.17,
+      activityMetadata: {'region': region ?? 'GLOBAL', 'scope': 'Scope 1'},
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+    );
+  }
+
+  @override
+  Future<PersonalActivityModel> updateActivity(
+    String id, {
+    DateTime? activityDate,
+    String? activityType,
+    double? amount,
+    String? unit,
+    String? region,
+    Map<String, dynamic>? metadata,
+  }) async {
+    return PersonalActivityModel(
+      id: id,
+      userId: 'user-1',
+      activityDate: activityDate ?? DateTime.now(),
+      category: 'transportation',
+      activityType: activityType ?? 'car',
+      amount: amount ?? 10.0,
+      unit: unit ?? 'km',
+      calculatedEmissionsKg: (amount ?? 10.0) * 0.17,
+      activityMetadata: {'region': region ?? 'GLOBAL', 'scope': 'Scope 1'},
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
     );
