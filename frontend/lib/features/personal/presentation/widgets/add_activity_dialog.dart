@@ -37,6 +37,7 @@ class _AddActivityDialogState extends ConsumerState<AddActivityDialog> {
   late String _category; // 'transportation' or 'electricity'
   late String _activityType; // 'car', 'motorcycle', 'bus', 'train', 'metro', 'bicycle', 'walking', 'grid_electricity'
   late DateTime _selectedDate;
+  String _selectedRegion = 'GLOBAL';
   final _amountController = TextEditingController();
 
   final List<Map<String, dynamic>> _transportModes = [
@@ -49,6 +50,14 @@ class _AddActivityDialogState extends ConsumerState<AddActivityDialog> {
     {'id': 'walking', 'label': 'Walking (Zero Emission)', 'icon': Icons.directions_walk_outlined},
   ];
 
+  final List<Map<String, String>> _regions = [
+    {'id': 'GLOBAL', 'label': 'Global Standard (GHG Protocol)'},
+    {'id': 'US', 'label': 'United States (EPA eGRID)'},
+    {'id': 'UK', 'label': 'United Kingdom (DEFRA)'},
+    {'id': 'EU', 'label': 'European Union (EEA)'},
+    {'id': 'IN', 'label': 'India (CEA / ARAI)'},
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -58,6 +67,9 @@ class _AddActivityDialogState extends ConsumerState<AddActivityDialog> {
       _activityType = act.activityType;
       _selectedDate = act.activityDate;
       _amountController.text = act.amount.toString();
+      if (act.activityMetadata != null && act.activityMetadata!['region'] != null) {
+        _selectedRegion = act.activityMetadata!['region'] as String;
+      }
     } else {
       _category = 'transportation';
       _activityType = 'car';
@@ -71,12 +83,19 @@ class _AddActivityDialogState extends ConsumerState<AddActivityDialog> {
     super.dispose();
   }
 
+  String get _currentScope {
+    if (_category == 'electricity') return 'Scope 2';
+    if (['bus', 'train', 'metro'].contains(_activityType)) return 'Scope 3';
+    return 'Scope 1';
+  }
+
   double get _currentEstimatedEmissions {
     final amount = double.tryParse(_amountController.text.trim()) ?? 0.0;
     return ref.read(personalDashboardProvider.notifier).calculateLocalEstimate(
           _category,
           _activityType,
           amount,
+          region: _selectedRegion,
         );
   }
 
@@ -107,7 +126,17 @@ class _AddActivityDialogState extends ConsumerState<AddActivityDialog> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
-    final amount = double.parse(_amountController.text.trim());
+    final amount = double.tryParse(_amountController.text.trim());
+    if (amount == null || amount <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter a valid positive number for amount.'),
+          backgroundColor: Color(0xFFDC2626),
+        ),
+      );
+      return;
+    }
+
     final unit = _category == 'electricity' ? 'kWh' : 'km';
     bool success;
 
@@ -118,6 +147,7 @@ class _AddActivityDialogState extends ConsumerState<AddActivityDialog> {
             activityType: _activityType,
             amount: amount,
             unit: unit,
+            region: _selectedRegion,
           );
     } else {
       success = await ref.read(personalDashboardProvider.notifier).addActivity(
@@ -126,11 +156,32 @@ class _AddActivityDialogState extends ConsumerState<AddActivityDialog> {
             activityType: _activityType,
             amount: amount,
             unit: unit,
+            region: _selectedRegion,
           );
     }
 
-    if (success && mounted) {
-      Navigator.of(context).pop(true);
+    if (mounted) {
+      if (success) {
+        Navigator.of(context).pop(true);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              widget.initialActivity != null
+                  ? 'Activity updated successfully!'
+                  : 'Activity recorded! Calculated: ${_currentEstimatedEmissions.toStringAsFixed(2)} kg CO₂e ($_currentScope)',
+            ),
+            backgroundColor: const Color(0xFF0F291E),
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(ref.read(personalDashboardProvider).errorMessage ?? 'Could not record activity.'),
+            backgroundColor: const Color(0xFFDC2626),
+          ),
+        );
+      }
     }
   }
 
@@ -268,6 +319,24 @@ class _AddActivityDialogState extends ConsumerState<AddActivityDialog> {
                   const SizedBox(height: 16),
                 ],
 
+                // Region Dropdown (Regional emission factors)
+                Text('Region / Standards Factor', style: CITypography.label),
+                const SizedBox(height: 6),
+                DropdownButtonFormField<String>(
+                  value: _selectedRegion,
+                  decoration: const InputDecoration(),
+                  items: _regions.map((reg) {
+                    return DropdownMenuItem<String>(
+                      value: reg['id']!,
+                      child: Text(reg['label']!, style: const TextStyle(fontSize: 13.5)),
+                    );
+                  }).toList(),
+                  onChanged: (val) {
+                    if (val != null) setState(() => _selectedRegion = val);
+                  },
+                ),
+                const SizedBox(height: 16),
+
                 // Amount input (Distance in km or Electricity in kWh)
                 CITextField(
                   label: _category == 'transportation' ? 'Distance (Kilometers)' : 'Electricity Consumption (kWh)',
@@ -301,20 +370,41 @@ class _AddActivityDialogState extends ConsumerState<AddActivityDialog> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'Authoritative Calculation Preview',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: Color(0xFF166534),
-                              ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text(
+                                  'Authoritative Calculation Preview',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF166534),
+                                  ),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFDCFCE7),
+                                    borderRadius: BorderRadius.circular(4),
+                                    border: Border.all(color: const Color(0xFF86EFAC)),
+                                  ),
+                                  child: Text(
+                                    _currentScope,
+                                    style: const TextStyle(
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: Color(0xFF166534),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 2),
+                            const SizedBox(height: 4),
                             Text(
                               '${_currentEstimatedEmissions.toStringAsFixed(2)} kg CO₂e',
                               style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
                                 color: CIColors.forest800,
                               ),
                             ),

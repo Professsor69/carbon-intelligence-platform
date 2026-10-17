@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/utils/responsive.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../providers/sample_dataset_provider.dart';
+import '../../providers/personal_dashboard_controller.dart';
+import '../widgets/add_activity_dialog.dart';
 
 /// Overview tab exactly matching Screenshot 1:
 /// - Dark green hero greeting "Good morning, <User>" + "Generate Report" (or "Load Sample Dataset" if empty)
@@ -18,6 +20,7 @@ class OverviewTabView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final hasSampleData = ref.watch(sampleDatasetProvider);
+    final dashboardState = ref.watch(personalDashboardProvider);
     final authState = ref.watch(authControllerProvider);
     final user = authState.user;
     final userName = (user != null && user.fullName.trim().isNotEmpty)
@@ -48,7 +51,7 @@ class OverviewTabView extends ConsumerWidget {
                   const SizedBox(height: 20),
 
                   // ── 2. Top 4 KPI Cards ─────────────────────────────────────
-                  _buildKpiCards(context, hasSampleData),
+                  _buildKpiCards(context, hasSampleData, dashboardState),
                   const SizedBox(height: 20),
 
                   // ── 3. Main Grid Layout ────────────────────────────────────
@@ -61,9 +64,9 @@ class OverviewTabView extends ConsumerWidget {
                           flex: 6,
                           child: Column(
                             children: [
-                              _buildEmissionsTrendCard(hasSampleData),
+                              _buildEmissionsTrendCard(hasSampleData, dashboardState),
                               const SizedBox(height: 20),
-                              _buildTopEmissionSourcesCard(hasSampleData),
+                              _buildTopEmissionSourcesCard(hasSampleData, dashboardState),
                             ],
                           ),
                         ),
@@ -73,9 +76,9 @@ class OverviewTabView extends ConsumerWidget {
                           flex: 4,
                           child: Column(
                             children: [
-                              _buildScopeBreakdownCard(hasSampleData),
+                              _buildScopeBreakdownCard(hasSampleData, dashboardState),
                               const SizedBox(height: 20),
-                              _buildEmissionsByCategoryCard(hasSampleData),
+                              _buildEmissionsByCategoryCard(hasSampleData, dashboardState),
                               const SizedBox(height: 20),
                               _buildReductionGoalCard(hasSampleData),
                             ],
@@ -86,13 +89,13 @@ class OverviewTabView extends ConsumerWidget {
                   else
                     Column(
                       children: [
-                        _buildEmissionsTrendCard(hasSampleData),
+                        _buildEmissionsTrendCard(hasSampleData, dashboardState),
                         const SizedBox(height: 20),
-                        _buildScopeBreakdownCard(hasSampleData),
+                        _buildScopeBreakdownCard(hasSampleData, dashboardState),
                         const SizedBox(height: 20),
-                        _buildEmissionsByCategoryCard(hasSampleData),
+                        _buildEmissionsByCategoryCard(hasSampleData, dashboardState),
                         const SizedBox(height: 20),
-                        _buildTopEmissionSourcesCard(hasSampleData),
+                        _buildTopEmissionSourcesCard(hasSampleData, dashboardState),
                         const SizedBox(height: 20),
                         _buildReductionGoalCard(hasSampleData),
                       ],
@@ -122,87 +125,92 @@ class OverviewTabView extends ConsumerWidget {
         color: const Color(0xFF0F291E), // Deep forest green
         borderRadius: BorderRadius.circular(10),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 16,
+        runSpacing: 12,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 580),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Good morning, $userName',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.4,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  hasSampleData
+                      ? "Here's your real-time carbon intelligence overview for Aug 28, 2026."
+                      : "No emissions recorded yet. Log daily activity to calculate your personal carbon footprint.",
+                  style: const TextStyle(
+                    color: Color(0xFF86EFAC),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(
-                'Good morning, $userName',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.4,
+              ElevatedButton.icon(
+                onPressed: () {
+                  AddActivityDialog.show(context);
+                },
+                icon: const Icon(Icons.add, size: 16, color: Color(0xFF0F291E)),
+                label: const Text(
+                  'Log Activity',
+                  style: TextStyle(
+                    color: Color(0xFF0F291E),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF86EFAC),
+                  foregroundColor: const Color(0xFF0F291E),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                 ),
               ),
-              const SizedBox(height: 4),
-              Text(
-                hasSampleData
-                    ? "Here's your real-time carbon intelligence overview for Aug 28, 2026."
-                    : "No emissions recorded yet. Log activity or load the sample dataset to preview.",
-                style: const TextStyle(
-                  color: Color(0xFF86EFAC),
-                  fontSize: 13,
-                  fontWeight: FontWeight.w400,
+              ElevatedButton.icon(
+                onPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Generating carbon intelligence report...')),
+                  );
+                },
+                icon: const Icon(Icons.article_outlined, size: 16, color: Color(0xFF0F291E)),
+                label: const Text(
+                  'Generate Report',
+                  style: TextStyle(
+                    color: Color(0xFF0F291E),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFA3E6BA),
+                  foregroundColor: const Color(0xFF0F291E),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                 ),
               ),
             ],
           ),
-          const SizedBox(width: 16),
-          if (!hasSampleData)
-            ElevatedButton.icon(
-              onPressed: () {
-                ref.read(sampleDatasetProvider.notifier).loadSampleData();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Loaded Acme Corp sample dataset!'),
-                    backgroundColor: Color(0xFF0F291E),
-                  ),
-                );
-              },
-              icon: const Icon(Icons.auto_awesome, size: 16, color: Color(0xFF0F291E)),
-              label: const Text(
-                'Load Sample Dataset',
-                style: TextStyle(
-                  color: Color(0xFF0F291E),
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFA3E6BA),
-                foregroundColor: const Color(0xFF0F291E),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                elevation: 0,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-              ),
-            )
-          else
-            ElevatedButton.icon(
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Generating carbon intelligence report...')),
-                );
-              },
-              icon: const Icon(Icons.article_outlined, size: 16, color: Color(0xFF0F291E)),
-              label: const Text(
-                'Generate Report',
-                style: TextStyle(
-                  color: Color(0xFF0F291E),
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFA3E6BA),
-                foregroundColor: const Color(0xFF0F291E),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                elevation: 0,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-              ),
-            ),
         ],
       ),
     );
@@ -211,7 +219,23 @@ class OverviewTabView extends ConsumerWidget {
   // ───────────────────────────────────────────────────────────────────────────
   // TOP 4 KPI CARDS
   // ───────────────────────────────────────────────────────────────────────────
-  Widget _buildKpiCards(BuildContext context, bool hasSampleData) {
+  Widget _buildKpiCards(BuildContext context, bool hasSampleData, PersonalDashboardState dashboardState) {
+    final activities = dashboardState.activities;
+    final hasRealActivities = !hasSampleData && activities.isNotEmpty;
+
+    final double totalKg = hasRealActivities
+        ? activities.fold<double>(0.0, (sum, a) => sum + a.calculatedEmissionsKg)
+        : 0.0;
+    final double scope1Kg = hasRealActivities
+        ? activities.where((a) => a.scope == 'Scope 1').fold<double>(0.0, (sum, a) => sum + a.calculatedEmissionsKg)
+        : 0.0;
+    final double scope2Kg = hasRealActivities
+        ? activities.where((a) => a.scope == 'Scope 2').fold<double>(0.0, (sum, a) => sum + a.calculatedEmissionsKg)
+        : 0.0;
+    final double scope3Kg = hasRealActivities
+        ? activities.where((a) => a.scope == 'Scope 3').fold<double>(0.0, (sum, a) => sum + a.calculatedEmissionsKg)
+        : 0.0;
+
     final cards = hasSampleData
         ? [
             _KpiCardData(
@@ -239,32 +263,59 @@ class OverviewTabView extends ConsumerWidget {
               trendPoints: [0.5, 0.52, 0.51, 0.49, 0.48, 0.46, 0.45],
             ),
           ]
-        : [
-            _KpiCardData(
-              title: 'Total Emissions',
-              badge: '0.0% vs baseline',
-              value: '0.00 tCO₂e',
-              trendPoints: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
-            ),
-            _KpiCardData(
-              title: 'Scope 1 (Direct)',
-              badge: '0.0%',
-              value: '0.00 tCO₂e',
-              trendPoints: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
-            ),
-            _KpiCardData(
-              title: 'Scope 2 (Indirect)',
-              badge: '0.0%',
-              value: '0.00 tCO₂e',
-              trendPoints: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
-            ),
-            _KpiCardData(
-              title: 'Scope 3 (Value Chain)',
-              badge: '0.0%',
-              value: '0.00 tCO₂e',
-              trendPoints: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
-            ),
-          ];
+        : (hasRealActivities
+            ? [
+                _KpiCardData(
+                  title: 'Total Emissions',
+                  badge: '${activities.length} activities logged',
+                  value: '${totalKg.toStringAsFixed(2)} kg CO₂e',
+                  trendPoints: [0.3, 0.4, 0.35, 0.5, 0.6, 0.55, 0.7],
+                ),
+                _KpiCardData(
+                  title: 'Scope 1 (Direct)',
+                  badge: 'Transport',
+                  value: '${scope1Kg.toStringAsFixed(2)} kg CO₂e',
+                  trendPoints: [0.4, 0.45, 0.5, 0.5, 0.55, 0.6, 0.65],
+                ),
+                _KpiCardData(
+                  title: 'Scope 2 (Indirect)',
+                  badge: 'Electricity',
+                  value: '${scope2Kg.toStringAsFixed(2)} kg CO₂e',
+                  trendPoints: [0.3, 0.35, 0.4, 0.4, 0.45, 0.5, 0.55],
+                ),
+                _KpiCardData(
+                  title: 'Scope 3 (Value Chain)',
+                  badge: 'Public Transit',
+                  value: '${scope3Kg.toStringAsFixed(2)} kg CO₂e',
+                  trendPoints: [0.2, 0.25, 0.3, 0.35, 0.4, 0.4, 0.45],
+                ),
+              ]
+            : [
+                _KpiCardData(
+                  title: 'Total Emissions',
+                  badge: '0.0% vs baseline',
+                  value: '0.00 tCO₂e',
+                  trendPoints: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+                ),
+                _KpiCardData(
+                  title: 'Scope 1 (Direct)',
+                  badge: '0.0%',
+                  value: '0.00 tCO₂e',
+                  trendPoints: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+                ),
+                _KpiCardData(
+                  title: 'Scope 2 (Indirect)',
+                  badge: '0.0%',
+                  value: '0.00 tCO₂e',
+                  trendPoints: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+                ),
+                _KpiCardData(
+                  title: 'Scope 3 (Value Chain)',
+                  badge: '0.0%',
+                  value: '0.00 tCO₂e',
+                  trendPoints: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+                ),
+              ]);
 
     return LayoutBuilder(
       builder: (ctx, constraints) {
@@ -388,9 +439,13 @@ class OverviewTabView extends ConsumerWidget {
   }
 
   // ───────────────────────────────────────────────────────────────────────────
+  // ───────────────────────────────────────────────────────────────────────────
   // EMISSIONS TREND STACKED BAR CHART
   // ───────────────────────────────────────────────────────────────────────────
-  Widget _buildEmissionsTrendCard(bool hasSampleData) {
+  Widget _buildEmissionsTrendCard(bool hasSampleData, PersonalDashboardState dashboardState) {
+    final activities = dashboardState.activities;
+    final hasRealActivities = !hasSampleData && activities.isNotEmpty;
+
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -404,30 +459,35 @@ class OverviewTabView extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Emissions Trend (tCO₂e)',
-                style: TextStyle(
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF111827),
+              Flexible(
+                child: Text(
+                  hasRealActivities ? 'Emissions Trend (kg CO₂e)' : 'Emissions Trend (tCO₂e)',
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF111827),
+                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               const SizedBox(width: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  _buildLegendDot(const Color(0xFF132A1C), 'Scope 1'),
-                  _buildLegendDot(const Color(0xFF2D6A4F), 'Scope 2'),
-                  _buildLegendDot(const Color(0xFF86EFAC), 'Scope 3'),
-                ],
+              Flexible(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    _buildLegendDot(const Color(0xFF132A1C), 'Scope 1'),
+                    _buildLegendDot(const Color(0xFF2D6A4F), 'Scope 2'),
+                    _buildLegendDot(const Color(0xFF86EFAC), 'Scope 3'),
+                  ],
+                ),
               ),
             ],
           ),
           const SizedBox(height: 24),
           SizedBox(
             height: 220,
-            child: hasSampleData
+            child: (hasSampleData || hasRealActivities)
                 ? _StackedMonthsBarChart()
                 : Center(
                     child: Column(
@@ -477,8 +537,28 @@ class OverviewTabView extends ConsumerWidget {
   // ───────────────────────────────────────────────────────────────────────────
   // SCOPE BREAKDOWN DONUT CHART
   // ───────────────────────────────────────────────────────────────────────────
-  Widget _buildScopeBreakdownCard(bool hasSampleData) {
-    final values = hasSampleData ? [0.252, 0.459, 0.289] : [0.0, 0.0, 0.0];
+  Widget _buildScopeBreakdownCard(bool hasSampleData, PersonalDashboardState dashboardState) {
+    final activities = dashboardState.activities;
+    final hasRealActivities = !hasSampleData && activities.isNotEmpty;
+
+    double s1 = 0.0;
+    double s2 = 0.0;
+    double s3 = 0.0;
+
+    if (hasSampleData) {
+      s1 = 0.252;
+      s2 = 0.459;
+      s3 = 0.289;
+    } else if (hasRealActivities) {
+      final total = activities.fold<double>(0.0, (sum, a) => sum + a.calculatedEmissionsKg);
+      if (total > 0) {
+        s1 = activities.where((a) => a.scope == 'Scope 1').fold<double>(0.0, (sum, a) => sum + a.calculatedEmissionsKg) / total;
+        s2 = activities.where((a) => a.scope == 'Scope 2').fold<double>(0.0, (sum, a) => sum + a.calculatedEmissionsKg) / total;
+        s3 = activities.where((a) => a.scope == 'Scope 3').fold<double>(0.0, (sum, a) => sum + a.calculatedEmissionsKg) / total;
+      }
+    }
+
+    final values = [s1, s2, s3];
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -519,11 +599,11 @@ class OverviewTabView extends ConsumerWidget {
               Expanded(
                 child: Column(
                   children: [
-                    _BreakdownRow(label: 'Scope 1', percent: hasSampleData ? '25.2%' : '0.0%'),
+                    _BreakdownRow(label: 'Scope 1', percent: '${(s1 * 100).toStringAsFixed(1)}%'),
                     const SizedBox(height: 8),
-                    _BreakdownRow(label: 'Scope 2', percent: hasSampleData ? '45.9%' : '0.0%'),
+                    _BreakdownRow(label: 'Scope 2', percent: '${(s2 * 100).toStringAsFixed(1)}%'),
                     const SizedBox(height: 8),
-                    _BreakdownRow(label: 'Scope 3', percent: hasSampleData ? '28.9%' : '0.0%'),
+                    _BreakdownRow(label: 'Scope 3', percent: '${(s3 * 100).toStringAsFixed(1)}%'),
                   ],
                 ),
               ),
@@ -537,17 +617,41 @@ class OverviewTabView extends ConsumerWidget {
   // ───────────────────────────────────────────────────────────────────────────
   // EMISSIONS BY CATEGORY PROGRESS BARS
   // ───────────────────────────────────────────────────────────────────────────
-  Widget _buildEmissionsByCategoryCard(bool hasSampleData) {
-    final categories = hasSampleData
-        ? [
-            {'name': 'Electricity', 'value': '4120 tCO₂e', 'pct': 1.0},
-            {'name': 'Natural Gas', 'value': '2340 tCO₂e', 'pct': 0.57},
-            {'name': 'Fleet', 'value': '1890 tCO₂e', 'pct': 0.46},
-            {'name': 'Business Travel', 'value': '1456 tCO₂e', 'pct': 0.35},
-            {'name': 'Purchased Goods', 'value': '1230 tCO₂e', 'pct': 0.30},
-            {'name': 'Waste', 'value': '811 tCO₂e', 'pct': 0.20},
-          ]
-        : <Map<String, dynamic>>[];
+  Widget _buildEmissionsByCategoryCard(bool hasSampleData, PersonalDashboardState dashboardState) {
+    final activities = dashboardState.activities;
+    final hasRealActivities = !hasSampleData && activities.isNotEmpty;
+
+    final List<Map<String, dynamic>> categories;
+    if (hasSampleData) {
+      categories = [
+        {'name': 'Electricity', 'value': '4120 tCO₂e', 'pct': 1.0},
+        {'name': 'Natural Gas', 'value': '2340 tCO₂e', 'pct': 0.57},
+        {'name': 'Fleet', 'value': '1890 tCO₂e', 'pct': 0.46},
+        {'name': 'Business Travel', 'value': '1456 tCO₂e', 'pct': 0.35},
+        {'name': 'Purchased Goods', 'value': '1230 tCO₂e', 'pct': 0.30},
+        {'name': 'Waste', 'value': '811 tCO₂e', 'pct': 0.20},
+      ];
+    } else if (hasRealActivities) {
+      final total = activities.fold<double>(0.0, (sum, a) => sum + a.calculatedEmissionsKg);
+      final transTotal = activities.where((a) => a.category.toLowerCase() == 'transportation').fold<double>(0.0, (sum, a) => sum + a.calculatedEmissionsKg);
+      final elecTotal = activities.where((a) => a.category.toLowerCase() == 'electricity').fold<double>(0.0, (sum, a) => sum + a.calculatedEmissionsKg);
+      final maxVal = transTotal > elecTotal ? transTotal : elecTotal;
+
+      categories = [
+        {
+          'name': 'Electricity',
+          'value': '${elecTotal.toStringAsFixed(1)} kg CO₂e',
+          'pct': maxVal > 0 ? (elecTotal / maxVal).clamp(0.0, 1.0) : 0.0,
+        },
+        {
+          'name': 'Transportation',
+          'value': '${transTotal.toStringAsFixed(1)} kg CO₂e',
+          'pct': maxVal > 0 ? (transTotal / maxVal).clamp(0.0, 1.0) : 0.0,
+        },
+      ];
+    } else {
+      categories = [];
+    }
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -587,10 +691,14 @@ class OverviewTabView extends ConsumerWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            c['name'] as String,
-                            style: const TextStyle(fontSize: 12, color: Color(0xFF374151), fontWeight: FontWeight.w500),
+                          Flexible(
+                            child: Text(
+                              c['name'] as String,
+                              style: const TextStyle(fontSize: 12, color: Color(0xFF374151), fontWeight: FontWeight.w500),
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
+                          const SizedBox(width: 8),
                           Text(
                             c['value'] as String,
                             style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280), fontWeight: FontWeight.w500),
@@ -618,16 +726,33 @@ class OverviewTabView extends ConsumerWidget {
   // ───────────────────────────────────────────────────────────────────────────
   // TOP EMISSION SOURCES TABLE
   // ───────────────────────────────────────────────────────────────────────────
-  Widget _buildTopEmissionSourcesCard(bool hasSampleData) {
-    final rows = hasSampleData
-        ? [
-            {'source': 'HQ Building', 'category': 'Electricity', 'emissions': '2,410 tCO₂e', 'pct': '18.7%'},
-            {'source': 'Manufacturing Plant A', 'category': 'Natural Gas', 'emissions': '1,980 tCO₂e', 'pct': '15.4%'},
-            {'source': 'Vehicle Fleet', 'category': 'Fleet', 'emissions': '1,890 tCO₂e', 'pct': '14.7%'},
-            {'source': 'Data Centers', 'category': 'Electricity', 'emissions': '1,520 tCO₂e', 'pct': '11.8%'},
-            {'source': 'Regional Office London', 'category': 'Electricity', 'emissions': '620 tCO₂e', 'pct': '4.8%'},
-          ]
-        : <Map<String, String>>[];
+  Widget _buildTopEmissionSourcesCard(bool hasSampleData, PersonalDashboardState dashboardState) {
+    final activities = dashboardState.activities;
+    final hasRealActivities = !hasSampleData && activities.isNotEmpty;
+
+    final List<Map<String, String>> rows;
+    if (hasSampleData) {
+      rows = [
+        {'source': 'HQ Building', 'category': 'Electricity', 'emissions': '2,410 tCO₂e', 'pct': '18.7%'},
+        {'source': 'Manufacturing Plant A', 'category': 'Natural Gas', 'emissions': '1,980 tCO₂e', 'pct': '15.4%'},
+        {'source': 'Vehicle Fleet', 'category': 'Fleet', 'emissions': '1,890 tCO₂e', 'pct': '14.7%'},
+        {'source': 'Data Centers', 'category': 'Electricity', 'emissions': '1,520 tCO₂e', 'pct': '11.8%'},
+        {'source': 'Regional Office London', 'category': 'Electricity', 'emissions': '620 tCO₂e', 'pct': '4.8%'},
+      ];
+    } else if (hasRealActivities) {
+      final total = activities.fold<double>(0.0, (sum, a) => sum + a.calculatedEmissionsKg);
+      rows = activities.take(5).map((act) {
+        final pct = total > 0 ? (act.calculatedEmissionsKg / total * 100).toStringAsFixed(1) : '0.0';
+        return {
+          'source': act.displayTitle,
+          'category': act.category.toUpperCase(),
+          'emissions': '${act.calculatedEmissionsKg.toStringAsFixed(2)} kg CO₂e',
+          'pct': '$pct%',
+        };
+      }).toList();
+    } else {
+      rows = [];
+    }
 
     return Container(
       decoration: BoxDecoration(
@@ -749,12 +874,15 @@ class OverviewTabView extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                '2030 Reduction Goal',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF374151),
+              const Flexible(
+                child: Text(
+                  '2030 Reduction Goal',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF374151),
+                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               const SizedBox(width: 6),
@@ -779,21 +907,28 @@ class OverviewTabView extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                hasSampleData ? '-42% Target' : '0.0% Target',
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF111827),
-                  letterSpacing: -0.4,
+              Flexible(
+                child: Text(
+                  hasSampleData ? '-42% Target' : '0.0% Target',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF111827),
+                    letterSpacing: -0.4,
+                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-              Text(
-                hasSampleData ? '19.3% Achieved' : '0.0% Achieved',
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
-                  color: Color(0xFF6B7280),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  hasSampleData ? '19.3% Achieved' : '0.0% Achieved',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                    color: Color(0xFF6B7280),
+                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],

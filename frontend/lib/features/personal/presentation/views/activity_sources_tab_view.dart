@@ -601,12 +601,14 @@ class _ActivitySourcesTabViewState extends ConsumerState<ActivitySourcesTabView>
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF111827))),
-              Text(subtitle, style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280))),
-            ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF111827)), overflow: TextOverflow.ellipsis),
+                Text(subtitle, style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280)), overflow: TextOverflow.ellipsis),
+              ],
+            ),
           ),
           const SizedBox(width: 8),
           ElevatedButton(
