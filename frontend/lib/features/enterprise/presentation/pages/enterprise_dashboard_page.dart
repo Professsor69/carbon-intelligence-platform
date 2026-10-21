@@ -7,8 +7,10 @@ import '../../../../core/theme/typography.dart';
 import '../../../../shared/widgets/ci_card.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../views/financial_analysis_tab_view.dart';
+import '../views/hotspot_detection_tab_view.dart';
 
 enum EnterpriseTab {
+  hotspotDetection,
   financialAnalysis,
   overview,
   scopes,
@@ -23,7 +25,7 @@ class EnterpriseDashboardPage extends ConsumerStatefulWidget {
 }
 
 class _EnterpriseDashboardPageState extends ConsumerState<EnterpriseDashboardPage> {
-  EnterpriseTab _currentTab = EnterpriseTab.financialAnalysis;
+  EnterpriseTab _currentTab = EnterpriseTab.hotspotDetection;
 
   @override
   Widget build(BuildContext context) {
@@ -183,6 +185,13 @@ class _EnterpriseDashboardPageState extends ConsumerState<EnterpriseDashboardPag
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     _buildTabPill(
+                      tab: EnterpriseTab.hotspotDetection,
+                      icon: Icons.local_fire_department_rounded,
+                      label: 'Hotspot Detection',
+                      badge: 'US-03',
+                    ),
+                    const SizedBox(width: 6),
+                    _buildTabPill(
                       tab: EnterpriseTab.financialAnalysis,
                       icon: Icons.price_change_rounded,
                       label: 'Financial Analysis',
@@ -285,6 +294,8 @@ class _EnterpriseDashboardPageState extends ConsumerState<EnterpriseDashboardPag
 
   Widget _buildCurrentTabContent(dynamic primaryMembership, dynamic user) {
     switch (_currentTab) {
+      case EnterpriseTab.hotspotDetection:
+        return const HotspotDetectionTabView();
       case EnterpriseTab.financialAnalysis:
         return const FinancialAnalysisTabView();
       case EnterpriseTab.overview:

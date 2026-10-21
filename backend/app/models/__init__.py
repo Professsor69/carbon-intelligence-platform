@@ -7,6 +7,7 @@ from app.models.emission_factor import EmissionFactor
 from app.models.personal_activity import PersonalActivity
 from app.models.recommendation_log import RecommendationLog, RecommendationStatus
 from app.models.carbon_price import CarbonPrice
+from app.models.department_hotspot import DepartmentOperationalData
 
 __all__ = [
     "BaseModel",
@@ -24,4 +25,5 @@ __all__ = [
     "RecommendationLog",
     "RecommendationStatus",
     "CarbonPrice",
+    "DepartmentOperationalData",
 ]

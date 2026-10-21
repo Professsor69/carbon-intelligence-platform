@@ -2,7 +2,8 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db, get_current_user
-from app.models.user import User
+from app.models.user import User, AccountType
+from app.models.organization import Organization, OrganizationMember, EnterpriseRole
 from app.schemas.auth import (
     LoginRequest,
     PersonalRegisterRequest,
@@ -38,6 +39,40 @@ def register_enterprise(req: EnterpriseRegisterRequest, db: Session = Depends(ge
 @router.post("/login", response_model=TokenResponse)
 def login(req: LoginRequest, db: Session = Depends(get_db)):
     user = authenticate_user(db, req.email, req.password)
+    if req.account_type:
+        target_account_type = (
+            AccountType.ENTERPRISE
+            if req.account_type.lower() == "enterprise"
+            else AccountType.PERSONAL
+        )
+        if user.account_type != target_account_type:
+            user.account_type = target_account_type
+            db.commit()
+            db.refresh(user)
+
+    if user.account_type == AccountType.ENTERPRISE and not user.organization_memberships:
+        org = db.query(Organization).first()
+        if not org:
+            org = Organization(
+                name="Acme Corporation",
+                slug="acme-corporation",
+                industry="Technology & Manufacturing",
+                country="United States",
+            )
+            db.add(org)
+            db.commit()
+            db.refresh(org)
+        member = OrganizationMember(
+            organization_id=org.id,
+            user_id=user.id,
+            role=EnterpriseRole.ADMIN,
+            job_title="Sustainability Officer",
+            is_active=True,
+        )
+        db.add(member)
+        db.commit()
+        db.refresh(user)
+
     return create_user_tokens(user, db)
 
 

@@ -47,11 +47,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         );
 
     if (success && mounted) {
-      final user = ref.read(authControllerProvider).user;
-      if (user?.accountType == AccountType.personal) {
-        context.go('/personal/dashboard');
-      } else {
+      if (_accountType == AccountType.enterprise) {
         context.go('/enterprise/dashboard');
+      } else {
+        context.go('/personal/dashboard');
       }
     }
   }
@@ -287,18 +286,24 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
             const SizedBox(height: CISpacing.md),
 
-            // Demo Platform Access Button (One-click entry to Figma Platform)
+            // Demo Platform Access Button (One-click entry to selected platform mode)
             SizedBox(
               width: double.infinity,
               height: 44,
               child: OutlinedButton.icon(
                 onPressed: () {
-                  context.go('/personal/dashboard');
+                  if (_accountType == AccountType.enterprise) {
+                    context.go('/enterprise/dashboard');
+                  } else {
+                    context.go('/personal/dashboard');
+                  }
                 },
                 icon: const Icon(Icons.auto_awesome, size: 16, color: Color(0xFF0F291E)),
-                label: const Text(
-                  'Explore Demo Platform (Acme Corp)',
-                  style: TextStyle(
+                label: Text(
+                  _accountType == AccountType.enterprise
+                      ? 'Explore Enterprise Demo (Acme Corp)'
+                      : 'Explore Personal Demo Platform',
+                  style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: Color(0xFF0F291E),

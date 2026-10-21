@@ -28,4 +28,11 @@ class ApiEndpoints {
   static const String enterpriseCarbonPrices = '/enterprise/financial/carbon-prices';
   static const String enterpriseRefreshCarbonPrices = '/enterprise/financial/carbon-prices/refresh';
   static const String enterpriseSimulateCost = '/enterprise/financial/simulate-cost';
+
+  // Emission Hotspot Detection (US-03)
+  static const String enterpriseHotspotsAnalysis = '/enterprise/hotspots/analysis';
+  static const String enterpriseHotspotsUploadCsv = '/enterprise/hotspots/upload-csv';
+  static const String enterpriseHotspotsTemplate = '/enterprise/hotspots/template';
+  static const String enterpriseHotspotsSeedSample = '/enterprise/hotspots/seed-sample';
 }
+
