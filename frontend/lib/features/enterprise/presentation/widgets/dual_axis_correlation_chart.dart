@@ -35,19 +35,30 @@ class _DualAxisCorrelationChartState extends State<DualAxisCorrelationChart> {
       );
     }
 
-    final currencyFmt = NumberFormat.currency(symbol: '\$', decimalDigits: 0);
     final compactFmt = NumberFormat.compact();
 
     // Compute max values for scales
-    double maxEmissions = 100.0;
-    double maxCost = 1000.0;
+    double maxEmissions = 10.0;
+    double maxCost = 2.0;
     for (final d in widget.data) {
       if (d.totalEmissionsTco2e > maxEmissions) maxEmissions = d.totalEmissionsTco2e;
       if (d.totalFinancialCostUsd > maxCost) maxCost = d.totalFinancialCostUsd;
     }
-    // Round ceilings with 15% breathing room
-    maxEmissions = (maxEmissions * 1.18).ceilToDouble();
-    maxCost = (maxCost * 1.18).ceilToDouble();
+    // Round ceilings with 18% breathing room
+    maxEmissions = (maxEmissions * 1.18);
+    maxCost = (maxCost * 1.18);
+    if (maxCost < 10) {
+      maxCost = ((maxCost * 10).ceilToDouble()) / 10;
+    } else {
+      maxCost = maxCost.ceilToDouble();
+    }
+
+    final bool isSmallCost = maxCost < 100;
+    final bool isPersonalScale = maxEmissions < 500;
+    final currencyFmt = NumberFormat.currency(
+      symbol: '\$',
+      decimalDigits: isSmallCost ? 2 : 0,
+    );
 
     final hoveredPoint = _hoveredIndex != null && _hoveredIndex! < widget.data.length
         ? widget.data[_hoveredIndex!]
@@ -76,9 +87,9 @@ class _DualAxisCorrelationChartState extends State<DualAxisCorrelationChart> {
                   ),
                 ),
                 const SizedBox(width: 6),
-                const Text(
-                  'Monthly Emissions (tCO₂e) — Left Axis',
-                  style: TextStyle(
+                Text(
+                  'Monthly Emissions (${isPersonalScale ? "kg CO₂e" : "tCO₂e"}) — Left Axis',
+                  style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: Color(0xFF374151),
@@ -186,7 +197,7 @@ class _DualAxisCorrelationChartState extends State<DualAxisCorrelationChart> {
                 ],
               ),
               Text(
-                'Emissions: ${hoveredPoint.totalEmissionsTco2e.toStringAsFixed(1)} tCO₂e',
+                'Emissions: ${hoveredPoint.totalEmissionsTco2e.toStringAsFixed(1)} ${isPersonalScale ? "kg CO₂e" : "tCO₂e"}',
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -251,6 +262,7 @@ class _DualAxisCorrelationChartState extends State<DualAxisCorrelationChart> {
                     maxCost: maxCost,
                     hoveredIndex: _hoveredIndex,
                     compactFmt: compactFmt,
+                    isPersonalScale: isPersonalScale,
                   ),
                 ),
               );
@@ -268,6 +280,7 @@ class _DualAxisPainter extends CustomPainter {
   final double maxCost;
   final int? hoveredIndex;
   final NumberFormat compactFmt;
+  final bool isPersonalScale;
 
   _DualAxisPainter({
     required this.data,
@@ -275,6 +288,7 @@ class _DualAxisPainter extends CustomPainter {
     required this.maxCost,
     required this.hoveredIndex,
     required this.compactFmt,
+    required this.isPersonalScale,
   });
 
   @override
@@ -321,11 +335,12 @@ class _DualAxisPainter extends CustomPainter {
         gridPaint,
       );
 
-      // Left axis label: emissions (tCO2e)
+      // Left axis label: emissions (kg/t)
       final emissionVal = (maxEmissions / gridSteps) * i;
+      final emissionUnit = isPersonalScale ? 'kg' : 't';
       final leftTextPainter = TextPainter(
         text: TextSpan(
-          text: '${compactFmt.format(emissionVal)}t',
+          text: '${compactFmt.format(emissionVal)}$emissionUnit',
           style: leftLabelStyle,
         ),
         textDirection: TextDirection.ltr,
@@ -339,7 +354,7 @@ class _DualAxisPainter extends CustomPainter {
       final costVal = (maxCost / gridSteps) * i;
       final rightTextPainter = TextPainter(
         text: TextSpan(
-          text: '\$${compactFmt.format(costVal)}',
+          text: '\$${costVal < 10 ? costVal.toStringAsFixed(2) : compactFmt.format(costVal)}',
           style: rightLabelStyle,
         ),
         textDirection: TextDirection.ltr,

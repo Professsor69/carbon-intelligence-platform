@@ -14,6 +14,7 @@ import '../views/scenarios_tab_view.dart';
 import '../views/insights_tab_view.dart';
 import '../views/reports_tab_view.dart';
 import '../views/settings_tab_view.dart';
+import 'package:carbon_intelligence/features/enterprise/presentation/views/financial_analysis_tab_view.dart';
 import '../../providers/sample_dataset_provider.dart';
 import '../widgets/add_activity_dialog.dart';
 
@@ -24,6 +25,7 @@ enum DashboardNavTab {
   activitySources,
   targets,
   scenarios,
+  financials,
   insights,
   reports,
   settings,
@@ -187,6 +189,13 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
                 ),
                 const SizedBox(height: 4),
                 _buildNavItem(
+                  tab: DashboardNavTab.financials,
+                  icon: Icons.price_change_outlined,
+                  label: 'Financial Costs',
+                  isDrawer: isDrawer,
+                ),
+                const SizedBox(height: 4),
+                _buildNavItem(
                   tab: DashboardNavTab.insights,
                   icon: Icons.auto_awesome_rounded,
                   label: 'Insights',
@@ -206,40 +215,6 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
                   icon: Icons.settings_outlined,
                   label: 'Settings',
                   isDrawer: isDrawer,
-                ),
-                const SizedBox(height: 8),
-                const Divider(color: Color(0xFF1B3B2B), height: 16),
-                InkWell(
-                  onTap: () {
-                    if (isDrawer) Navigator.of(context).pop();
-                    context.go('/enterprise/dashboard');
-                  },
-                  borderRadius: BorderRadius.circular(8),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF143828),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFF255B42)),
-                    ),
-                    child: Row(
-                      children: const [
-                        Icon(Icons.price_change_rounded, size: 18, color: Color(0xFFA3E6BA)),
-                        SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            'Financial Costs (US-02)',
-                            style: TextStyle(
-                              color: Color(0xFFE2E8F0),
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                        Icon(Icons.arrow_forward_ios_rounded, size: 12, color: Color(0xFFA3E6BA)),
-                      ],
-                    ),
-                  ),
                 ),
               ],
             ),
@@ -612,6 +587,8 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
         return const TargetsTabView();
       case DashboardNavTab.scenarios:
         return const ScenariosTabView();
+      case DashboardNavTab.financials:
+        return const FinancialAnalysisTabView();
       case DashboardNavTab.insights:
         return const InsightsTabView();
       case DashboardNavTab.reports:

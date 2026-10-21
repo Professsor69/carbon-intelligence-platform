@@ -37,7 +37,13 @@ def get_carbon_financial_correlation(
     if current_user.organization_memberships:
         org_id = current_user.organization_memberships[0].organization_id
 
-    return calculate_financial_correlation(db, org_id=org_id, region=region or "GLOBAL", months=months)
+    return calculate_financial_correlation(
+        db,
+        org_id=org_id,
+        user_id=current_user.id,
+        region=region or "GLOBAL",
+        months=months,
+    )
 
 
 @router.get("/carbon-prices", response_model=List[CarbonPriceMetricResponse])
@@ -106,4 +112,4 @@ def simulate_scenario_cost_savings(
     Calculates cost and savings estimates based on emission reduction targets
     and carbon taxation metrics for What-If scenario simulations.
     """
-    return simulate_what_if_scenario_cost(db, req)
+    return simulate_what_if_scenario_cost(db, req, user_id=current_user.id)

@@ -18,13 +18,17 @@ class FinancialAnalysisTabView extends ConsumerWidget {
     final state = ref.watch(financialControllerProvider);
     final controller = ref.read(financialControllerProvider.notifier);
 
-    final currencyFmt = NumberFormat.currency(symbol: '\$', decimalDigits: 0);
-    final compactFmt = NumberFormat.compact();
-    final timeFmt = DateFormat('MMM d, HH:mm');
-
     final correlation = state.correlationData;
     final summary = correlation?.summary;
     final currentPricing = correlation?.pricingMetric;
+
+    final isPersonalScale = summary != null && summary.totalFinancialLiability12mUsd < 500;
+    final currencyFmt = NumberFormat.currency(
+      symbol: '\$',
+      decimalDigits: isPersonalScale ? 2 : 0,
+    );
+    final compactFmt = NumberFormat.compact();
+    final timeFmt = DateFormat('MMM d, HH:mm');
 
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
@@ -98,7 +102,11 @@ class FinancialAnalysisTabView extends ConsumerWidget {
                   Expanded(
                     child: _buildMetricCard(
                       label: 'TOTAL EMISSIONS (${state.selectedMonths} MO)',
-                      value: summary != null ? '${compactFmt.format(summary.totalEmissions12mTco2e)} tCO₂e' : '...',
+                      value: summary != null
+                          ? (summary.totalEmissions12mTco2e >= 1000
+                              ? '${compactFmt.format(summary.totalEmissions12mTco2e / 1000)} tCO₂e'
+                              : '${summary.totalEmissions12mTco2e.toStringAsFixed(1)} kg CO₂e')
+                          : '...',
                       subtitle: 'Scopes 1, 2, and 3 aggregate',
                       badgeText: 'GHG Protocol Certified',
                       badgePositive: true,
@@ -1016,7 +1024,9 @@ class FinancialAnalysisTabView extends ConsumerWidget {
                     Expanded(
                       flex: 2,
                       child: Text(
-                        '${row.totalEmissionsTco2e.toStringAsFixed(1)} tCO₂e',
+                        row.totalEmissionsTco2e >= 1000
+                            ? '${(row.totalEmissionsTco2e / 1000).toStringAsFixed(1)} tCO₂e'
+                            : '${row.totalEmissionsTco2e.toStringAsFixed(1)} kg CO₂e',
                         style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF0F766E)),
                       ),
                     ),
