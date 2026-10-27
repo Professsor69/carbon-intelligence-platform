@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/utils/responsive.dart';
 import '../../providers/sample_dataset_provider.dart';
+import '../../data/report_pdf_service.dart';
+import '../widgets/generate_report_dialog.dart';
 
 /// Reports Tab View exactly matching Screenshot 2:
 /// - Search bar, Filter dropdown, and "+ Generate New Report" action
@@ -19,6 +21,33 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
   int _selectedReportIndex = 0;
   String _searchQuery = '';
   String _selectedType = 'All Types';
+
+  void _downloadReport(Map<String, dynamic> r) {
+    ReportPdfService.downloadReport(
+      context: context,
+      title: r['title'] as String,
+      category: r['category'] as String,
+      totalFootprint: r['totalFootprint'] as String,
+      yoyChange: r['yoyChange'] as String,
+      scope1Pct: (r['scope1Pct'] as num).toDouble(),
+      scope2Pct: (r['scope2Pct'] as num).toDouble(),
+      scope3Pct: (r['scope3Pct'] as num).toDouble(),
+      findings: (r['findings'] as List).cast<Map<String, dynamic>>(),
+      auditDate: r['date'] as String?,
+    );
+  }
+
+  void _openGenerateDialog() {
+    GenerateReportDialog.show(
+      context,
+      onReportGenerated: (newReport) {
+        setState(() {
+          _reports.insert(0, newReport);
+          _selectedReportIndex = 0;
+        });
+      },
+    );
+  }
 
   final List<Map<String, dynamic>> _reports = [
     {
@@ -284,11 +313,7 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
                 ),
               ),
               OutlinedButton.icon(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Starting new report generation wizard...')),
-                  );
-                },
+                onPressed: _openGenerateDialog,
                 icon: const Icon(Icons.add, size: 16, color: Color(0xFF111827)),
                 label: const Text(
                   'Generate New Report',
@@ -386,11 +411,7 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
 
           // Generate New Report Button
           ElevatedButton.icon(
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Opening report configuration modal...')),
-              );
-            },
+            onPressed: _openGenerateDialog,
             icon: const Icon(Icons.add, size: 16, color: Colors.white),
             label: const Text(
               'Generate New Report',
@@ -545,11 +566,7 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
                           ),
                           const SizedBox(width: 16),
                           InkWell(
-                            onTap: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('Downloading ${r['title']} PDF...')),
-                              );
-                            },
+                            onTap: () => _downloadReport(r),
                             child: Row(
                               children: const [
                                 Icon(Icons.download_outlined, size: 14, color: Color(0xFF374151)),
@@ -784,11 +801,7 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
             children: [
               Expanded(
                 child: ElevatedButton.icon(
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Downloading ${r['title']} PDF...')),
-                    );
-                  },
+                  onPressed: () => _downloadReport(r),
                   icon: const Icon(Icons.picture_as_pdf_outlined, size: 16, color: Colors.white),
                   label: const Text(
                     'Download PDF',

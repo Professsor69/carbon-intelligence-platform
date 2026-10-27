@@ -8,6 +8,10 @@ from app.models.personal_activity import PersonalActivity
 from app.models.recommendation_log import RecommendationLog, RecommendationStatus
 from app.models.carbon_price import CarbonPrice
 from app.models.department_hotspot import DepartmentOperationalData
+from app.models.personal_initiative import PersonalInitiative
+from app.models.sustainability_score import PersonalSustainabilityScore
+from app.models.personal_scenario import PersonalScenario
+from app.models.recommendation_feedback import RecommendationFeedback
 
 __all__ = [
     "BaseModel",
@@ -26,4 +30,9 @@ __all__ = [
     "RecommendationStatus",
     "CarbonPrice",
     "DepartmentOperationalData",
+    "PersonalInitiative",
+    "PersonalSustainabilityScore",
+    "PersonalScenario",
+    "RecommendationFeedback",
 ]
+

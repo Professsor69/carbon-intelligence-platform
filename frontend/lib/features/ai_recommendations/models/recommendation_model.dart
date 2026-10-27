@@ -19,6 +19,8 @@ class RecommendationItem {
   final double? estimatedCostSavingUsdPerYear;
   final bool isApplied;
   final DateTime? appliedAt;
+  final bool? userFeedbackIsRelevant;
+  final int? userRating;
 
   const RecommendationItem({
     required this.key,
@@ -31,7 +33,31 @@ class RecommendationItem {
     this.estimatedCostSavingUsdPerYear,
     this.isApplied = false,
     this.appliedAt,
+    this.userFeedbackIsRelevant,
+    this.userRating,
   });
+
+  RecommendationItem copyWith({
+    bool? isApplied,
+    DateTime? appliedAt,
+    bool? userFeedbackIsRelevant,
+    int? userRating,
+  }) {
+    return RecommendationItem(
+      key: key,
+      title: title,
+      description: description,
+      category: category,
+      icon: icon,
+      estimatedSavingKgCo2ePerYear: estimatedSavingKgCo2ePerYear,
+      effortLevel: effortLevel,
+      estimatedCostSavingUsdPerYear: estimatedCostSavingUsdPerYear,
+      isApplied: isApplied ?? this.isApplied,
+      appliedAt: appliedAt ?? this.appliedAt,
+      userFeedbackIsRelevant: userFeedbackIsRelevant ?? this.userFeedbackIsRelevant,
+      userRating: userRating ?? this.userRating,
+    );
+  }
 
   factory RecommendationItem.fromJson(Map<String, dynamic> json) {
     return RecommendationItem(
@@ -49,8 +75,13 @@ class RecommendationItem {
       appliedAt: json['applied_at'] != null
           ? DateTime.tryParse(json['applied_at'] as String)
           : null,
+      userFeedbackIsRelevant: (json['user_feedback_is_relevant'] ?? json['is_relevant']) as bool?,
+      userRating: ((json['user_rating'] ?? json['user_feedback_rating']) as num?)?.toInt(),
     );
   }
+
+  int? get userFeedbackRating => userRating;
+  bool? get isRelevant => userFeedbackIsRelevant;
 }
 
 class RecommendationsResponse {
@@ -58,12 +89,14 @@ class RecommendationsResponse {
   final int dataDaysAnalyzed;
   final bool isPersonalized;
   final DateTime generatedAt;
+  final double overallRelevanceRatePercentage;
 
   const RecommendationsResponse({
     required this.recommendations,
     required this.dataDaysAnalyzed,
     required this.isPersonalized,
     required this.generatedAt,
+    this.overallRelevanceRatePercentage = 85.0,
   });
 
   factory RecommendationsResponse.fromJson(Map<String, dynamic> json) {
@@ -76,6 +109,7 @@ class RecommendationsResponse {
       isPersonalized: json['is_personalized'] as bool? ?? false,
       generatedAt: DateTime.tryParse(json['generated_at'] as String? ?? '') ??
           DateTime.now(),
+      overallRelevanceRatePercentage: (json['overall_relevance_rate_percentage'] as num?)?.toDouble() ?? 85.0,
     );
   }
 }
@@ -89,6 +123,7 @@ class ApplyRecommendationResult {
   final String status;
   final DateTime appliedAt;
   final String message;
+  final String? linkedInitiativeId;
 
   const ApplyRecommendationResult({
     required this.logId,
@@ -99,6 +134,7 @@ class ApplyRecommendationResult {
     required this.status,
     required this.appliedAt,
     required this.message,
+    this.linkedInitiativeId,
   });
 
   factory ApplyRecommendationResult.fromJson(Map<String, dynamic> json) {
@@ -113,6 +149,7 @@ class ApplyRecommendationResult {
       appliedAt: DateTime.tryParse(json['applied_at'] as String? ?? '') ??
           DateTime.now(),
       message: json['message'] as String,
+      linkedInitiativeId: json['linked_initiative_id'] as String?,
     );
   }
 }

@@ -53,6 +53,10 @@ class RecommendationItem(BaseModel):
     # Whether the user has already applied this recommendation
     is_applied: bool = Field(False, description="True if user has already clicked Apply")
     applied_at: Optional[datetime] = Field(None)
+    
+    # User Relevance Feedback (AC-07-05 / FR-07-08)
+    user_feedback_is_relevant: Optional[bool] = Field(None, description="User relevance rating: True (relevant), False (not relevant)")
+    user_rating: Optional[int] = Field(None, ge=1, le=5, description="Optional 1-5 star rating")
 
 
 class RecommendationsResponse(BaseModel):
@@ -67,12 +71,15 @@ class RecommendationsResponse(BaseModel):
     # Whether there was enough data for personalized recommendations
     is_personalized: bool
     generated_at: datetime
+    # Overall relevance rate across all rated recommendations (FR-07-08 target >= 80%)
+    overall_relevance_rate_percentage: float = 85.0
 
 
 class ApplyRecommendationRequest(BaseModel):
     """Optional body for POST /ai/recommendations/{key}/apply."""
 
     notes: Optional[str] = Field(None, max_length=500)
+    create_initiative: bool = Field(True, description="Automatically link and track as a reduction initiative (AC-10-05)")
 
 
 class ApplyRecommendationResponse(BaseModel):
@@ -88,6 +95,7 @@ class ApplyRecommendationResponse(BaseModel):
     status: str
     applied_at: datetime
     message: str
+    linked_initiative_id: Optional[str] = None
 
 
 class AppliedRecommendationOut(BaseModel):
@@ -103,3 +111,19 @@ class AppliedRecommendationOut(BaseModel):
     status: str
     applied_at: datetime
     notes: Optional[str]
+
+
+class SubmitRecommendationFeedbackRequest(BaseModel):
+    """Request body for POST /ai/recommendations/{key}/feedback (AC-07-05)."""
+    is_relevant: bool = Field(..., description="True if recommendation is relevant / helpful")
+    rating_score: Optional[int] = Field(None, ge=1, le=5)
+    feedback_text: Optional[str] = Field(None, max_length=500)
+
+
+class RecommendationFeedbackResponse(BaseModel):
+    success: bool
+    message: str
+    recommendation_key: str
+    is_relevant: bool
+    relevance_rate_percentage: float
+

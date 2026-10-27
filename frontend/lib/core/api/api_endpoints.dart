@@ -34,5 +34,25 @@ class ApiEndpoints {
   static const String enterpriseHotspotsUploadCsv = '/enterprise/hotspots/upload-csv';
   static const String enterpriseHotspotsTemplate = '/enterprise/hotspots/template';
   static const String enterpriseHotspotsSeedSample = '/enterprise/hotspots/seed-sample';
+
+  // Personal What-If Scenario Simulation (US-06-P)
+  static const String personalScenariosSimulate = '/personal/scenarios/simulate';
+  static const String personalScenarios = '/personal/scenarios';
+  static String personalScenarioDelete(String id) => '/personal/scenarios/$id';
+
+  // AI-Driven Recommendations (US-07)
+  static const String aiRecommendations = '/ai/recommendations';
+  static String aiRecommendationApply(String key) => '/ai/recommendations/$key/apply';
+  static String aiRecommendationFeedback(String key) => '/ai/recommendations/$key/feedback';
+  static const String aiRecommendationsApplied = '/ai/recommendations/applied';
+
+  // Personal Sustainability Scoring (US-09-P)
+  static const String personalSustainabilityScore = '/personal/sustainability-score';
+
+  // Personal Reduction Attribution Tracking (US-10-P)
+  static const String personalInitiatives = '/personal/initiatives';
+  static String personalInitiativeAttribution(String id) => '/personal/initiatives/$id/attribution';
+  static String personalInitiativeStatus(String id) => '/personal/initiatives/$id/status';
+  static String personalInitiativeDelete(String id) => '/personal/initiatives/$id';
 }
 

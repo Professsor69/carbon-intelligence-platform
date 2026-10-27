@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carbon_intelligence/features/enterprise/models/financial_models.dart';
 import 'package:carbon_intelligence/features/enterprise/presentation/widgets/dual_axis_correlation_chart.dart';
-import 'package:carbon_intelligence/features/enterprise/presentation/views/financial_analysis_tab_view.dart';
-import 'package:carbon_intelligence/features/enterprise/providers/financial_controller.dart';
 
 void main() {
   group('US-02 Financial Model & Correlation Tests', () {

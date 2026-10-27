@@ -71,4 +71,27 @@ class RecommendationsApi {
       throw ApiException.fromDioError(e);
     }
   }
+
+  /// POST /api/v1/ai/recommendations/{key}/feedback (AC-07-05)
+  Future<Map<String, dynamic>> submitFeedback(
+    String recommendationKey, {
+    required bool isRelevant,
+    int? ratingScore,
+    String? feedbackText,
+  }) async {
+    try {
+      final response = await _client.dio.post(
+        '/ai/recommendations/$recommendationKey/feedback',
+        data: {
+          'is_relevant': isRelevant,
+          if (ratingScore != null) 'rating_score': ratingScore,
+          if (feedbackText != null) 'feedback_text': feedbackText,
+        },
+      );
+      return response.data as Map<String, dynamic>;
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
 }
+

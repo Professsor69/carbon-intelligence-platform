@@ -10,6 +10,8 @@ import '../../../../shared/widgets/ci_text_field.dart';
 import '../../../../shared/widgets/ci_toggle.dart';
 import 'package:carbon_intelligence/features/personal/models/activity_model.dart';
 import 'package:carbon_intelligence/features/personal/providers/personal_dashboard_controller.dart';
+import 'package:carbon_intelligence/features/personal/providers/sustainability_score_controller.dart';
+import 'package:carbon_intelligence/features/personal/providers/sample_dataset_provider.dart';
 
 class AddActivityDialog extends ConsumerStatefulWidget {
   final PersonalActivityModel? initialActivity; // Null for Add, non-null for Edit
@@ -162,13 +164,21 @@ class _AddActivityDialogState extends ConsumerState<AddActivityDialog> {
 
     if (mounted) {
       if (success) {
+        // Trigger immediate dynamic score recalculation
+        final updatedActivities = ref.read(personalDashboardProvider).activities;
+        final hasSample = ref.read(sampleDatasetProvider);
+        ref.read(sustainabilityScoreControllerProvider.notifier).recalculateFromData(
+          activities: updatedActivities,
+          hasSampleData: hasSample,
+        );
+
         Navigator.of(context).pop(true);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
               widget.initialActivity != null
                   ? 'Activity updated successfully!'
-                  : 'Activity recorded! Calculated: ${_currentEstimatedEmissions.toStringAsFixed(2)} kg CO₂e ($_currentScope)',
+                  : 'Activity recorded! Calculated: ${_currentEstimatedEmissions.toStringAsFixed(2)} kg CO₂e ($_currentScope) • Sustainability Score updated',
             ),
             backgroundColor: const Color(0xFF0F291E),
             duration: const Duration(seconds: 3),

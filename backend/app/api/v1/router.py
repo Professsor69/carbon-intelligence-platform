@@ -6,6 +6,9 @@ from app.api.v1.personal import router as personal_router
 from app.api.v1.ai import router as ai_router
 from app.api.v1.financial import router as financial_router
 from app.api.v1.hotspots import router as hotspots_router
+from app.api.v1.personal_scenarios import router as personal_scenarios_router
+from app.api.v1.personal_scoring import router as personal_scoring_router
+from app.api.v1.personal_initiatives import router as personal_initiatives_router
 
 api_v1_router = APIRouter()
 
@@ -14,6 +17,10 @@ api_v1_router.include_router(users_router, prefix="/users", tags=["Users"])
 api_v1_router.include_router(org_router, prefix="/organizations", tags=["Organizations"])
 api_v1_router.include_router(personal_router, prefix="/personal", tags=["Personal Carbon"])
 api_v1_router.include_router(ai_router, prefix="/ai", tags=["AI Recommendations"])
+api_v1_router.include_router(personal_scenarios_router, prefix="/personal/scenarios", tags=["Personal Scenarios"])
+api_v1_router.include_router(personal_scoring_router, prefix="/personal/sustainability-score", tags=["Personal Sustainability Score"])
+api_v1_router.include_router(personal_initiatives_router, prefix="/personal/initiatives", tags=["Personal Initiatives"])
 api_v1_router.include_router(financial_router, prefix="/enterprise/financial", tags=["Enterprise Financial"])
 api_v1_router.include_router(hotspots_router, prefix="/enterprise/hotspots", tags=["Enterprise Hotspots"])
+
 

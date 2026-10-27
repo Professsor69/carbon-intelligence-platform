@@ -5,6 +5,11 @@ import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../providers/sample_dataset_provider.dart';
 import '../../providers/personal_dashboard_controller.dart';
 import '../widgets/add_activity_dialog.dart';
+import '../widgets/sustainability_score_card.dart';
+import '../../../ai_recommendations/presentation/widgets/ai_recommendations_card.dart';
+import '../../providers/sustainability_score_controller.dart';
+import '../../providers/targets_controller.dart';
+import '../widgets/generate_report_dialog.dart';
 
 /// Overview tab exactly matching Screenshot 1:
 /// - Dark green hero greeting "Good morning, <User>" + "Generate Report" (or "Load Sample Dataset" if empty)
@@ -28,6 +33,19 @@ class OverviewTabView extends ConsumerWidget {
         : (hasSampleData ? 'Sarah' : 'there');
 
     final isDesktop = context.isDesktop;
+
+    ref.listen(personalDashboardProvider, (previous, next) {
+      ref.read(sustainabilityScoreControllerProvider.notifier).recalculateFromData(
+        activities: next.activities,
+        hasSampleData: ref.read(sampleDatasetProvider),
+      );
+    });
+    ref.listen(sampleDatasetProvider, (previous, next) {
+      ref.read(sustainabilityScoreControllerProvider.notifier).recalculateFromData(
+        activities: ref.read(personalDashboardProvider).activities,
+        hasSampleData: next,
+      );
+    });
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -54,7 +72,15 @@ class OverviewTabView extends ConsumerWidget {
                   _buildKpiCards(context, hasSampleData, dashboardState),
                   const SizedBox(height: 20),
 
-                  // ── 3. Main Grid Layout ────────────────────────────────────
+                  // ── 3. Personal Sustainability Score (US-09-P) ────────────
+                  const SustainabilityScoreCard(),
+                  const SizedBox(height: 20),
+
+                  // ── 4. AI-Driven Recommendations (US-07) ───────────────────
+                  const AiRecommendationsCard(),
+                  const SizedBox(height: 24),
+
+                  // ── 5. Main Grid Layout ────────────────────────────────────
                   if (isDesktop)
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -80,7 +106,7 @@ class OverviewTabView extends ConsumerWidget {
                               const SizedBox(height: 20),
                               _buildEmissionsByCategoryCard(hasSampleData, dashboardState),
                               const SizedBox(height: 20),
-                              _buildReductionGoalCard(hasSampleData),
+                              _buildReductionGoalCard(ref, hasSampleData, dashboardState),
                             ],
                           ),
                         ),
@@ -97,7 +123,7 @@ class OverviewTabView extends ConsumerWidget {
                         const SizedBox(height: 20),
                         _buildTopEmissionSourcesCard(hasSampleData, dashboardState),
                         const SizedBox(height: 20),
-                        _buildReductionGoalCard(hasSampleData),
+                        _buildReductionGoalCard(ref, hasSampleData, dashboardState),
                       ],
                     ),
                 ],
@@ -188,8 +214,9 @@ class OverviewTabView extends ConsumerWidget {
               ),
               ElevatedButton.icon(
                 onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Generating carbon intelligence report...')),
+                  GenerateReportDialog.show(
+                    context,
+                    onReportGenerated: (_) {},
                   );
                 },
                 icon: const Icon(Icons.article_outlined, size: 16, color: Color(0xFF0F291E)),
@@ -632,7 +659,6 @@ class OverviewTabView extends ConsumerWidget {
         {'name': 'Waste', 'value': '811 tCO₂e', 'pct': 0.20},
       ];
     } else if (hasRealActivities) {
-      final total = activities.fold<double>(0.0, (sum, a) => sum + a.calculatedEmissionsKg);
       final transTotal = activities.where((a) => a.category.toLowerCase() == 'transportation').fold<double>(0.0, (sum, a) => sum + a.calculatedEmissionsKg);
       final elecTotal = activities.where((a) => a.category.toLowerCase() == 'electricity').fold<double>(0.0, (sum, a) => sum + a.calculatedEmissionsKg);
       final maxVal = transTotal > elecTotal ? transTotal : elecTotal;
@@ -858,9 +884,20 @@ class OverviewTabView extends ConsumerWidget {
   }
 
   // ───────────────────────────────────────────────────────────────────────────
-  // 2030 REDUCTION GOAL CARD
+  // REDUCTION GOAL CARD (DYNAMIC VIA TARGETS PROVIDER)
   // ───────────────────────────────────────────────────────────────────────────
-  Widget _buildReductionGoalCard(bool hasSampleData) {
+  Widget _buildReductionGoalCard(
+    WidgetRef ref,
+    bool hasSampleData,
+    PersonalDashboardState dashboardState,
+  ) {
+    final targets = ref.watch(targetsProvider);
+    final current = hasSampleData
+        ? 12847.0
+        : dashboardState.activities.fold<double>(0.0, (s, a) => s + a.calculatedEmissionsKg);
+    final progress = targets.calculateProgressPct(current);
+    final achievedPct = (progress * 100.0).toStringAsFixed(1);
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -874,10 +911,10 @@ class OverviewTabView extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Flexible(
+              Flexible(
                 child: Text(
-                  '2030 Reduction Goal',
-                  style: TextStyle(
+                  '${targets.targetYear} Reduction Goal',
+                  style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: Color(0xFF374151),
@@ -889,15 +926,15 @@ class OverviewTabView extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
-                  color: hasSampleData ? const Color(0xFFD1FAE5) : const Color(0xFFF3F4F6),
+                  color: targets.isConfigured ? const Color(0xFFD1FAE5) : const Color(0xFFF3F4F6),
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
-                  hasSampleData ? 'On Track' : 'Not Set',
+                  targets.isConfigured ? 'On Track' : 'Not Set',
                   style: TextStyle(
                     fontSize: 10.5,
                     fontWeight: FontWeight.w700,
-                    color: hasSampleData ? const Color(0xFF065F46) : const Color(0xFF6B7280),
+                    color: targets.isConfigured ? const Color(0xFF065F46) : const Color(0xFF6B7280),
                   ),
                 ),
               ),
@@ -909,7 +946,7 @@ class OverviewTabView extends ConsumerWidget {
             children: [
               Flexible(
                 child: Text(
-                  hasSampleData ? '-42% Target' : '0.0% Target',
+                  '${targets.overallReductionPct.toStringAsFixed(0)}% Target',
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
@@ -922,7 +959,7 @@ class OverviewTabView extends ConsumerWidget {
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
-                  hasSampleData ? '19.3% Achieved' : '0.0% Achieved',
+                  '$achievedPct% Achieved',
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
@@ -937,7 +974,7 @@ class OverviewTabView extends ConsumerWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(4),
             child: LinearProgressIndicator(
-              value: hasSampleData ? 0.193 : 0.0,
+              value: progress,
               minHeight: 6,
               backgroundColor: const Color(0xFFF3F4F6),
               color: const Color(0xFF132A1C), // Deep forest green
