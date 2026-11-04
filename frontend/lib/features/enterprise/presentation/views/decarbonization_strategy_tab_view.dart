@@ -39,75 +39,82 @@ class _DecarbonizationStrategyTabViewState
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _buildHeader(context, state),
-          const SizedBox(height: 20),
-          if (state.errorMessage != null) ...[
-            _buildErrorBanner(state.errorMessage!),
-            const SizedBox(height: 16),
-          ],
-          _buildSubSectionNav(),
-          const SizedBox(height: 20),
-          if (state.isLoading)
-            const Center(
-              child: Padding(
-                padding: EdgeInsets.all(40),
-                child: CircularProgressIndicator(color: CIColors.forest800),
-              ),
-            )
-          else ...[
-            if (_activeSubSection == 0) _buildTargetsAndProgressSection(state),
-            if (_activeSubSection == 1) _buildSimulationSandboxSection(state),
-            if (_activeSubSection == 2) _buildScenarioComparisonSection(state),
-          ],
-        ],
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1200),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildHeader(context, state),
+              const SizedBox(height: 20),
+              if (state.errorMessage != null) ...[
+                _buildErrorBanner(state.errorMessage!),
+                const SizedBox(height: 16),
+              ],
+              _buildSubSectionNav(),
+              const SizedBox(height: 20),
+              if (state.isLoading)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(40),
+                    child: CircularProgressIndicator(color: CIColors.forest800),
+                  ),
+                )
+              else ...[
+                if (_activeSubSection == 0) _buildTargetsAndProgressSection(state),
+                if (_activeSubSection == 1) _buildSimulationSandboxSection(state),
+                if (_activeSubSection == 2) _buildScenarioComparisonSection(state),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }
 
   Widget _buildHeader(BuildContext context, StrategyState state) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 16,
+      runSpacing: 12,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 10,
-                children: [
-                  Text(
-                    'Decarbonization Strategy & What-If Simulation',
-                    style: CITypography.h2.copyWith(color: const Color(0xFF111827)),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                const Icon(Icons.track_changes_rounded, color: CIColors.forest800, size: 24),
+                Text(
+                  'Decarbonization Strategy & What-If Simulation',
+                  style: CITypography.h2,
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: CIColors.forestBadgeBg,
+                    borderRadius: BorderRadius.circular(4),
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: CIColors.forestBadgeBg,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Text(
-                      'PHASE 5',
-                      style: CITypography.badge.copyWith(fontSize: 11),
-                    ),
+                  child: Text(
+                    'PHASE 5',
+                    style: CITypography.badge.copyWith(fontSize: 11),
                   ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'GHG Protocol Corporate Targets, Science-aligned Pathways, Deterministic Interventions & Financial Impact',
-                style: CITypography.caption.copyWith(color: const Color(0xFF6B7280)),
-              ),
-            ],
-          ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'GHG Protocol Corporate Targets, Science-aligned Pathways, Deterministic Interventions & Financial Impact',
+              style: CITypography.caption.copyWith(color: const Color(0xFF6B7280)),
+            ),
+          ],
         ),
-        const SizedBox(width: 16),
-        Row(
-          mainAxisSize: MainAxisSize.min,
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
           children: [
             OutlinedButton.icon(
               onPressed: () => _showAddTargetDialog(context),
@@ -118,7 +125,6 @@ class _DecarbonizationStrategyTabViewState
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
               ),
             ),
-            const SizedBox(width: 8),
             ElevatedButton.icon(
               onPressed: () => _showCreateScenarioDialog(context),
               icon: const Icon(Icons.add_rounded, size: 16, color: Colors.white),

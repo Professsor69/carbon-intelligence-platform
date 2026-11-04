@@ -7,12 +7,17 @@ from sqlalchemy.pool import NullPool
 # Configure engine based on driver
 connect_args = {}
 engine_kwargs = {"pool_pre_ping": True}
-if settings.DATABASE_URL.startswith("sqlite"):
+db_url = settings.DATABASE_URL
+
+if db_url.startswith("sqlite"):
     connect_args = {"check_same_thread": False}
     engine_kwargs["poolclass"] = NullPool
+elif db_url.startswith("postgresql://"):
+    # SQLAlchemy 2.0 defaults postgresql:// to psycopg (v3). Ensure psycopg2 binary driver is used.
+    db_url = db_url.replace("postgresql://", "postgresql+psycopg2://", 1)
 
 engine = create_engine(
-    settings.DATABASE_URL,
+    db_url,
     connect_args=connect_args,
     **engine_kwargs,
 )

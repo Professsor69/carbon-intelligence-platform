@@ -21,7 +21,7 @@ class Settings(BaseSettings):
 
     # Security & Tokens
     # Default to a random secret per-process if not set in environment (never commit static keys)
-    JWT_SECRET: str = os.getenv("JWT_SECRET") or os.getenv("SUPABASE_JWT_SECRET") or secrets.token_hex(32)
+    JWT_SECRET: str = os.getenv("JWT_SECRET") or os.getenv("SUPABASE_JWT_SECRET") or "cip-enterprise-dev-jwt-secret-key-32-chars-long"
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7

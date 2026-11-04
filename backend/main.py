@@ -12,6 +12,24 @@ from app.api.v1.router import api_v1_router
 async def lifespan(app: FastAPI):
     # Ensure database schema is initialized
     Base.metadata.create_all(bind=engine)
+
+    # Initialize baseline registry and benchmarks
+    from app.core.database import SessionLocal
+    from app.services.factor_service import FactorRegistryService
+    from app.services.framework_registry import FrameworkRegistryService
+    from app.services.financial_service import get_or_refresh_carbon_prices
+
+    db = SessionLocal()
+    try:
+        FactorRegistryService.ensure_official_factors_seeded(db)
+        FrameworkRegistryService.seed_frameworks_if_empty(db)
+        get_or_refresh_carbon_prices(db)
+    except Exception as e:
+        import logging
+        logging.getLogger("uvicorn.error").warning(f"Error seeding baseline data on startup: {e}")
+    finally:
+        db.close()
+
     yield
 
 

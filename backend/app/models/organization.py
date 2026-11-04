@@ -6,17 +6,18 @@ from app.models.base import BaseModel
 
 class EnterpriseRole(str, enum.Enum):
     ORG_ADMIN = "ORG_ADMIN"
-    ADMIN = "ORG_ADMIN"  # Backward compatibility alias
+    ADMIN = "ADMIN"  # Backward compatibility
     SUSTAINABILITY_MANAGER = "SUSTAINABILITY_MANAGER"
+    ANALYST = "ANALYST"  # Backward compatibility
     FACILITY_MANAGER = "FACILITY_MANAGER"
     AUDITOR = "AUDITOR"
-    ANALYST = "SUSTAINABILITY_MANAGER"  # Backward compatibility alias
     VIEWER = "VIEWER"
 
 
 class OrganizationStructureType(str, enum.Enum):
     SIMPLE = "SIMPLE"        # Company -> Department -> Employees
     ADVANCED = "ADVANCED"    # Company -> Subsidiary -> Location -> Department -> Team
+    CONSOLIDATED = "CONSOLIDATED"
 
 
 class ConsolidationMethod(str, enum.Enum):

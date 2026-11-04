@@ -29,6 +29,7 @@ api_v1_router.include_router(intelligence_router, prefix="/organizations", tags=
 api_v1_router.include_router(strategy_router, prefix="/organizations", tags=["Decarbonization Strategy & What-If"])
 api_v1_router.include_router(compliance_router, prefix="/organizations", tags=["Enterprise Sustainability & Compliance"])
 api_v1_router.include_router(factors_router, prefix="/factors", tags=["Emission Factors"])
+api_v1_router.include_router(factors_router, prefix="/emission-factors", tags=["Emission Factors"])
 api_v1_router.include_router(personal_router, prefix="/personal", tags=["Personal Carbon"])
 api_v1_router.include_router(ai_router, prefix="/ai", tags=["AI Recommendations"])
 api_v1_router.include_router(personal_scenarios_router, prefix="/personal/scenarios", tags=["Personal Scenarios"])

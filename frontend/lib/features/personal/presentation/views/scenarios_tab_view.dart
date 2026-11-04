@@ -114,10 +114,46 @@ class _ScenariosTabViewState extends ConsumerState<ScenariosTabView> {
     ScenarioController controller,
     ScenarioState state,
   ) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isNarrow = constraints.maxWidth < 800;
-        final buttons = Wrap(
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 16,
+      runSpacing: 12,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(7),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(Icons.science_outlined, color: Color(0xFF059669), size: 22),
+                ),
+                const SizedBox(width: 10),
+                const Text(
+                  'What-If Scenario Simulation',
+                  style: TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF111827),
+                    letterSpacing: -0.5,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              'Simulate lifestyle adjustments and project environmental & financial ROI in real time (US-06-P)',
+              style: TextStyle(fontSize: 13.5, color: Color(0xFF6B7280)),
+            ),
+          ],
+        ),
+        Wrap(
           spacing: 10,
           runSpacing: 8,
           children: [
@@ -145,91 +181,8 @@ class _ScenariosTabViewState extends ConsumerState<ScenariosTabView> {
               ),
             ),
           ],
-        );
-
-        if (isNarrow) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(7),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF10B981).withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Icon(Icons.science_outlined, color: Color(0xFF059669), size: 22),
-                  ),
-                  const SizedBox(width: 10),
-                  const Flexible(
-                    child: Text(
-                      'What-If Scenario Simulation',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF111827),
-                        letterSpacing: -0.5,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                'Simulate lifestyle adjustments and project environmental & financial ROI in real time (US-06-P)',
-                style: TextStyle(fontSize: 13.5, color: Color(0xFF6B7280)),
-              ),
-              const SizedBox(height: 12),
-              buttons,
-            ],
-          );
-        }
-
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(7),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF10B981).withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Icon(Icons.science_outlined, color: Color(0xFF059669), size: 22),
-                      ),
-                      const SizedBox(width: 10),
-                      const Flexible(
-                        child: Text(
-                          'What-If Scenario Simulation',
-                          style: TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF111827),
-                            letterSpacing: -0.5,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Simulate lifestyle adjustments and project environmental & financial ROI in real time (US-06-P)',
-                    style: TextStyle(fontSize: 13.5, color: Color(0xFF6B7280)),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 16),
-            buttons,
-          ],
-        );
-      },
+        ),
+      ],
     );
   }
 
