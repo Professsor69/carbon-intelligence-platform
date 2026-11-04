@@ -38,7 +38,7 @@ FR mappings:
 
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timezone
 from typing import List, Optional
 
 from fastapi import HTTPException, status
@@ -299,7 +299,6 @@ def get_recommendations(
     is_personalized = data_days >= 7  # AC: ≥ 1 week of data
 
     cat_totals = _category_totals(activities)
-    total_emissions = sum(cat_totals.values())
 
     # ── 2. Determine dominant category and activity type ──────────────────
     dominant_cat = (
@@ -351,7 +350,6 @@ def get_recommendations(
 
     # Query existing user feedback
     from app.models.recommendation_feedback import RecommendationFeedback
-    from app.models.personal_initiative import PersonalInitiative
     
     feedbacks = {
         fb.recommendation_key: fb

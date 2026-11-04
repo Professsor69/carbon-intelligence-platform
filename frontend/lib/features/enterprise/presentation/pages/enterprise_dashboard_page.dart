@@ -8,8 +8,18 @@ import '../../../../shared/widgets/ci_card.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../views/financial_analysis_tab_view.dart';
 import '../views/hotspot_detection_tab_view.dart';
+import '../views/data_ingestion_tab_view.dart';
+import '../views/emission_factors_tab_view.dart';
+import '../views/carbon_accounting_tab_view.dart';
+import '../views/carbon_intelligence_tab_view.dart';
+import '../views/decarbonization_strategy_tab_view.dart';
 
 enum EnterpriseTab {
+  decarbonizationStrategy,
+  carbonIntelligence,
+  accountingEngine,
+  dataIngestion,
+  emissionFactors,
   hotspotDetection,
   financialAnalysis,
   overview,
@@ -25,7 +35,7 @@ class EnterpriseDashboardPage extends ConsumerStatefulWidget {
 }
 
 class _EnterpriseDashboardPageState extends ConsumerState<EnterpriseDashboardPage> {
-  EnterpriseTab _currentTab = EnterpriseTab.hotspotDetection;
+  EnterpriseTab _currentTab = EnterpriseTab.dataIngestion;
 
   @override
   Widget build(BuildContext context) {
@@ -185,6 +195,41 @@ class _EnterpriseDashboardPageState extends ConsumerState<EnterpriseDashboardPag
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     _buildTabPill(
+                      tab: EnterpriseTab.decarbonizationStrategy,
+                      icon: Icons.track_changes_rounded,
+                      label: 'Decarbonization Strategy',
+                      badge: 'Phase 5',
+                    ),
+                    const SizedBox(width: 6),
+                    _buildTabPill(
+                      tab: EnterpriseTab.carbonIntelligence,
+                      icon: Icons.insights_rounded,
+                      label: 'Carbon Intelligence',
+                      badge: 'Phase 4',
+                    ),
+                    const SizedBox(width: 6),
+                    _buildTabPill(
+                      tab: EnterpriseTab.accountingEngine,
+                      icon: Icons.calculate_rounded,
+                      label: 'Accounting Engine',
+                      badge: 'Phase 3',
+                    ),
+                    const SizedBox(width: 6),
+                    _buildTabPill(
+                      tab: EnterpriseTab.dataIngestion,
+                      icon: Icons.cloud_sync_rounded,
+                      label: 'Data Ingestion',
+                      badge: 'Phase 2',
+                    ),
+                    const SizedBox(width: 6),
+                    _buildTabPill(
+                      tab: EnterpriseTab.emissionFactors,
+                      icon: Icons.menu_book_rounded,
+                      label: 'Emission Factors',
+                      badge: 'Registry',
+                    ),
+                    const SizedBox(width: 6),
+                    _buildTabPill(
                       tab: EnterpriseTab.hotspotDetection,
                       icon: Icons.local_fire_department_rounded,
                       label: 'Hotspot Detection',
@@ -294,12 +339,24 @@ class _EnterpriseDashboardPageState extends ConsumerState<EnterpriseDashboardPag
 
   Widget _buildCurrentTabContent(dynamic primaryMembership, dynamic user) {
     switch (_currentTab) {
+      case EnterpriseTab.decarbonizationStrategy:
+        return DecarbonizationStrategyTabView(
+          organizationId: primaryMembership?.organizationId ?? '',
+        );
+      case EnterpriseTab.carbonIntelligence:
+        return const CarbonIntelligenceTabView();
+      case EnterpriseTab.dataIngestion:
+        return const DataIngestionTabView();
+      case EnterpriseTab.emissionFactors:
+        return const EmissionFactorsTabView();
       case EnterpriseTab.hotspotDetection:
         return const HotspotDetectionTabView();
       case EnterpriseTab.financialAnalysis:
         return const FinancialAnalysisTabView();
+      case EnterpriseTab.accountingEngine:
       case EnterpriseTab.overview:
       case EnterpriseTab.scopes:
+        return const CarbonAccountingTabView();
       case EnterpriseTab.compliance:
         return SingleChildScrollView(
           padding: const EdgeInsets.all(24),

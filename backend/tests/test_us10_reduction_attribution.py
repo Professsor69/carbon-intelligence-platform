@@ -47,7 +47,7 @@ def test_us10_record_initiative_and_track_multiple():
     }
     res1 = client.post("/api/v1/personal/initiatives", json=init1_payload, headers=headers)
     assert res1.status_code == 201
-    init1 = res1.json()
+    assert "id" in res1.json()
 
     init2_payload = {
         "title": "LED Retrofit & Smart Power Strips",
@@ -58,7 +58,7 @@ def test_us10_record_initiative_and_track_multiple():
     }
     res2 = client.post("/api/v1/personal/initiatives", json=init2_payload, headers=headers)
     assert res2.status_code == 201
-    init2 = res2.json()
+    assert "id" in res2.json()
 
     # AC-10-04: Retrieve all initiatives
     list_res = client.get("/api/v1/personal/initiatives", headers=headers)

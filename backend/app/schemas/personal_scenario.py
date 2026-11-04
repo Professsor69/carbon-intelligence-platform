@@ -10,7 +10,7 @@ Satisfies:
 - FR-06-06: Compare different scenarios against the same baseline
 """
 
-from typing import Dict, List, Optional, Any
+from typing import Dict, Optional, Any
 from pydantic import BaseModel, Field, ConfigDict
 
 

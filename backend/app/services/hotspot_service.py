@@ -4,7 +4,6 @@ import time
 from datetime import date, timedelta
 from typing import List, Optional, Dict
 from sqlalchemy.orm import Session
-from sqlalchemy import func
 
 from app.models.department_hotspot import DepartmentOperationalData
 from app.models.personal_activity import PersonalActivity
@@ -222,7 +221,7 @@ def parse_and_upload_csv(
             records_to_add.append(rec)
             unique_depts.add(dept)
             total_emissions += emissions_tco2e
-        except Exception as e:
+        except Exception:
             continue
 
     if not records_to_add:
@@ -260,14 +259,6 @@ def analyze_enterprise_hotspots(
         query = query.filter(DepartmentOperationalData.period == period)
 
     rows = query.all()
-
-    # If no data exists, auto-seed realistic benchmark dataset
-    if not rows:
-        seed_sample_enterprise_hotspots(db, organization_id)
-        query = db.query(DepartmentOperationalData)
-        if organization_id:
-            query = query.filter(DepartmentOperationalData.organization_id == organization_id)
-        rows = query.all()
 
     # In-memory aggregation for maximum performance (< 20ms for 500+ records)
     departments_map: Dict[str, Dict] = {}

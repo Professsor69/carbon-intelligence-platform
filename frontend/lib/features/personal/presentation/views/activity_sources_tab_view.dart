@@ -54,55 +54,97 @@ class _ActivitySourcesTabViewState extends ConsumerState<ActivitySourcesTabView>
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   // ── Title & Subtitle Row ───────────────────────────────────
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
-                          Text(
-                            'Activity & Sources',
-                            style: TextStyle(
-                              fontSize: 26,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF111827),
-                              letterSpacing: -0.5,
-                            ),
-                          ),
-                          SizedBox(height: 4),
-                          Text(
-                            'Manage emission sources and import utility and supply-chain activity data.',
-                            style: TextStyle(
-                              fontSize: 13.5,
-                              color: Color(0xFF6B7280),
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (!hasSampleData)
-                        ElevatedButton.icon(
-                          onPressed: () {
-                            ref.read(sampleDatasetProvider.notifier).loadSampleData();
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Loaded Acme Corp sample dataset!'),
-                                backgroundColor: Color(0xFF0F291E),
+                  LayoutBuilder(
+                    builder: (context, headerConstraints) {
+                      final isNarrow = headerConstraints.maxWidth < 650;
+                      final sampleBtn = (!hasSampleData)
+                          ? ElevatedButton.icon(
+                              onPressed: () {
+                                ref.read(sampleDatasetProvider.notifier).loadSampleData();
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Loaded Acme Corp sample dataset!'),
+                                    backgroundColor: Color(0xFF0F291E),
+                                  ),
+                                );
+                              },
+                              icon: const Icon(Icons.auto_awesome, size: 15, color: Color(0xFF0F291E)),
+                              label: const Text(
+                                'Load Sample Sources',
+                                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF0F291E)),
                               ),
-                            );
-                          },
-                          icon: const Icon(Icons.auto_awesome, size: 15, color: Color(0xFF0F291E)),
-                          label: const Text(
-                            'Load Sample Sources',
-                            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF0F291E)),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF86EFAC),
+                                elevation: 0,
+                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                              ),
+                            )
+                          : null;
+
+                      if (isNarrow) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Activity & Sources',
+                              style: TextStyle(
+                                fontSize: 26,
+                                fontWeight: FontWeight.w800,
+                                color: Color(0xFF111827),
+                                letterSpacing: -0.5,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            const Text(
+                              'Manage emission sources and import utility and supply-chain activity data.',
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                color: Color(0xFF6B7280),
+                              ),
+                            ),
+                            if (sampleBtn != null) ...[
+                              const SizedBox(height: 12),
+                              sampleBtn,
+                            ],
+                          ],
+                        );
+                      }
+
+                      return Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: const [
+                                Text(
+                                  'Activity & Sources',
+                                  style: TextStyle(
+                                    fontSize: 26,
+                                    fontWeight: FontWeight.w800,
+                                    color: Color(0xFF111827),
+                                    letterSpacing: -0.5,
+                                  ),
+                                ),
+                                SizedBox(height: 4),
+                                Text(
+                                  'Manage emission sources and import utility and supply-chain activity data.',
+                                  style: TextStyle(
+                                    fontSize: 13.5,
+                                    color: Color(0xFF6B7280),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF86EFAC),
-                            elevation: 0,
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                          ),
-                        ),
-                    ],
+                          if (sampleBtn != null) ...[
+                            const SizedBox(width: 16),
+                            sampleBtn,
+                          ],
+                        ],
+                      );
+                    },
                   ),
 
                   const SizedBox(height: 18),

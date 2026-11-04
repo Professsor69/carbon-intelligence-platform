@@ -81,13 +81,15 @@ class _SustainabilityScoreCardState extends ConsumerState<SustainabilityScoreCar
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
+                        runSpacing: 4,
                         children: [
                           Text(
                             'Personal Sustainability Score',
                             style: CITypography.h3.copyWith(fontSize: 16, fontWeight: FontWeight.w700),
                           ),
-                          const SizedBox(width: 8),
                           if (scoreData.isProvisional)
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -125,7 +127,10 @@ class _SustainabilityScoreCardState extends ConsumerState<SustainabilityScoreCar
                         ],
                       ),
                       const SizedBox(height: 2),
-                      Row(
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 4,
+                        runSpacing: 2,
                         children: [
                           Text(
                             'Normalized 0–100 index • ',
@@ -265,10 +270,13 @@ class _SustainabilityScoreCardState extends ConsumerState<SustainabilityScoreCar
                   borderRadius: BorderRadius.circular(8),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      runSpacing: 4,
                       children: [
                         Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
                               _showFactors ? Icons.expand_less_rounded : Icons.expand_more_rounded,
@@ -276,14 +284,17 @@ class _SustainabilityScoreCardState extends ConsumerState<SustainabilityScoreCar
                               color: CIColors.forest700,
                             ),
                             const SizedBox(width: 6),
-                            Text(
-                              _showFactors
-                                  ? 'Hide Scoring Pillars & Historical Trend'
-                                  : 'View 4-Pillar Score Breakdown & History (US-09-P)',
-                              style: const TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
-                                color: CIColors.forest700,
+                            Flexible(
+                              child: Text(
+                                _showFactors
+                                    ? 'Hide Scoring Pillars & Historical Trend'
+                                    : 'View 4-Pillar Score Breakdown & History (US-09-P)',
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: CIColors.forest700,
+                                ),
                               ),
                             ),
                           ],
@@ -413,20 +424,25 @@ class _SustainabilityScoreCardState extends ConsumerState<SustainabilityScoreCar
     required Color bgColor,
   }) {
     return Container(
+      constraints: const BoxConstraints(maxWidth: 260),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.25)),
+        border: Border.all(color: color.withValues(alpha: 0.25)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 13, color: color),
           const SizedBox(width: 5),
-          Text(
-            label,
-            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: color),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: color),
+            ),
           ),
         ],
       ),

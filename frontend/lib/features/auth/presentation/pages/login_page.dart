@@ -284,39 +284,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               onPressed: _handleGoogleSignIn,
             ),
 
-            const SizedBox(height: CISpacing.md),
-
-            // Demo Platform Access Button (One-click entry to selected platform mode)
-            SizedBox(
-              width: double.infinity,
-              height: 44,
-              child: OutlinedButton.icon(
-                onPressed: () {
-                  if (_accountType == AccountType.enterprise) {
-                    context.go('/enterprise/dashboard');
-                  } else {
-                    context.go('/personal/dashboard');
-                  }
-                },
-                icon: const Icon(Icons.auto_awesome, size: 16, color: Color(0xFF0F291E)),
-                label: Text(
-                  _accountType == AccountType.enterprise
-                      ? 'Explore Enterprise Demo (Acme Corp)'
-                      : 'Explore Personal Demo Platform',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF0F291E),
-                  ),
-                ),
-                style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: Color(0xFF86EFAC), width: 1.5),
-                  backgroundColor: const Color(0xFFF0FDF4),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                ),
-              ),
-            ),
-
             const SizedBox(height: CISpacing.xl),
 
             // Bottom message:

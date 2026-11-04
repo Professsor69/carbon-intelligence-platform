@@ -13,7 +13,7 @@ Satisfies:
 """
 
 import time
-from typing import List, Optional, Dict, Any
+from typing import List, Optional, Dict
 from sqlalchemy.orm import Session
 
 from app.models.personal_activity import PersonalActivity

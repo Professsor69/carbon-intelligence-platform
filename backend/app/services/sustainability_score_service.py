@@ -6,11 +6,10 @@ factor explanations and historical trend points.
 """
 
 from datetime import date, datetime, timedelta, timezone
-from typing import List, Dict, Any, Optional
+from typing import Optional
 from sqlalchemy.orm import Session
 
 from app.models.personal_activity import PersonalActivity
-from app.models.sustainability_score import PersonalSustainabilityScore
 from app.schemas.sustainability_score import (
     PersonalSustainabilityScoreResponse,
     ScoreFactorBreakdown,

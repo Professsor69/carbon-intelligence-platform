@@ -35,6 +35,9 @@ class AuthApi {
         accessToken: accessToken,
         refreshToken: refreshToken,
       );
+      await CISecureStorage.instance.saveAccountType(
+        accountType == AccountType.enterprise ? 'enterprise' : 'personal',
+      );
 
       final userJson = data['user'] as Map<String, dynamic>;
       return UserModel.fromJson(userJson);
@@ -78,6 +81,7 @@ class AuthApi {
         accessToken: accessToken,
         refreshToken: refreshToken,
       );
+      await CISecureStorage.instance.saveAccountType('personal');
 
       final userJson = data['user'] as Map<String, dynamic>;
       return UserModel.fromJson(userJson);
@@ -133,6 +137,7 @@ class AuthApi {
         accessToken: accessToken,
         refreshToken: refreshToken,
       );
+      await CISecureStorage.instance.saveAccountType('enterprise');
 
       final userJson = data['user'] as Map<String, dynamic>;
       return UserModel.fromJson(userJson);
@@ -166,6 +171,11 @@ class AuthApi {
   }
 
   Future<void> logout() async {
+    try {
+      await _client.dio.post(ApiEndpoints.logout);
+    } catch (_) {
+      // Best-effort backend notification
+    }
     await CISecureStorage.instance.clearAll();
   }
 }

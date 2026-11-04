@@ -114,43 +114,12 @@ class _ScenariosTabViewState extends ConsumerState<ScenariosTabView> {
     ScenarioController controller,
     ScenarioState state,
   ) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(7),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF10B981).withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(Icons.science_outlined, color: Color(0xFF059669), size: 22),
-                ),
-                const SizedBox(width: 10),
-                const Text(
-                  'What-If Scenario Simulation',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF111827),
-                    letterSpacing: -0.5,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            const Text(
-              'Simulate lifestyle adjustments and project environmental & financial ROI in real time (US-06-P)',
-              style: TextStyle(fontSize: 13.5, color: Color(0xFF6B7280)),
-            ),
-          ],
-        ),
-        Wrap(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isNarrow = constraints.maxWidth < 800;
+        final buttons = Wrap(
           spacing: 10,
+          runSpacing: 8,
           children: [
             OutlinedButton.icon(
               onPressed: () => _showSaveScenarioDialog(context, controller, state),
@@ -176,8 +145,91 @@ class _ScenariosTabViewState extends ConsumerState<ScenariosTabView> {
               ),
             ),
           ],
-        ),
-      ],
+        );
+
+        if (isNarrow) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(7),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Icon(Icons.science_outlined, color: Color(0xFF059669), size: 22),
+                  ),
+                  const SizedBox(width: 10),
+                  const Flexible(
+                    child: Text(
+                      'What-If Scenario Simulation',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF111827),
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'Simulate lifestyle adjustments and project environmental & financial ROI in real time (US-06-P)',
+                style: TextStyle(fontSize: 13.5, color: Color(0xFF6B7280)),
+              ),
+              const SizedBox(height: 12),
+              buttons,
+            ],
+          );
+        }
+
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(7),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Icon(Icons.science_outlined, color: Color(0xFF059669), size: 22),
+                      ),
+                      const SizedBox(width: 10),
+                      const Flexible(
+                        child: Text(
+                          'What-If Scenario Simulation',
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF111827),
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Simulate lifestyle adjustments and project environmental & financial ROI in real time (US-06-P)',
+                    style: TextStyle(fontSize: 13.5, color: Color(0xFF6B7280)),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 16),
+            buttons,
+          ],
+        );
+      },
     );
   }
 
@@ -254,6 +306,13 @@ class _ScenariosTabViewState extends ConsumerState<ScenariosTabView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const Padding(
+          padding: EdgeInsets.only(bottom: 12),
+          child: Text(
+            'Configurable Reduction Levers',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
+          ),
+        ),
         // ── Card 1: Transportation (5 Levers) ────────────────────────
         _buildSectionCard(
           title: 'Transportation & Mobility',
@@ -421,7 +480,7 @@ class _ScenariosTabViewState extends ConsumerState<ScenariosTabView> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text(
-                    'Simulated Projection (Live)',
+                    'Scenario Impact Summary',
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
                   ),
                   Container(
@@ -834,12 +893,27 @@ class _ScenariosTabViewState extends ConsumerState<ScenariosTabView> {
   Widget _buildLoadingResult() {
     return Container(
       height: 300,
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(CISpacing.radiusLg),
         border: Border.all(color: const Color(0xFFE5E7EB)),
       ),
-      child: const Center(child: CircularProgressIndicator()),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: const [
+          Text(
+            'Scenario Impact Summary',
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
+          ),
+          SizedBox(height: 12),
+          Text(
+            'Adjust levers on the left to project environmental & financial ROI.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 13, color: Color(0xFF6B7280)),
+          ),
+        ],
+      ),
     );
   }
 

@@ -10,12 +10,10 @@ here. This row is the anchor for future impact measurement (FR-AI-007).
 Table: recommendation_logs
 """
 
-import uuid
 import enum
 from datetime import datetime, timezone
 
 from sqlalchemy import Column, DateTime, Enum, Float, ForeignKey, Index, String, Text
-from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 
 from app.models.base import BaseModel

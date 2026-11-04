@@ -187,51 +187,9 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(7),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [CIColors.forest600, CIColors.forest700],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(8),
-            boxShadow: [
-              BoxShadow(
-                color: CIColors.forest600.withOpacity(0.3),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: const Icon(Icons.auto_awesome_rounded,
-              color: Colors.white, size: 16),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'AI-Driven Recommendations',
-                style: CITypography.h3.copyWith(fontSize: 15),
-              ),
-              Text(
-                isPersonalized
-                    ? 'Personalised to your emission patterns'
-                    : 'Log more data for personalised insights',
-                style: CITypography.caption.copyWith(
-                  color: CIColors.textSecondary,
-                  fontSize: 11,
-                ),
-              ),
-            ],
-          ),
-        ),
-        if (!isPersonalized)
-          Container(
+    final badge = !isPersonalized
+        ? Container(
+            constraints: const BoxConstraints(maxWidth: 320),
             padding:
                 const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
@@ -239,25 +197,29 @@ class _SectionHeader extends StatelessWidget {
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: const Color(0xFFFDE68A)),
             ),
-            child: const Row(
+            child: Row(
               mainAxisSize: MainAxisSize.min,
-              children: [
+              children: const [
                 Icon(Icons.info_outline_rounded,
                     size: 11, color: Color(0xFFD97706)),
                 SizedBox(width: 4),
-                Text(
-                  'General Suggestions (Provisional < 7 days)',
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFFD97706),
+                Flexible(
+                  child: Text(
+                    'General Suggestions (Provisional < 7 days)',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFFD97706),
+                    ),
                   ),
                 ),
               ],
             ),
           )
-        else
-          Container(
+        : Container(
+            constraints: const BoxConstraints(maxWidth: 320),
             padding:
                 const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
@@ -267,21 +229,85 @@ class _SectionHeader extends StatelessWidget {
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.verified_rounded,
+              children: const [
+                Icon(Icons.verified_rounded,
                     size: 10, color: Color(0xFF16A34A)),
-                const SizedBox(width: 3),
-                const Text(
-                  'Personalised (Based on your history)',
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF16A34A),
+                SizedBox(width: 3),
+                Flexible(
+                  child: Text(
+                    'Personalised (Based on your history)',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF16A34A),
+                    ),
                   ),
                 ),
               ],
             ),
+          );
+
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 10,
+      runSpacing: 8,
+      children: [
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 320),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [CIColors.forest600, CIColors.forest700],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(8),
+                  boxShadow: [
+                    BoxShadow(
+                      color: CIColors.forest600.withValues(alpha: 0.3),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: const Icon(Icons.auto_awesome_rounded,
+                    color: Colors.white, size: 16),
+              ),
+              const SizedBox(width: 10),
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'AI-Driven Recommendations',
+                      style: CITypography.h3.copyWith(fontSize: 15),
+                    ),
+                    Text(
+                      isPersonalized
+                          ? 'Personalised to your emission patterns'
+                          : 'Log more data for personalised insights',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: CITypography.caption.copyWith(
+                        color: CIColors.textSecondary,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
+        ),
+        badge,
       ],
     );
   }

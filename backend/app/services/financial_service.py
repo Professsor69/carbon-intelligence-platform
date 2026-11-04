@@ -1,6 +1,6 @@
 import uuid
-from datetime import datetime, timedelta
-from typing import List, Optional, Dict, Any
+from datetime import datetime, timezone
+from typing import List, Optional, Dict
 from sqlalchemy.orm import Session
 
 from app.models.carbon_price import CarbonPrice
@@ -104,7 +104,7 @@ def get_or_refresh_carbon_prices(db: Session, force_refresh: bool = False) -> Li
     Retrieve regional carbon pricing metrics.
     Ensures data is refreshed at least once every 24 hours per functional requirements.
     """
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     existing_prices = {cp.region: cp for cp in db.query(CarbonPrice).all()}
 
     should_refresh = force_refresh or len(existing_prices) < len(REGIONAL_CARBON_BENCHMARKS)
@@ -176,7 +176,7 @@ def calculate_financial_correlation(
     pricing = get_carbon_price_for_region(db, region)
 
     # 2. Get Organization or User metadata
-    org_name = "Acme Corp"
+    org_name = "Corporate Footprint"
     actual_org_id = org_id or "org-default"
     if org_id:
         org = db.query(Organization).filter(Organization.id == org_id).first()
@@ -200,7 +200,7 @@ def calculate_financial_correlation(
         )
 
     month_names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     current_year = now.year
     current_month = now.month
 

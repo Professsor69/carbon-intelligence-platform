@@ -30,7 +30,7 @@ class OverviewTabView extends ConsumerWidget {
     final user = authState.user;
     final userName = (user != null && user.fullName.trim().isNotEmpty)
         ? user.fullName.trim().split(' ').first
-        : (hasSampleData ? 'Sarah' : 'there');
+        : 'Sarah';
 
     final isDesktop = context.isDesktop;
 
@@ -853,9 +853,12 @@ class OverviewTabView extends ConsumerWidget {
                                 ),
                               ),
                               const SizedBox(width: 4),
-                              Text(
-                                r['category']!,
-                                style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280)),
+                              Flexible(
+                                child: Text(
+                                  r['category']!,
+                                  style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280)),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
                             ],
                           ),

@@ -6,7 +6,7 @@ by comparing comparable reporting periods before and after implementation dates.
 """
 
 from datetime import date, datetime, timedelta, timezone
-from typing import List, Optional, Dict, Any
+from typing import List, Dict
 from sqlalchemy.orm import Session
 from fastapi import HTTPException, status
 

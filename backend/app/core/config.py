@@ -1,6 +1,7 @@
 import os
-from typing import List, Union
-from pydantic import AnyHttpUrl, field_validator
+import secrets
+from typing import List, Union, Optional
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -12,18 +13,20 @@ class Settings(BaseSettings):
     # Database
     DATABASE_URL: str = "sqlite:///./carbon_intelligence.db"
 
-    # Supabase Auth & Storage (Optional credentials for direct Supabase hooks)
+    # Supabase Auth & Storage
     SUPABASE_URL: str = "https://your-project.supabase.co"
     SUPABASE_ANON_KEY: str = "placeholder-anon-key"
     SUPABASE_SERVICE_ROLE_KEY: str = "placeholder-service-role-key"
+    SUPABASE_JWT_SECRET: Optional[str] = None
 
     # Security & Tokens
-    JWT_SECRET: str = "09d25e094faa6ca2556c818166b7a9563b93f7099f6f0f4caa6cf63b88e8d3e7"
+    # Default to a random secret per-process if not set in environment (never commit static keys)
+    JWT_SECRET: str = os.getenv("JWT_SECRET") or os.getenv("SUPABASE_JWT_SECRET") or secrets.token_hex(32)
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
 
-    # CORS
+    # CORS Whitelist (Strictly configured domains; no wildcard with credentials)
     CORS_ORIGINS: List[str] = [
         "http://localhost:3000",
         "http://localhost:8000",
@@ -32,16 +35,16 @@ class Settings(BaseSettings):
         "http://127.0.0.1:3000",
         "http://127.0.0.1:8000",
         "http://127.0.0.1:8080",
-        "*"
     ]
 
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod
     def assemble_cors_origins(cls, v: Union[str, List[str]]) -> List[str]:
         if isinstance(v, str) and not v.startswith("["):
-            return [i.strip() for i in v.split(",") if i.strip()]
-        elif isinstance(v, (list, str)):
-            return v
+            origins = [i.strip() for i in v.split(",") if i.strip()]
+            return [o for o in origins if o != "*"]
+        elif isinstance(v, list):
+            return [o for o in v if o != "*"]
         return []
 
     model_config = SettingsConfigDict(

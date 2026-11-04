@@ -400,52 +400,6 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
           ),
 
           if (isDesktop) ...[
-            const SizedBox(width: 16),
-            // ── Quick Toggle Sample Dataset Pill ────────────────────────────
-            InkWell(
-              onTap: () {
-                ref.read(sampleDatasetProvider.notifier).toggle();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(hasSampleData
-                        ? 'Reset to empty state (new user perspective).'
-                        : 'Loaded complete Acme Corp Figma dataset!'),
-                    backgroundColor: const Color(0xFF0F291E),
-                    duration: const Duration(seconds: 2),
-                  ),
-                );
-              },
-              borderRadius: BorderRadius.circular(6),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: hasSampleData ? const Color(0xFFD1FAE5) : const Color(0xFFF0FDF4),
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(
-                    color: hasSampleData ? const Color(0xFF86EFAC) : const Color(0xFF86EFAC),
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      hasSampleData ? Icons.check_circle_rounded : Icons.auto_awesome,
-                      size: 13,
-                      color: const Color(0xFF065F46),
-                    ),
-                    const SizedBox(width: 5),
-                    Text(
-                      hasSampleData ? 'Figma Dataset (Active)' : 'Load Sample Dataset',
-                      style: const TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF065F46),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
             const SizedBox(width: 10),
             ElevatedButton.icon(
               onPressed: () {
@@ -1001,18 +955,6 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: const Color(0xFF132A1C),
                                     foregroundColor: Colors.white,
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                OutlinedButton.icon(
-                                  onPressed: () {
-                                    ref.read(sampleDatasetProvider.notifier).loadSampleDataset();
-                                  },
-                                  icon: const Icon(Icons.dataset_outlined, size: 16),
-                                  label: const Text('Load Sample Data'),
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: const Color(0xFF132A1C),
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                                   ),
                                 ),

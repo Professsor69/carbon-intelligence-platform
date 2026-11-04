@@ -1,9 +1,27 @@
 from app.models.base import BaseModel
 from app.models.user import User, AccountType
 from app.models.personal_profile import PersonalProfile
-from app.models.organization import Organization, OrganizationMember, EnterpriseRole
+from app.models.organization import (
+    Organization,
+    OrganizationMember,
+    EnterpriseRole,
+    OrganizationStructureType,
+    ConsolidationMethod,
+)
+from app.models.organization_unit import OrganizationUnit, OrganizationUnitType
 from app.models.workspace import Workspace, Invitation, InvitationStatus
-from app.models.emission_factor import EmissionFactor
+from app.models.emission_factor import EmissionFactor, EmissionFactorStatus
+from app.models.activity_record import ActivityRecord, ActivityCategory, ActivityReviewStatus
+from app.models.import_batch import ImportBatch, ImportBatchStatus
+from app.models.emissions_ledger import (
+    EmissionsLedgerEntry,
+    CalculationRun,
+    GHGScope,
+    Scope1Category,
+    Scope2Category,
+    Scope3Category,
+    CalculationMethod,
+)
 from app.models.personal_activity import PersonalActivity
 from app.models.recommendation_log import RecommendationLog, RecommendationStatus
 from app.models.carbon_price import CarbonPrice
@@ -12,6 +30,50 @@ from app.models.personal_initiative import PersonalInitiative
 from app.models.sustainability_score import PersonalSustainabilityScore
 from app.models.personal_scenario import PersonalScenario
 from app.models.recommendation_feedback import RecommendationFeedback
+from app.models.carbon_intelligence import (
+    EmissionsForecast,
+    EmissionsAnomaly,
+    ReductionRecommendation,
+    ForecastModelType,
+    DataSufficiencyLevel,
+    ModelReliability,
+    AnomalySeverity,
+    AnomalyMethod,
+    RecommendationComplexity,
+    RecommendationPriority,
+)
+from app.models.strategy import (
+    ReductionTarget,
+    TargetMilestone,
+    DecarbonizationScenario,
+    ScenarioIntervention,
+    ScenarioVersion,
+    TargetType,
+    TargetStatus,
+    PathwayType,
+    IntensityMetric as TargetIntensityMetric,
+    ScenarioStatus,
+    InterventionType,
+)
+from app.models.compliance import (
+    ComplianceFramework,
+    FrameworkVersion,
+    DisclosureTemplate,
+    DisclosureRecord,
+    EnvironmentalDataRecord,
+    AuditEvidence,
+    DisclosureEvidenceLink,
+    ReportingSnapshot,
+    ComplianceAuditLog,
+    FrameworkCode,
+    DisclosureDataType,
+    DisclosureReviewStatus,
+    EnvironmentalCategory,
+    DocumentType,
+    EvidenceReviewStatus,
+    SnapshotStatus,
+    ReadinessStatus,
+)
 
 __all__ = [
     "BaseModel",
@@ -21,10 +83,27 @@ __all__ = [
     "Organization",
     "OrganizationMember",
     "EnterpriseRole",
+    "OrganizationStructureType",
+    "ConsolidationMethod",
+    "OrganizationUnit",
+    "OrganizationUnitType",
     "Workspace",
     "Invitation",
     "InvitationStatus",
     "EmissionFactor",
+    "EmissionFactorStatus",
+    "ActivityRecord",
+    "ActivityCategory",
+    "ActivityReviewStatus",
+    "ImportBatch",
+    "ImportBatchStatus",
+    "EmissionsLedgerEntry",
+    "CalculationRun",
+    "GHGScope",
+    "Scope1Category",
+    "Scope2Category",
+    "Scope3Category",
+    "CalculationMethod",
     "PersonalActivity",
     "RecommendationLog",
     "RecommendationStatus",
@@ -34,5 +113,42 @@ __all__ = [
     "PersonalSustainabilityScore",
     "PersonalScenario",
     "RecommendationFeedback",
+    "EmissionsForecast",
+    "EmissionsAnomaly",
+    "ReductionRecommendation",
+    "ForecastModelType",
+    "DataSufficiencyLevel",
+    "ModelReliability",
+    "AnomalySeverity",
+    "AnomalyMethod",
+    "RecommendationComplexity",
+    "RecommendationPriority",
+    "ReductionTarget",
+    "TargetMilestone",
+    "DecarbonizationScenario",
+    "ScenarioIntervention",
+    "ScenarioVersion",
+    "TargetType",
+    "TargetStatus",
+    "PathwayType",
+    "TargetIntensityMetric",
+    "ScenarioStatus",
+    "InterventionType",
+    "ComplianceFramework",
+    "FrameworkVersion",
+    "DisclosureTemplate",
+    "DisclosureRecord",
+    "EnvironmentalDataRecord",
+    "AuditEvidence",
+    "DisclosureEvidenceLink",
+    "ReportingSnapshot",
+    "ComplianceAuditLog",
+    "FrameworkCode",
+    "DisclosureDataType",
+    "DisclosureReviewStatus",
+    "EnvironmentalCategory",
+    "DocumentType",
+    "EvidenceReviewStatus",
+    "SnapshotStatus",
+    "ReadinessStatus",
 ]
-

@@ -1,5 +1,5 @@
-from datetime import date, datetime, timedelta, timezone
-from typing import List, Tuple, Optional, Dict
+from datetime import date, timedelta
+from typing import List, Tuple, Dict
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from fastapi import HTTPException, status

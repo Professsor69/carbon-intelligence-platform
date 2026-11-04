@@ -1,6 +1,4 @@
-import uuid
-from sqlalchemy import Column, String, Float, DateTime, ForeignKey, Index, Text, func
-from sqlalchemy.orm import relationship
+from sqlalchemy import Column, String, Float, ForeignKey, Index, Text
 from app.models.base import BaseModel
 
 

@@ -10,8 +10,8 @@ Satisfies:
 - FR-09-07: Handle missing data and provisional coverage transparently
 """
 
-from typing import List, Optional, Dict, Any
-from pydantic import BaseModel, Field, ConfigDict
+from typing import List
+from pydantic import BaseModel, Field
 
 
 class ScoreFactorBreakdown(BaseModel):

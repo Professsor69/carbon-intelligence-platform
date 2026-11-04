@@ -41,7 +41,7 @@ class PersonalInitiative(BaseModel):
     metadata_json = Column(JSON, nullable=True)
 
     # Relationships
-    user = relationship("User", backref="personal_initiatives")
+    user = relationship("User", back_populates="personal_initiatives")
 
     __table_args__ = (
         Index("ix_personal_initiatives_user_date", "user_id", "start_date"),

@@ -1,5 +1,5 @@
 from typing import Optional
-from fastapi import APIRouter, Depends, UploadFile, File, Form, Body, Response, status, HTTPException
+from fastapi import APIRouter, Depends, UploadFile, File, Form, Response, status, HTTPException
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db, get_current_user

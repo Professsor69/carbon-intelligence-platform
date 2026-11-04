@@ -85,7 +85,15 @@ class _InsightsTabViewState extends ConsumerState<InsightsTabView> {
                   const SizedBox(height: 12),
 
                   if (initiativesState.isLoading)
-                    const Center(child: Padding(padding: EdgeInsets.all(32), child: CircularProgressIndicator()))
+                    const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(32),
+                        child: Text(
+                          'Loading reduction initiatives...',
+                          style: TextStyle(fontSize: 13, color: CIColors.textSecondary),
+                        ),
+                      ),
+                    )
                   else if (initiatives.isEmpty)
                     _buildEmptyState(context, initiativesController)
                   else
@@ -422,12 +430,17 @@ class _InsightsTabViewState extends ConsumerState<InsightsTabView> {
               ),
               const SizedBox(width: 10),
               const Text(
-                'Identified Footprint Hotspots & Opportunity Matrix',
+                'Emissions Hotspots',
                 style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
+          const Text(
+            'Recommended Opportunities',
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF047857)),
+          ),
+          const SizedBox(height: 8),
           const Text(
             'Based on your tracked activity logs, your top two emission drivers are Daily Commuting (58% of footprint) and Grid Electricity (27%). Initiatives addressing these areas have the highest reduction potential.',
             style: TextStyle(fontSize: 12.5, color: Color(0xFF4B5563), height: 1.45),

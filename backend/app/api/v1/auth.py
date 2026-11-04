@@ -2,8 +2,7 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db, get_current_user
-from app.models.user import User, AccountType
-from app.models.organization import Organization, OrganizationMember, EnterpriseRole
+from app.models.user import User
 from app.schemas.auth import (
     LoginRequest,
     PersonalRegisterRequest,
@@ -26,66 +25,50 @@ router = APIRouter()
 
 @router.post("/register/personal", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
 def register_personal(req: PersonalRegisterRequest, db: Session = Depends(get_db)):
+    """Registers a personal user."""
     user = register_personal_user(db, req)
     return create_user_tokens(user, db)
 
 
 @router.post("/register/enterprise", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
 def register_enterprise(req: EnterpriseRegisterRequest, db: Session = Depends(get_db)):
+    """
+    Registers an enterprise user and creates their organization.
+    The creator is explicitly assigned as ORG_ADMIN.
+    """
     user = register_enterprise_user(db, req)
     return create_user_tokens(user, db)
 
 
 @router.post("/login", response_model=TokenResponse)
 def login(req: LoginRequest, db: Session = Depends(get_db)):
+    """
+    Authenticates user with email and password.
+    Strictly verifies credentials. Never automatically promotes roles or creates demo entities.
+    """
     user = authenticate_user(db, req.email, req.password)
-    if req.account_type:
-        target_account_type = (
-            AccountType.ENTERPRISE
-            if req.account_type.lower() == "enterprise"
-            else AccountType.PERSONAL
-        )
-        if user.account_type != target_account_type:
-            user.account_type = target_account_type
-            db.commit()
-            db.refresh(user)
-
-    if user.account_type == AccountType.ENTERPRISE and not user.organization_memberships:
-        org = db.query(Organization).first()
-        if not org:
-            org = Organization(
-                name="Acme Corporation",
-                slug="acme-corporation",
-                industry="Technology & Manufacturing",
-                country="United States",
-            )
-            db.add(org)
-            db.commit()
-            db.refresh(org)
-        member = OrganizationMember(
-            organization_id=org.id,
-            user_id=user.id,
-            role=EnterpriseRole.ADMIN,
-            job_title="Sustainability Officer",
-            is_active=True,
-        )
-        db.add(member)
-        db.commit()
-        db.refresh(user)
-
     return create_user_tokens(user, db)
 
 
 @router.post("/refresh", response_model=TokenResponse)
 def refresh(req: RefreshTokenRequest, db: Session = Depends(get_db)):
+    """Rotates refresh token and issues new access token."""
     return refresh_access_token(db, req.refresh_token)
+
+
+@router.post("/logout")
+def logout(current_user: User = Depends(get_current_user)):
+    """Terminates session on server."""
+    return {"message": "Logged out successfully."}
 
 
 @router.post("/forgot-password")
 def forgot_password(req: ForgotPasswordRequest, db: Session = Depends(get_db)):
-    # Look up user quietly to prevent email enumeration
-    user = db.query(User).filter(User.email == req.email.lower()).first()
-    # In production, send email reset link with secure time-limited token
+    """
+    Initiates password recovery.
+    Does not leak user existence.
+    """
+    db.query(User).filter(User.email == req.email.lower()).first()
     return {
         "message": "If this email exists in our system, password reset instructions have been sent."
     }
@@ -93,16 +76,18 @@ def forgot_password(req: ForgotPasswordRequest, db: Session = Depends(get_db)):
 
 @router.get("/me", response_model=UserResponse)
 def get_auth_me(current_user: User = Depends(get_current_user)):
+    """Introspect authenticated session."""
     memberships = []
     for m in current_user.organization_memberships:
-        memberships.append(
-            OrgMembershipBrief(
-                organization_id=m.organization_id,
-                organization_name=m.organization.name if m.organization else "",
-                role=m.role,
-                job_title=m.job_title,
+        if m.is_active:
+            memberships.append(
+                OrgMembershipBrief(
+                    organization_id=m.organization_id,
+                    organization_name=m.organization.name if m.organization else "",
+                    role=m.role,
+                    job_title=m.job_title,
+                )
             )
-        )
 
     profile_res = None
     if current_user.personal_profile:

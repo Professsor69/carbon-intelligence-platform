@@ -59,10 +59,11 @@ class ScenarioController extends StateNotifier<ScenarioState> {
       state = state.copyWith(isLoading: false, savedScenarios: scenarios);
       // Run initial simulation
       await simulate(state.currentVariables, immediate: true);
-    } catch (_) {
-      state = state.copyWith(isLoading: false);
-      // Fallback local simulation if network unavailable
-      _computeFallbackSimulation(state.currentVariables);
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: 'Unable to load saved scenarios from server.',
+      );
     }
   }
 
@@ -185,61 +186,12 @@ class ScenarioController extends StateNotifier<ScenarioState> {
     try {
       final res = await _api.simulateScenario(variables: vars);
       state = state.copyWith(isSimulating: false, simulationResult: res, clearError: true);
-    } catch (_) {
-      _computeFallbackSimulation(vars);
+    } catch (e) {
+      state = state.copyWith(
+        isSimulating: false,
+        errorMessage: 'Simulation failed. Please verify connection and try again.',
+      );
     }
-  }
-
-  void _computeFallbackSimulation(ScenarioVariables v) {
-    const baselineDaily = 14.5;
-    // Fast in-memory calculation
-    final carEmissions = v.carKmDaily * (v.carFuelType == 'electric' ? 0.045 : (v.carFuelType == 'hybrid' ? 0.108 : 0.192));
-    final transitOffset = (v.publicTransitTripsWeekly * 12.0 / 7.0) * 0.089;
-    final activeOffset = (v.activeMobilityKmWeekly / 7.0) * 0.12;
-    final projTransport = (carEmissions + transitOffset - activeOffset).clamp(0.0, 15.0);
-
-    final elecKwh = v.electricityKwhMonthly / 30.0;
-    final projElec = (elecKwh * 0.42 * (1.0 - v.renewableEnergyPercentage / 100.0) * (1.0 - v.thermostatOffsetCelsius * 0.06)).clamp(0.0, 10.0);
-
-    final projLife = (1.5 - (v.plantBasedDaysWeekly / 7.0 * 1.8) - (v.flightsReducedAnnual * 400.0 / 365.0)).clamp(0.1, 3.0);
-    final projectedDaily = projTransport + projElec + projLife;
-    final dailyReduction = (baselineDaily - projectedDaily).clamp(0.0, baselineDaily);
-    final pctReduction = (dailyReduction / baselineDaily) * 100.0;
-    final annualSavings = dailyReduction * 365.0 * 0.85;
-
-    final fallbackResult = ScenarioSimulationResult(
-      variables: v,
-      baselineEmissionsKgDay: baselineDaily,
-      projectedEmissionsKgDay: double.parse(projectedDaily.toStringAsFixed(2)),
-      dailyReductionKg: double.parse(dailyReduction.toStringAsFixed(2)),
-      percentageReduction: double.parse(pctReduction.toStringAsFixed(1)),
-      annualBaselineTco2e: 5.29,
-      annualProjectedTco2e: double.parse(((projectedDaily * 365) / 1000).toStringAsFixed(2)),
-      annualReductionTco2e: double.parse(((dailyReduction * 365) / 1000).toStringAsFixed(2)),
-      estimatedAnnualFinancialSavingsUsd: double.parse(annualSavings.toStringAsFixed(2)),
-      projected5yrSavingsUsd: double.parse((annualSavings * 5).toStringAsFixed(2)),
-      categoryBreakdowns: {
-        'transportation': CategoryScenarioBreakdownModel(
-          baselineKgDay: 9.2,
-          projectedKgDay: double.parse(projTransport.toStringAsFixed(2)),
-          reductionKgDay: double.parse((9.2 - projTransport).clamp(0.0, 9.2).toStringAsFixed(2)),
-          percentageReduction: double.parse((((9.2 - projTransport) / 9.2) * 100).clamp(0.0, 100.0).toStringAsFixed(1)),
-          annualSavingsUsd: double.parse((annualSavings * 0.6).toStringAsFixed(2)),
-        ),
-        'electricity': CategoryScenarioBreakdownModel(
-          baselineKgDay: 4.1,
-          projectedKgDay: double.parse(projElec.toStringAsFixed(2)),
-          reductionKgDay: double.parse((4.1 - projElec).clamp(0.0, 4.1).toStringAsFixed(2)),
-          percentageReduction: double.parse((((4.1 - projElec) / 4.1) * 100).clamp(0.0, 100.0).toStringAsFixed(1)),
-          annualSavingsUsd: double.parse((annualSavings * 0.3).toStringAsFixed(2)),
-        ),
-      },
-      variableCount: 11,
-      calculationLatencyMs: 1.2,
-      reusedFinancialPriceUsd: 85.0,
-    );
-
-    state = state.copyWith(isSimulating: false, simulationResult: fallbackResult);
   }
 
   Future<bool> saveCurrentScenario(String name, {String? description}) async {

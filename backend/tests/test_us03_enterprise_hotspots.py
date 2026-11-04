@@ -11,7 +11,7 @@ Base.metadata.create_all(bind=engine)
 client = TestClient(app)
 
 
-def _create_enterprise_user(prefix: str = "cso"):
+def _create_enterprise_user(prefix: str = "cso", seed_data: bool = False):
     uid = str(uuid.uuid4())[:8]
     email = f"{prefix}_{uid}@greentech-corp.com"
     payload = {
@@ -26,7 +26,16 @@ def _create_enterprise_user(prefix: str = "cso"):
     res = client.post("/api/v1/auth/register/enterprise", json=payload)
     assert res.status_code == 201
     data = res.json()
-    return data["access_token"], data["user"]["id"]
+    token = data["access_token"]
+    if seed_data and data["user"]["memberships"]:
+        from app.core.database import SessionLocal
+        from app.services.hotspot_service import seed_sample_enterprise_hotspots
+        db = SessionLocal()
+        try:
+            seed_sample_enterprise_hotspots(db, organization_id=data["user"]["memberships"][0]["organization_id"])
+        finally:
+            db.close()
+    return token, data["user"]["id"]
 
 
 def test_us03_hotspot_analysis_default_benchmark():
@@ -37,7 +46,7 @@ def test_us03_hotspot_analysis_default_benchmark():
     Then it returns ranked departments, highlights the Top 3 hotspots (AC-01),
     and executes well under the 5-second requirement.
     """
-    token, _ = _create_enterprise_user("cso_baseline")
+    token, _ = _create_enterprise_user("cso_baseline", seed_data=True)
     headers = {"Authorization": f"Bearer {token}"}
 
     start = time.perf_counter()
@@ -83,7 +92,7 @@ def test_us03_ac02_activity_drilldown():
     Then the exact activities contributing to that high emission level are returned,
     including activity name, category, scope, and recommended reduction actions.
     """
-    token, _ = _create_enterprise_user("cso_drilldown")
+    token, _ = _create_enterprise_user("cso_drilldown", seed_data=True)
     headers = {"Authorization": f"Bearer {token}"}
 
     res = client.get("/api/v1/enterprise/hotspots/analysis", headers=headers)
