@@ -30,11 +30,14 @@ from app.schemas.ai import (
     ApplyRecommendationResponse,
     AppliedRecommendationOut,
     RecommendationsResponse,
+    SubmitRecommendationFeedbackRequest,
+    RecommendationFeedbackResponse,
 )
 from app.services.ai_recommendation_service import (
     apply_recommendation,
     get_applied_recommendations,
     get_recommendations,
+    record_recommendation_feedback,
 )
 
 router = APIRouter()
@@ -87,6 +90,31 @@ def apply_ai_recommendation(
         current_user.id,
         recommendation_key=recommendation_key,
         notes=body.notes,
+        create_initiative=body.create_initiative,
+    )
+
+
+@router.post(
+    "/recommendations/{recommendation_key}/feedback",
+    response_model=RecommendationFeedbackResponse,
+)
+def submit_recommendation_feedback(
+    recommendation_key: str,
+    body: SubmitRecommendationFeedbackRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Record user relevance rating and feedback on an AI recommendation (AC-07-05 / FR-07-08).
+    Tracks feedback to maintain >= 80% relevance quality target.
+    """
+    return record_recommendation_feedback(
+        db,
+        current_user.id,
+        recommendation_key=recommendation_key,
+        is_relevant=body.is_relevant,
+        rating_score=body.rating_score,
+        feedback_text=body.feedback_text,
     )
 
 
@@ -100,3 +128,4 @@ def list_applied_recommendations(
     Used by the UI to show which strategies are actively being tracked.
     """
     return get_applied_recommendations(db, current_user.id)
+

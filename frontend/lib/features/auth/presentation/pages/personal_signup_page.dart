@@ -9,6 +9,8 @@ import '../../../../core/utils/validators.dart';
 import '../../../../shared/widgets/ci_auth_layout.dart';
 import '../../../../shared/widgets/ci_button.dart';
 import '../../../../shared/widgets/ci_text_field.dart';
+import '../../../../shared/widgets/ci_toggle.dart';
+import '../../models/user_model.dart';
 import '../controllers/auth_controller.dart';
 
 class PersonalSignupPage extends ConsumerStatefulWidget {
@@ -94,6 +96,30 @@ class _PersonalSignupPageState extends ConsumerState<PersonalSignupPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
+          // Account Type Selector: Personal vs Enterprise
+          CIToggle<AccountType>(
+            options: const [
+              CIToggleOption(
+                value: AccountType.personal,
+                label: 'Personal Account',
+                icon: Icons.person_outline,
+              ),
+              CIToggleOption(
+                value: AccountType.enterprise,
+                label: 'Enterprise Account',
+                icon: Icons.business_outlined,
+              ),
+            ],
+            selectedValue: AccountType.personal,
+            onChanged: (val) {
+              if (val == AccountType.enterprise) {
+                context.go('/register/enterprise');
+              }
+            },
+          ),
+
+          const SizedBox(height: CISpacing.lg),
+
           // Step Counter / Breadcrumb
           Row(
             children: [

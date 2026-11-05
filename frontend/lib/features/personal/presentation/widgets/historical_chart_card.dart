@@ -53,14 +53,16 @@ class _HistoricalChartCardState extends State<HistoricalChartCard> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Total ${totalKg.toStringAsFixed(2)} kg CO₂e in past ${widget.selectedDays} days',
+                      widget.selectedDays == 365
+                          ? 'Total ${totalKg.toStringAsFixed(2)} kg CO₂e over past 12 months'
+                          : 'Total ${totalKg.toStringAsFixed(2)} kg CO₂e in past ${widget.selectedDays} days',
                       style: CITypography.subtitle.copyWith(fontSize: 12),
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: 12),
-              // 7D / 30D Toggle Pill (compact)
+              // 7D / 30D / 12M Toggle Pill (compact)
               Container(
                 decoration: BoxDecoration(
                   color: CIColors.surfaceSubtle,
@@ -73,6 +75,7 @@ class _HistoricalChartCardState extends State<HistoricalChartCard> {
                   children: [
                     _buildPillButton('7 Days', 7),
                     _buildPillButton('30 Days', 30),
+                    _buildPillButton('12 Months', 365),
                   ],
                 ),
               ),

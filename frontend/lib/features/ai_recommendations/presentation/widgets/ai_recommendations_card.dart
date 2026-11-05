@@ -24,6 +24,7 @@ import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/typography.dart';
 import '../../models/recommendation_model.dart';
 import '../../providers/recommendations_controller.dart';
+import '../../../personal/providers/personal_initiatives_controller.dart';
 
 // ── Colour palette for effort levels ────────────────────────────────────────
 const _effortColors = {
@@ -119,24 +120,51 @@ class AiRecommendationsCard extends ConsumerWidget {
               final success = await ref
                   .read(recommendationsProvider.notifier)
                   .applyRecommendation(key);
-              if (success && context.mounted) {
+              if (success) {
+                ref.read(personalInitiativesControllerProvider.notifier).fetchInitiatives();
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: const Row(
+                        children: [
+                          Icon(Icons.check_circle_rounded,
+                              color: Colors.white, size: 18),
+                          SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'Recommendation applied! Initiative created and tracking started (US-10-P).',
+                              style: TextStyle(fontSize: 13),
+                            ),
+                          ),
+                        ],
+                      ),
+                      backgroundColor: CIColors.forest700,
+                      duration: const Duration(seconds: 3),
+                      behavior: SnackBarBehavior.floating,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8)),
+                      margin: const EdgeInsets.all(16),
+                    ),
+                  );
+                }
+              }
+            },
+            onRate: (key, isRelevant) async {
+              await ref.read(recommendationsProvider.notifier).rateRelevance(
+                    key,
+                    isRelevant: isRelevant,
+                    ratingScore: isRelevant ? 5 : 1,
+                  );
+              if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: const Row(
-                      children: [
-                        Icon(Icons.check_circle_rounded,
-                            color: Colors.white, size: 18),
-                        SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            'Recommendation applied! Impact tracking has started.',
-                            style: TextStyle(fontSize: 13),
-                          ),
-                        ),
-                      ],
+                    content: Text(
+                      isRelevant
+                          ? 'Thank you! Marked as relevant to your lifestyle (AC-07-05) 👍'
+                          : 'Feedback noted: Marked as not relevant (AC-07-05) 👎',
+                      style: const TextStyle(fontSize: 12),
                     ),
-                    backgroundColor: CIColors.forest700,
-                    duration: const Duration(seconds: 3),
+                    duration: const Duration(seconds: 2),
                     behavior: SnackBarBehavior.floating,
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8)),
@@ -159,51 +187,9 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(7),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [CIColors.forest600, CIColors.forest700],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(8),
-            boxShadow: [
-              BoxShadow(
-                color: CIColors.forest600.withOpacity(0.3),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: const Icon(Icons.auto_awesome_rounded,
-              color: Colors.white, size: 16),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'AI-Driven Recommendations',
-                style: CITypography.h3.copyWith(fontSize: 15),
-              ),
-              Text(
-                isPersonalized
-                    ? 'Personalised to your emission patterns'
-                    : 'Log more data for personalised insights',
-                style: CITypography.caption.copyWith(
-                  color: CIColors.textSecondary,
-                  fontSize: 11,
-                ),
-              ),
-            ],
-          ),
-        ),
-        if (!isPersonalized)
-          Container(
+    final badge = !isPersonalized
+        ? Container(
+            constraints: const BoxConstraints(maxWidth: 320),
             padding:
                 const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
@@ -211,17 +197,29 @@ class _SectionHeader extends StatelessWidget {
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: const Color(0xFFFDE68A)),
             ),
-            child: const Text(
-              'Generic',
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFFD97706),
-              ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: const [
+                Icon(Icons.info_outline_rounded,
+                    size: 11, color: Color(0xFFD97706)),
+                SizedBox(width: 4),
+                Flexible(
+                  child: Text(
+                    'General Suggestions (Provisional < 7 days)',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFFD97706),
+                    ),
+                  ),
+                ),
+              ],
             ),
           )
-        else
-          Container(
+        : Container(
+            constraints: const BoxConstraints(maxWidth: 320),
             padding:
                 const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
@@ -231,21 +229,85 @@ class _SectionHeader extends StatelessWidget {
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.verified_rounded,
+              children: const [
+                Icon(Icons.verified_rounded,
                     size: 10, color: Color(0xFF16A34A)),
-                const SizedBox(width: 3),
-                const Text(
-                  'Personalised',
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF16A34A),
+                SizedBox(width: 3),
+                Flexible(
+                  child: Text(
+                    'Personalised (Based on your history)',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF16A34A),
+                    ),
                   ),
                 ),
               ],
             ),
+          );
+
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 10,
+      runSpacing: 8,
+      children: [
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 320),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [CIColors.forest600, CIColors.forest700],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(8),
+                  boxShadow: [
+                    BoxShadow(
+                      color: CIColors.forest600.withValues(alpha: 0.3),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: const Icon(Icons.auto_awesome_rounded,
+                    color: Colors.white, size: 16),
+              ),
+              const SizedBox(width: 10),
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'AI-Driven Recommendations',
+                      style: CITypography.h3.copyWith(fontSize: 15),
+                    ),
+                    Text(
+                      isPersonalized
+                          ? 'Personalised to your emission patterns'
+                          : 'Log more data for personalised insights',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: CITypography.caption.copyWith(
+                        color: CIColors.textSecondary,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
+        ),
+        badge,
       ],
     );
   }
@@ -258,18 +320,20 @@ class _RecommendationsList extends StatelessWidget {
   final String? applyingKey;
   final bool Function(String key) isApplied;
   final Future<void> Function(String key) onApply;
+  final Future<void> Function(String key, bool isRelevant) onRate;
 
   const _RecommendationsList({
     required this.items,
     required this.applyingKey,
     required this.isApplied,
     required this.onApply,
+    required this.onRate,
   });
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 226,
+      height: 278,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         clipBehavior: Clip.none,
@@ -282,6 +346,7 @@ class _RecommendationsList extends StatelessWidget {
             isApplying: applyingKey == item.key,
             isApplied: isApplied(item.key),
             onApply: () => onApply(item.key),
+            onRate: (isRelevant) => onRate(item.key, isRelevant),
           );
         },
       ),
@@ -296,12 +361,14 @@ class _RecommendationCard extends StatelessWidget {
   final bool isApplying;
   final bool isApplied;
   final VoidCallback onApply;
+  final Future<void> Function(bool isRelevant) onRate;
 
   const _RecommendationCard({
     required this.item,
     required this.isApplying,
     required this.isApplied,
     required this.onApply,
+    required this.onRate,
   });
 
   @override
@@ -314,7 +381,7 @@ class _RecommendationCard extends StatelessWidget {
         _effortBgColors[item.effortLevel] ?? const Color(0xFFDCFCE7);
 
     return Container(
-      width: 272,
+      width: 280,
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(CISpacing.radiusLg),
@@ -456,6 +523,113 @@ class _RecommendationCard extends StatelessWidget {
             ),
           ),
 
+          const SizedBox(height: 8),
+
+          // ── Relevance rating (AC-07-05 / FR-07-08) ────────────────────
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Relevant for you?',
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    color: CIColors.textSecondary,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                Row(
+                  children: [
+                    InkWell(
+                      onTap: () => onRate(true),
+                      borderRadius: BorderRadius.circular(4),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: item.userFeedbackRating != null && item.userFeedbackRating! >= 4
+                              ? const Color(0xFFDCFCE7)
+                              : const Color(0xFFF9FAFB),
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(
+                            color: item.userFeedbackRating != null && item.userFeedbackRating! >= 4
+                                ? const Color(0xFF86EFAC)
+                                : const Color(0xFFE5E7EB),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.thumb_up_alt_outlined,
+                              size: 11,
+                              color: item.userFeedbackRating != null && item.userFeedbackRating! >= 4
+                                  ? const Color(0xFF16A34A)
+                                  : CIColors.textSecondary,
+                            ),
+                            const SizedBox(width: 3),
+                            Text(
+                              'Yes',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w600,
+                                color: item.userFeedbackRating != null && item.userFeedbackRating! >= 4
+                                    ? const Color(0xFF16A34A)
+                                    : CIColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    InkWell(
+                      onTap: () => onRate(false),
+                      borderRadius: BorderRadius.circular(4),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: item.userFeedbackRating != null && item.userFeedbackRating! < 3
+                              ? const Color(0xFFFEE2E2)
+                              : const Color(0xFFF9FAFB),
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(
+                            color: item.userFeedbackRating != null && item.userFeedbackRating! < 3
+                                ? const Color(0xFFFCA5A5)
+                                : const Color(0xFFE5E7EB),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.thumb_down_alt_outlined,
+                              size: 11,
+                              color: item.userFeedbackRating != null && item.userFeedbackRating! < 3
+                                  ? const Color(0xFFDC2626)
+                                  : CIColors.textSecondary,
+                            ),
+                            const SizedBox(width: 3),
+                            Text(
+                              'No',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w600,
+                                color: item.userFeedbackRating != null && item.userFeedbackRating! < 3
+                                    ? const Color(0xFFDC2626)
+                                    : CIColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+
           const SizedBox(height: 10),
 
           // ── Apply button ───────────────────────────────────────────────
@@ -512,9 +686,9 @@ class _RecommendationCard extends StatelessWidget {
                               ),
                             )
                           : const Text(
-                              'Apply',
+                              'Apply & Track Initiative',
                               style: TextStyle(
-                                fontSize: 12.5,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 0.3,
                               ),

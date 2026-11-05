@@ -133,6 +133,26 @@ class RecommendationsController
       return false;
     }
   }
+
+  /// Rate recommendation relevance (AC-07-05 / FR-07-08).
+  Future<bool> rateRelevance(
+    String key, {
+    required bool isRelevant,
+    int? ratingScore,
+  }) async {
+    try {
+      await _api.submitFeedback(
+        key,
+        isRelevant: isRelevant,
+        ratingScore: ratingScore,
+      );
+      // Silently refresh to update local rating status
+      await loadRecommendations(silent: true);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
 }
 
 // ---------------------------------------------------------------------------

@@ -24,6 +24,8 @@ from app.services.personal_service import (
     get_carbon_category_breakdown,
     get_all_emission_factors,
 )
+from app.schemas.hotspot import PersonalHotspotsResponse
+from app.services.hotspot_service import calculate_personal_hotspots
 
 router = APIRouter()
 
@@ -101,7 +103,7 @@ def get_today_carbon(
 
 @router.get("/carbon/history", response_model=HistoryCarbonResponse)
 def get_carbon_history(
-    days: int = Query(7, description="Number of days: 7 or 30"),
+    days: int = Query(7, description="Number of days: 7, 30, or 365 (12 months)"),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
@@ -116,3 +118,14 @@ def get_carbon_breakdown(
 ):
     """Get carbon breakdown by category (transportation vs electricity) with percentages."""
     return get_carbon_category_breakdown(db, current_user.id)
+
+
+@router.get("/carbon/hotspots", response_model=PersonalHotspotsResponse)
+def get_personal_hotspots_endpoint(
+    days: int = Query(30, description="Analysis window in days (default: 30)"),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """Get personal carbon hotspots ranked with trend classification (worsening, improving, stable)."""
+    return calculate_personal_hotspots(db, current_user.id, days=days)
+

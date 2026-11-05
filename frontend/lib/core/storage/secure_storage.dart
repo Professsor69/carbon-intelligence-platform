@@ -15,6 +15,11 @@ class CISecureStorage {
   // Fallback in-memory map for platforms with sandbox limitations
   final Map<String, String> _memCache = {};
 
+  bool get hasValidToken =>
+      _memCache.containsKey(_accessTokenKey) && (_memCache[_accessTokenKey]?.isNotEmpty ?? false);
+
+  String? get currentAccountType => _memCache[_accountTypeKey];
+
   Future<void> saveTokens({
     required String accessToken,
     required String refreshToken,
@@ -50,6 +55,28 @@ class CISecureStorage {
       final token = await _storage.read(key: _refreshTokenKey);
       if (token != null) _memCache[_refreshTokenKey] = token;
       return token;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static const String _accountTypeKey = 'ci_account_type';
+
+  Future<void> saveAccountType(String accountType) async {
+    _memCache[_accountTypeKey] = accountType;
+    try {
+      await _storage.write(key: _accountTypeKey, value: accountType);
+    } catch (_) {}
+  }
+
+  Future<String?> getAccountType() async {
+    if (_memCache.containsKey(_accountTypeKey)) {
+      return _memCache[_accountTypeKey];
+    }
+    try {
+      final type = await _storage.read(key: _accountTypeKey);
+      if (type != null) _memCache[_accountTypeKey] = type;
+      return type;
     } catch (_) {
       return null;
     }

@@ -1,5 +1,5 @@
 from datetime import datetime, timedelta, timezone
-from typing import Any, Optional, Union
+from typing import Any, Optional, Union, Dict
 import bcrypt
 import jwt
 from app.core.config import settings
@@ -23,8 +23,13 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
         return False
 
 
-def create_access_token(subject: Union[str, Any], expires_delta: Optional[timedelta] = None) -> str:
-    """Create a signed JWT access token."""
+def create_access_token(
+    subject: Union[str, Any],
+    email: Optional[str] = None,
+    expires_delta: Optional[timedelta] = None,
+    additional_claims: Optional[Dict[str, Any]] = None,
+) -> str:
+    """Create a signed JWT access token matching Supabase Auth specifications."""
     now = datetime.now(timezone.utc)
     if expires_delta:
         expire = now + expires_delta
@@ -35,9 +40,17 @@ def create_access_token(subject: Union[str, Any], expires_delta: Optional[timede
         "exp": expire,
         "iat": now,
         "sub": str(subject),
-        "type": "access"
+        "aud": "authenticated",
+        "role": "authenticated",
+        "type": "access",
     }
-    encoded_jwt = jwt.encode(to_encode, settings.JWT_SECRET, algorithm=settings.JWT_ALGORITHM)
+    if email:
+        to_encode["email"] = email.lower()
+    if additional_claims:
+        to_encode.update(additional_claims)
+
+    secret = settings.SUPABASE_JWT_SECRET or settings.JWT_SECRET
+    encoded_jwt = jwt.encode(to_encode, secret, algorithm=settings.JWT_ALGORITHM)
     return encoded_jwt
 
 
@@ -53,16 +66,30 @@ def create_refresh_token(subject: Union[str, Any], expires_delta: Optional[timed
         "exp": expire,
         "iat": now,
         "sub": str(subject),
-        "type": "refresh"
+        "type": "refresh",
     }
-    encoded_jwt = jwt.encode(to_encode, settings.JWT_SECRET, algorithm=settings.JWT_ALGORITHM)
+    secret = settings.SUPABASE_JWT_SECRET or settings.JWT_SECRET
+    encoded_jwt = jwt.encode(to_encode, secret, algorithm=settings.JWT_ALGORITHM)
     return encoded_jwt
 
 
 def decode_token(token: str) -> Optional[dict]:
-    """Decode and validate a JWT token."""
-    try:
-        payload = jwt.decode(token, settings.JWT_SECRET, algorithms=[settings.JWT_ALGORITHM])
-        return payload
-    except jwt.PyJWTError:
-        return None
+    """
+    Decode and validate a JWT token against Supabase JWT secret or local JWT secret.
+    Accepts both standard Supabase tokens and platform tokens.
+    """
+    secrets_to_try = [settings.SUPABASE_JWT_SECRET, settings.JWT_SECRET]
+    secrets_to_try = [s for s in secrets_to_try if s]
+
+    for secret in secrets_to_try:
+        try:
+            payload = jwt.decode(
+                token,
+                secret,
+                algorithms=[settings.JWT_ALGORITHM],
+                options={"verify_aud": False},
+            )
+            return payload
+        except jwt.PyJWTError:
+            continue
+    return None

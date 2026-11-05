@@ -63,6 +63,22 @@ def register_personal_user(db: Session, req: PersonalRegisterRequest) -> User:
         sustainability_goals=req.sustainability_goals,
     )
     db.add(profile)
+
+    # Claim any pending invitations for this email
+    pending_invites = db.query(Invitation).filter(
+        Invitation.email == new_user.email,
+        Invitation.status == InvitationStatus.PENDING
+    ).all()
+    for inv in pending_invites:
+        member = OrganizationMember(
+            organization_id=inv.organization_id,
+            user_id=new_user.id,
+            role=inv.role,
+            is_active=True,
+        )
+        db.add(member)
+        inv.status = InvitationStatus.ACCEPTED
+
     db.commit()
     db.refresh(new_user)
     return new_user
@@ -105,11 +121,11 @@ def register_enterprise_user(db: Session, req: EnterpriseRegisterRequest) -> Use
     db.add(org)
     db.flush()
 
-    # 3. Associate user as Organization ADMIN
+    # 3. Associate user as Organization ORG_ADMIN
     member = OrganizationMember(
         organization_id=org.id,
         user_id=new_user.id,
-        role=EnterpriseRole.ADMIN,
+        role=EnterpriseRole.ORG_ADMIN,
         job_title="Organization Admin",
         is_active=True,
     )
@@ -134,7 +150,7 @@ def register_enterprise_user(db: Session, req: EnterpriseRegisterRequest) -> Use
             inv = Invitation(
                 organization_id=org.id,
                 email=str(invitee_email).lower(),
-                role=EnterpriseRole.ANALYST,
+                role=EnterpriseRole.SUSTAINABILITY_MANAGER,
                 token=token,
                 status=InvitationStatus.PENDING,
                 expires_at=now + timedelta(days=7),
@@ -167,7 +183,7 @@ def authenticate_user(db: Session, email: str, password: str) -> User:
 
 
 def create_user_tokens(user: User, db: Session) -> TokenResponse:
-    access_token = create_access_token(subject=user.id)
+    access_token = create_access_token(subject=user.id, email=user.email)
     refresh_token = create_refresh_token(subject=user.id)
 
     # Gather user context

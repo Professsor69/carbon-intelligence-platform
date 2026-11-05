@@ -102,4 +102,21 @@ class PersonalActivityModel {
         return Icons.eco_outlined;
     }
   }
+
+  String get scope {
+    if (activityMetadata != null && activityMetadata!['scope'] != null) {
+      return activityMetadata!['scope'].toString();
+    }
+    final t = activityType.toLowerCase();
+    if (t == 'grid_electricity' || t == 'electricity') return 'Scope 2';
+    if (t == 'bus' || t == 'train' || t == 'metro' || t == 'subway') return 'Scope 3';
+    return 'Scope 1';
+  }
+
+  String get region {
+    if (activityMetadata != null && activityMetadata!['region'] != null) {
+      return activityMetadata!['region'].toString();
+    }
+    return 'GLOBAL';
+  }
 }

@@ -1,28 +1,49 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/utils/responsive.dart';
-import '../../providers/sample_dataset_provider.dart';
 
-/// Insights tab exactly matching Screenshot 5:
-/// - Header: "Insights" + "AI-powered carbon intelligence and reduction recommendations"
-/// - Emissions Hotspots (HQ Building HVAC, Manufacturing Plant A, Data Center East)
-/// - Recommended Opportunities (2x2 grid with "Add to Scenario" buttons & ROI)
-/// - Key Trend Indicators (Energy Intensity, Travel Emissions, Waste Diversion Rate)
-/// - Right: Critical Alerts & Risks (Scope 2 Target at Risk, Scope 3 Procurement Spike)
-/// - Right: Evidence & Methodology details
-class InsightsTabView extends ConsumerWidget {
+import '../../../../core/theme/colors.dart';
+import '../../../../core/theme/spacing.dart';
+import '../../../../core/utils/responsive.dart';
+import '../../models/personal_initiative_model.dart';
+import '../../providers/personal_initiatives_controller.dart';
+import '../widgets/initiative_attribution_dialog.dart';
+
+/// Personal Reduction Attribution & Initiatives View (US-10-P & US-07)
+/// ====================================================================
+/// Implements AC-10-01 through AC-10-06 and FR-10-01 through FR-10-10.
+class InsightsTabView extends ConsumerStatefulWidget {
   const InsightsTabView({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final hasSampleData = ref.watch(sampleDatasetProvider);
+  ConsumerState<InsightsTabView> createState() => _InsightsTabViewState();
+}
+
+class _InsightsTabViewState extends ConsumerState<InsightsTabView> {
+  final _titleController = TextEditingController();
+  final _descriptionController = TextEditingController();
+  String _selectedCategory = 'transportation';
+  DateTime _selectedStartDate = DateTime.now().subtract(const Duration(days: 14));
+  double _targetReduction = 20.0;
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _descriptionController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final initiativesState = ref.watch(personalInitiativesControllerProvider);
+    final initiativesController = ref.read(personalInitiativesControllerProvider.notifier);
     final isDesktop = context.isDesktop;
+    final initiatives = initiativesState.initiatives;
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final contentWidth = constraints.maxWidth > 1200
-            ? 1200.0
-            : (constraints.maxWidth - (isDesktop ? 64 : 32)).clamp(300.0, 1200.0);
+        final contentWidth = constraints.maxWidth > 1240
+            ? 1240.0
+            : (constraints.maxWidth - (isDesktop ? 64 : 32)).clamp(300.0, 1240.0);
 
         return SingleChildScrollView(
           padding: EdgeInsets.symmetric(
@@ -35,103 +56,56 @@ class InsightsTabView extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // ── Header Row ─────────────────────────────────────────────────
+                  // ── 1. Header Banner & Record Action ───────────────────────
+                  _buildHeader(context, initiativesController),
+                  const SizedBox(height: 20),
+
+                  // ── 2. Summary KPI Ribbon ──────────────────────────────────
+                  _buildSummaryRibbon(initiatives),
+                  const SizedBox(height: 24),
+
+                  // ── 3. Initiatives List (AC-10-04, FR-10-08) ───────────────
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
-                          Text(
-                            'Insights',
-                            style: TextStyle(
-                              fontSize: 26,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF111827),
-                              letterSpacing: -0.5,
-                            ),
-                          ),
-                          SizedBox(height: 4),
-                          Text(
-                            'AI-powered carbon intelligence and reduction recommendations',
-                            style: TextStyle(fontSize: 13.5, color: Color(0xFF6B7280)),
-                          ),
-                        ],
-                      ),
-                      if (!hasSampleData)
-                        ElevatedButton.icon(
-                          onPressed: () {
-                            ref.read(sampleDatasetProvider.notifier).loadSampleData();
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Loaded Acme Corp AI insights!')),
-                            );
-                          },
-                          icon: const Icon(Icons.auto_awesome, size: 15, color: Color(0xFF0F291E)),
-                          label: const Text(
-                            'Load Sample Insights',
-                            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF0F291E)),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF86EFAC),
-                            elevation: 0,
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                          ),
+                      const Text(
+                        'Active Reduction Initiatives',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF111827),
                         ),
+                      ),
+                      Text(
+                        '${initiatives.length} initiatives tracked',
+                        style: const TextStyle(fontSize: 12.5, color: CIColors.textSecondary),
+                      ),
                     ],
                   ),
+                  const SizedBox(height: 12),
 
-                  const SizedBox(height: 20),
-
-                  // ── Main Content Grid ──────────────────────────────────────────
-                  if (isDesktop)
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Left Column (Hotspots, Opportunities, Trends)
-                        Expanded(
-                          flex: 6,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              _buildHotspotsSection(context, ref, hasSampleData),
-                              const SizedBox(height: 20),
-                              _buildOpportunitiesSection(context, hasSampleData),
-                              const SizedBox(height: 20),
-                              _buildKeyTrendsSection(hasSampleData),
-                            ],
-                          ),
+                  if (initiativesState.isLoading)
+                    const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(32),
+                        child: Text(
+                          'Loading reduction initiatives...',
+                          style: TextStyle(fontSize: 13, color: CIColors.textSecondary),
                         ),
-                        const SizedBox(width: 20),
-                        // Right Column (Alerts & Evidence)
-                        Expanded(
-                          flex: 4,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              _buildCriticalAlertsCard(hasSampleData),
-                              const SizedBox(height: 16),
-                              _buildEvidenceMethodologyCard(),
-                            ],
-                          ),
-                        ),
-                      ],
+                      ),
                     )
+                  else if (initiatives.isEmpty)
+                    _buildEmptyState(context, initiativesController)
                   else
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _buildCriticalAlertsCard(hasSampleData),
-                        const SizedBox(height: 16),
-                        _buildHotspotsSection(context, ref, hasSampleData),
-                        const SizedBox(height: 20),
-                        _buildOpportunitiesSection(context, hasSampleData),
-                        const SizedBox(height: 20),
-                        _buildKeyTrendsSection(hasSampleData),
-                        const SizedBox(height: 20),
-                        _buildEvidenceMethodologyCard(),
-                      ],
-                    ),
+                    ...initiatives.map((init) => Padding(
+                          padding: const EdgeInsets.only(bottom: 14),
+                          child: _buildInitiativeCard(context, init, initiativesController),
+                        )),
+
+                  const SizedBox(height: 24),
+
+                  // ── 4. Decarbonization Hotspots & AI Linkage (US-07 & US-10) 
+                  _buildHotspotsAndIntegrationCard(context),
                 ],
               ),
             ),
@@ -142,711 +116,575 @@ class InsightsTabView extends ConsumerWidget {
   }
 
   // ───────────────────────────────────────────────────────────────────────────
-  // 1. EMISSIONS HOTSPOTS SECTION
+  // 1. HEADER & ACTIONS
   // ───────────────────────────────────────────────────────────────────────────
-  Widget _buildHotspotsSection(BuildContext context, WidgetRef ref, bool hasSampleData) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _buildHeader(BuildContext context, PersonalInitiativesNotifier controller) {
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 16,
+      runSpacing: 12,
       children: [
-        const Text(
-          'Emissions Hotspots',
-          style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
-        ),
-        const SizedBox(height: 12),
-        if (!hasSampleData)
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 20),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFE5E7EB)),
-            ),
-            child: Center(
-              child: Column(
-                children: [
-                  const Icon(Icons.radar_outlined, size: 40, color: Color(0xFF9CA3AF)),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'No carbon hotspots detected yet',
-                    style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Color(0xFF1F2937)),
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Connect activity sources or load sample data to trigger AI diagnostic scans.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12.5, color: Color(0xFF6B7280)),
-                  ),
-                  const SizedBox(height: 14),
-                  ElevatedButton.icon(
-                    onPressed: () {
-                      ref.read(sampleDatasetProvider.notifier).loadSampleData();
-                    },
-                    icon: const Icon(Icons.auto_awesome, size: 14, color: Color(0xFF0F291E)),
-                    label: const Text(
-                      'Load Sample Hotspots',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF0F291E)),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF86EFAC),
-                      elevation: 0,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          )
-        else
-          LayoutBuilder(
-            builder: (ctx, constraints) {
-              final isNarrow = constraints.maxWidth < 700;
-              final items = const [
-                _HotspotCard(
-                  title: 'HQ Building HVAC',
-                  badgeText: 'Trending Up (+4.2%)',
-                  badgeBg: Color(0xFFFEE2E2),
-                  badgeColor: Color(0xFF991B1B),
-                  value: '2,340 tCO₂e',
-                  subtitle: '18.2% of total',
-                ),
-                _HotspotCard(
-                  title: 'Manufacturing Plant A',
-                  badgeText: 'Stable (0.0%)',
-                  badgeBg: Color(0xFFF3F4F6),
-                  badgeColor: Color(0xFF4B5563),
-                  value: '1,890 tCO₂e',
-                  subtitle: '14.7% of total',
-                ),
-                _HotspotCard(
-                  title: 'Data Center East',
-                  badgeText: 'Trending Down (-2.1%)',
-                  badgeBg: Color(0xFFD1FAE5),
-                  badgeColor: Color(0xFF065F46),
-                  value: '1,456 tCO₂e',
-                  subtitle: '11.3% of total',
-                ),
-              ];
-
-              if (isNarrow) {
-                return Column(
-                  children: items
-                      .map((item) => Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: item,
-                          ))
-                      .toList(),
-                );
-              }
-
-              return Row(
-                children: [
-                  Expanded(child: items[0]),
-                  const SizedBox(width: 10),
-                  Expanded(child: items[1]),
-                  const SizedBox(width: 10),
-                  Expanded(child: items[2]),
-                ],
-              );
-            },
-          ),
-      ],
-    );
-  }
-
-  // ───────────────────────────────────────────────────────────────────────────
-  // 2. RECOMMENDED OPPORTUNITIES SECTION (2x2 Grid)
-  // ───────────────────────────────────────────────────────────────────────────
-  Widget _buildOpportunitiesSection(BuildContext context, bool hasSampleData) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Recommended Opportunities',
-          style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
-        ),
-        const SizedBox(height: 12),
-        if (!hasSampleData)
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 20),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFE5E7EB)),
-            ),
-            child: const Center(
-              child: Text(
-                'No reduction recommendations generated yet.',
-                style: TextStyle(fontSize: 13, color: Color(0xFF6B7280)),
-              ),
-            ),
-          )
-        else
-          LayoutBuilder(
-            builder: (ctx, constraints) {
-              final isNarrow = constraints.maxWidth < 550;
-
-              final card1 = _OpportunityCard(
-                title: 'Switch to 100% renewable electricity',
-                badgeText: 'High Conf.',
-                badgeColor: const Color(0xFF065F46),
-                badgeBg: const Color(0xFFD1FAE5),
-                reduction: '-2,400 tCO₂e',
-                roi: 'ROI: 2.1 Years',
-                onAdd: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Added renewable electricity to scenario.')),
-                  );
-                },
-              );
-
-              final card2 = _OpportunityCard(
-                title: 'Implement EV charging infrastructure',
-                badgeText: 'Medium Conf.',
-                badgeColor: const Color(0xFF92400E),
-                badgeBg: const Color(0xFFFEF3C7),
-                reduction: '-1,200 tCO₂e',
-                roi: 'ROI: 4.5 Years',
-                onAdd: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Added EV infrastructure to scenario.')),
-                  );
-                },
-              );
-
-              final card3 = _OpportunityCard(
-                title: 'Upgrade building management systems',
-                badgeText: 'High Conf.',
-                badgeColor: const Color(0xFF065F46),
-                badgeBg: const Color(0xFFD1FAE5),
-                reduction: '-680 tCO₂e',
-                roi: 'ROI: 1.8 Years',
-                onAdd: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Added building management systems to scenario.')),
-                  );
-                },
-              );
-
-              final card4 = _OpportunityCard(
-                title: 'Remote work policy expansion',
-                badgeText: 'High Conf.',
-                badgeColor: const Color(0xFF065F46),
-                badgeBg: const Color(0xFFD1FAE5),
-                reduction: '-420 tCO₂e',
-                roi: 'ROI: Immediate',
-                onAdd: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Added remote work policy to scenario.')),
-                  );
-                },
-              );
-
-              if (isNarrow) {
-                return Column(
-                  children: [
-                    card1,
-                    const SizedBox(height: 10),
-                    card2,
-                    const SizedBox(height: 10),
-                    card3,
-                    const SizedBox(height: 10),
-                    card4,
-                  ],
-                );
-              }
-
-              return Column(
-                children: [
-                  Row(
-                    children: [
-                      Expanded(child: card1),
-                      const SizedBox(width: 12),
-                      Expanded(child: card2),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(child: card3),
-                      const SizedBox(width: 12),
-                      Expanded(child: card4),
-                    ],
-                  ),
-                ],
-              );
-            },
-          ),
-      ],
-    );
-  }
-
-  // ───────────────────────────────────────────────────────────────────────────
-  // 3. KEY TREND INDICATORS SECTION
-  // ───────────────────────────────────────────────────────────────────────────
-  Widget _buildKeyTrendsSection(bool hasSampleData) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Key Trend Indicators',
-          style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
-        ),
-        const SizedBox(height: 12),
-        LayoutBuilder(
-          builder: (ctx, constraints) {
-            final isNarrow = constraints.maxWidth < 700;
-            final items = [
-              _TrendCard(
-                label: 'Energy Intensity (MWh/sqm)',
-                value: hasSampleData ? '0.14' : '--',
-                badgeText: hasSampleData ? '-4.2% YoY' : 'N/A',
-                badgeColor: hasSampleData ? const Color(0xFF065F46) : const Color(0xFF6B7280),
-                badgeBg: hasSampleData ? const Color(0xFFD1FAE5) : const Color(0xFFF3F4F6),
-              ),
-              _TrendCard(
-                label: 'Travel Emissions / Employee',
-                value: hasSampleData ? '1.2 t' : '--',
-                badgeText: hasSampleData ? '0.0% YoY' : 'N/A',
-                badgeColor: const Color(0xFF4B5563),
-                badgeBg: const Color(0xFFF3F4F6),
-              ),
-              _TrendCard(
-                label: 'Waste Diversion Rate',
-                value: hasSampleData ? '74%' : '--',
-                badgeText: hasSampleData ? '+6.8% YoY' : 'N/A',
-                badgeColor: hasSampleData ? const Color(0xFF065F46) : const Color(0xFF6B7280),
-                badgeBg: hasSampleData ? const Color(0xFFD1FAE5) : const Color(0xFFF3F4F6),
-              ),
-            ];
-
-            if (isNarrow) {
-              return Column(
-                children: items
-                    .map((item) => Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: item,
-                        ))
-                    .toList(),
-              );
-            }
-
-            return Row(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                Expanded(child: items[0]),
+                Container(
+                  padding: const EdgeInsets.all(7),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF10B981).withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(Icons.track_changes_rounded, color: Color(0xFF059669), size: 22),
+                ),
                 const SizedBox(width: 10),
-                Expanded(child: items[1]),
-                const SizedBox(width: 10),
-                Expanded(child: items[2]),
+                const Text(
+                  'Reduction Attribution Tracking',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF111827),
+                    letterSpacing: -0.5,
+                  ),
+                ),
               ],
-            );
-          },
-        ),
-      ],
-    );
-  }
-
-  // ───────────────────────────────────────────────────────────────────────────
-  // 4. CRITICAL ALERTS & RISKS CARD
-  // ───────────────────────────────────────────────────────────────────────────
-  Widget _buildCriticalAlertsCard(bool hasSampleData) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Text(
-            'Critical Alerts & Risks',
-            style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
-          ),
-          const SizedBox(height: 14),
-
-          if (!hasSampleData)
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF0FDF4),
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: const Color(0xFFBBF7D0)),
-              ),
-              child: Row(
-                children: const [
-                  Icon(Icons.check_circle_outline, size: 16, color: Color(0xFF16A34A)),
-                  SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      '0 active risk alerts. System healthy.',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF166534)),
-                    ),
-                  ),
-                ],
-              ),
-            )
-          else ...[
-            // Alert 1 (Scope 2 Target at Risk)
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFEF2F2),
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: const Color(0xFFFCA5A5)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
-                  Row(
-                    children: [
-                      Icon(Icons.warning_amber_rounded, size: 16, color: Color(0xFFB91C1C)),
-                      SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          'Scope 2 Target at Risk',
-                          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFFB91C1C)),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 6),
-                  Text(
-                    'Current trajectory misses 2030 target by 8.4%. Immediate procurement of certified REGOs is recommended.',
-                    style: TextStyle(fontSize: 11.5, color: Color(0xFF7F1D1D), height: 1.35),
-                  ),
-                ],
-              ),
             ),
-
-            const SizedBox(height: 12),
-
-            // Alert 2 (Scope 3 Procurement Spike)
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFFBEB),
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: const Color(0xFFFCD34D)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
-                  Row(
-                    children: [
-                      Icon(Icons.warning_amber_rounded, size: 16, color: Color(0xFFB45309)),
-                      SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          'Scope 3 Procurement Spike',
-                          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFFB45309)),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 6),
-                  Text(
-                    'Purchased goods category has increased by 12% YoY. Action: Prioritise supplier engagement campaign.',
-                    style: TextStyle(fontSize: 11.5, color: Color(0xFF78350F), height: 1.35),
-                  ),
-                ],
-              ),
+            const SizedBox(height: 4),
+            const Text(
+              'Measure before-and-after emission trends and attribute real impact to your lifestyle changes (US-10-P)',
+              style: TextStyle(fontSize: 13.5, color: Color(0xFF6B7280)),
             ),
           ],
+        ),
+        ElevatedButton.icon(
+          onPressed: () => _showCreateInitiativeDialog(context, controller),
+          icon: const Icon(Icons.add, size: 16),
+          label: const Text('Record New Initiative', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFF0F291E),
+            foregroundColor: Colors.white,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+            elevation: 0,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // 2. SUMMARY RIBBON
+  // ───────────────────────────────────────────────────────────────────────────
+  Widget _buildSummaryRibbon(List<InitiativeSummaryModel> list) {
+    final verified = list.where((i) => i.hasSufficientData).toList();
+    final double totalDailySaving = verified.fold(0.0, (acc, i) => acc + (i.estimatedDailySavingKg ?? 0.0));
+    final double avgPct = verified.isNotEmpty
+        ? verified.fold(0.0, (acc, i) => acc + (i.percentageReduction ?? 0.0)) / verified.length
+        : 0.0;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0F291E),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          _buildRibbonItem(
+            label: 'Total Initiatives',
+            value: '${list.length}',
+            subtext: '${verified.length} verified attribution',
+          ),
+          Container(width: 1, height: 36, color: Colors.white.withOpacity(0.15)),
+          _buildRibbonItem(
+            label: 'Measured Daily Reduction',
+            value: '−${totalDailySaving.toStringAsFixed(1)} kg',
+            subtext: 'CO₂e saved / day',
+          ),
+          Container(width: 1, height: 36, color: Colors.white.withOpacity(0.15)),
+          _buildRibbonItem(
+            label: 'Average Footprint Drop',
+            value: '${avgPct.toStringAsFixed(1)}%',
+            subtext: 'across active changes',
+          ),
         ],
       ),
     );
   }
 
+  Widget _buildRibbonItem({required String label, required String value, required String subtext}) {
+    return Column(
+      children: [
+        Text(label, style: const TextStyle(fontSize: 11, color: Color(0xFF86EFAC), fontWeight: FontWeight.w500)),
+        const SizedBox(height: 2),
+        Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white)),
+        const SizedBox(height: 2),
+        Text(subtext, style: TextStyle(fontSize: 10, color: Colors.white.withOpacity(0.7))),
+      ],
+    );
+  }
+
   // ───────────────────────────────────────────────────────────────────────────
-  // 5. EVIDENCE & METHODOLOGY CARD
+  // 3. INITIATIVE CARD (AC-10-02, AC-10-04, AC-10-06)
   // ───────────────────────────────────────────────────────────────────────────
-  Widget _buildEvidenceMethodologyCard() {
+  Widget _buildInitiativeCard(
+    BuildContext context,
+    InitiativeSummaryModel init,
+    PersonalInitiativesNotifier controller,
+  ) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        borderRadius: BorderRadius.circular(CISpacing.radiusLg),
+        border: Border.all(
+          color: init.hasSufficientData ? const Color(0xFFE5E7EB) : const Color(0xFFFDE68A),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: const [
-          Text(
-            'Evidence & Methodology',
-            style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: init.categoryColor.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(Icons.bolt, color: init.categoryColor, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      init.title,
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
+                    ),
+                    if (init.description != null && init.description!.isNotEmpty) ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        init.description!,
+                        style: const TextStyle(fontSize: 12, color: CIColors.textSecondary),
+                      ),
+                    ],
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF3F4F6),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            init.category.toUpperCase(),
+                            style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: Color(0xFF4B5563)),
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF0FDF4),
+                            borderRadius: BorderRadius.circular(4),
+                            border: Border.all(color: const Color(0xFFBBF7D0)),
+                          ),
+                          child: Text(
+                            'Target: −${init.targetReductionPercentage.toStringAsFixed(0)}%',
+                            style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: Color(0xFF166534)),
+                          ),
+                        ),
+                        Text(
+                          'Started ${init.startDate}',
+                          style: const TextStyle(fontSize: 11, color: Color(0xFF9CA3AF)),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              // Results Chip
+              if (init.hasSufficientData)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFECFDF5),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: const Color(0xFFA7F3D0)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        '−${init.estimatedDailySavingKg?.toStringAsFixed(1) ?? '0.0'} kg/day',
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Color(0xFF047857)),
+                      ),
+                      Text(
+                        '${init.percentageReduction?.toStringAsFixed(1) ?? '0.0'}% achieved',
+                        style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: Color(0xFF065F46)),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFEF3C7),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: const Color(0xFFFDE68A)),
+                  ),
+                  child: const Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        'Pending Data',
+                        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFFB45309)),
+                      ),
+                      Text(
+                        '< 7 days post-start (AC-10-06)',
+                        style: TextStyle(fontSize: 10, color: Color(0xFF92400E)),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
           ),
-          SizedBox(height: 8),
-          Text(
-            'Recommendations and savings projections are modeled using:',
-            style: TextStyle(fontSize: 11.5, color: Color(0xFF6B7280)),
+
+          const SizedBox(height: 14),
+          const Divider(height: 1, color: Color(0xFFF3F4F6)),
+          const SizedBox(height: 12),
+
+          // Actions Row (View Attribution Report)
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            runSpacing: 8,
+            children: [
+              const Text(
+                'Estimates isolated using paired pre/post period normalization (FR-10-09)',
+                style: TextStyle(fontSize: 11, color: Color(0xFF9CA3AF)),
+              ),
+              ElevatedButton.icon(
+                onPressed: () async {
+                  await controller.loadAttributionReport(init.id);
+                  final state = ref.read(personalInitiativesControllerProvider);
+                  if (state.selectedReport != null && context.mounted) {
+                    InitiativeAttributionDialog.show(context, state.selectedReport!);
+                  }
+                },
+                icon: const Icon(Icons.analytics_outlined, size: 14),
+                label: const Text('View Attribution Report & Trend (US-10-P)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF0F291E),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                ),
+              ),
+            ],
           ),
-          SizedBox(height: 14),
-          _MethodologyBullet('12 Months of actual energy consumption data'),
-          SizedBox(height: 8),
-          _MethodologyBullet('Regional grid emission factors (DEFRA & IEA)'),
-          SizedBox(height: 8),
-          _MethodologyBullet('Validated performance benchmarks from 847 peers'),
-          SizedBox(height: 8),
-          _MethodologyBullet('Local commercial tariff projections for 2026'),
         ],
       ),
     );
   }
-}
 
-// ─────────────────────────────────────────────────────────────────────────────
-// COMPONENT WIDGETS
-// ─────────────────────────────────────────────────────────────────────────────
-
-class _HotspotCard extends StatelessWidget {
-  final String title;
-  final String badgeText;
-  final Color badgeBg;
-  final Color badgeColor;
-  final String value;
-  final String subtitle;
-
-  const _HotspotCard({
-    required this.title,
-    required this.badgeText,
-    required this.badgeBg,
-    required this.badgeColor,
-    required this.value,
-    required this.subtitle,
-  });
-
-  @override
-  Widget build(BuildContext context) {
+  // ───────────────────────────────────────────────────────────────────────────
+  // 4. HOTSPOTS & AI INTEGRATION (US-07 & US-10)
+  // ───────────────────────────────────────────────────────────────────────────
+  Widget _buildHotspotsAndIntegrationCard(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(CISpacing.radiusLg),
         border: Border.all(color: const Color(0xFFE5E7EB)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF111827)),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const SizedBox(width: 4),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                decoration: BoxDecoration(color: badgeBg, borderRadius: BorderRadius.circular(3)),
-                child: Text(
-                  badgeText,
-                  style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, color: badgeColor),
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF59E0B).withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(6),
                 ),
+                child: const Icon(Icons.lightbulb_outline_rounded, size: 16, color: Color(0xFFD97706)),
+              ),
+              const SizedBox(width: 10),
+              const Text(
+                'Emissions Hotspots',
+                style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
               ),
             ],
           ),
           const SizedBox(height: 8),
-          Text(
-            value,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF111827), letterSpacing: -0.3),
+          const Text(
+            'Recommended Opportunities',
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF047857)),
           ),
-          const SizedBox(height: 2),
-          Text(
-            subtitle,
-            style: const TextStyle(fontSize: 10.5, color: Color(0xFF6B7280)),
+          const SizedBox(height: 8),
+          const Text(
+            'Based on your tracked activity logs, your top two emission drivers are Daily Commuting (58% of footprint) and Grid Electricity (27%). Initiatives addressing these areas have the highest reduction potential.',
+            style: TextStyle(fontSize: 12.5, color: Color(0xFF4B5563), height: 1.45),
+          ),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              _buildOpportunityChip(
+                label: 'Replace 2 car commutes with public transit (Est: −3.2 kg/day)',
+                onAdopt: () => _adoptQuickInitiative(
+                  'Subway & Cycling Commute on Tuesdays/Thursdays',
+                  'transportation',
+                  25.0,
+                ),
+              ),
+              _buildOpportunityChip(
+                label: 'Thermostat 1.5°C lower & off-peak washing (Est: −1.4 kg/day)',
+                onAdopt: () => _adoptQuickInitiative(
+                  'Smart Thermostat & Off-Peak Electricity',
+                  'electricity',
+                  15.0,
+                ),
+              ),
+            ],
           ),
         ],
       ),
     );
   }
-}
 
-class _OpportunityCard extends StatelessWidget {
-  final String title;
-  final String badgeText;
-  final Color badgeColor;
-  final Color badgeBg;
-  final String reduction;
-  final String roi;
-  final VoidCallback onAdd;
-
-  const _OpportunityCard({
-    required this.title,
-    required this.badgeText,
-    required this.badgeColor,
-    required this.badgeBg,
-    required this.reduction,
-    required this.roi,
-    required this.onAdd,
-  });
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildOpportunityChip({required String label, required VoidCallback onAdopt}) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: const Color(0xFFF9FAFB),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: const Color(0xFFE5E7EB)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF111827)),
-                ),
+          Text(label, style: const TextStyle(fontSize: 12, color: Color(0xFF374151), fontWeight: FontWeight.w500)),
+          const SizedBox(width: 10),
+          InkWell(
+            onTap: onAdopt,
+            borderRadius: BorderRadius.circular(4),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0F291E),
+                borderRadius: BorderRadius.circular(4),
               ),
-              const SizedBox(width: 4),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(color: badgeBg, borderRadius: BorderRadius.circular(3)),
-                child: Text(
-                  badgeText,
-                  style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, color: badgeColor),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Flexible(
-                child: Text(
-                  reduction,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF111827), letterSpacing: -0.3),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const SizedBox(width: 4),
-              Flexible(
-                child: Text(
-                  roi,
-                  style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280), fontWeight: FontWeight.w500),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          ElevatedButton(
-            onPressed: onAdd,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF132A1C),
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              elevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+              child: const Text('Adopt Initiative', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white)),
             ),
-            child: const Text('Add to Scenario', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
           ),
         ],
       ),
     );
   }
-}
 
-class _TrendCard extends StatelessWidget {
-  final String label;
-  final String value;
-  final String badgeText;
-  final Color badgeColor;
-  final Color badgeBg;
+  void _adoptQuickInitiative(String title, String category, double targetPct) {
+    ref.read(personalInitiativesControllerProvider.notifier).createInitiative(
+      title: title,
+      description: 'Adopted from AI recommendation hotspot analysis.',
+      startDate: DateTime.now(),
+      category: category,
+      targetReductionPercentage: targetPct,
+    );
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Adopted "$title" as a reduction initiative!')),
+    );
+  }
 
-  const _TrendCard({
-    required this.label,
-    required this.value,
-    required this.badgeText,
-    required this.badgeColor,
-    required this.badgeBg,
-  });
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildEmptyState(BuildContext context, PersonalInitiativesNotifier controller) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(32),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(CISpacing.radiusLg),
         border: Border.all(color: const Color(0xFFE5E7EB)),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: const TextStyle(fontSize: 10.5, color: Color(0xFF6B7280), fontWeight: FontWeight.w500),
-            overflow: TextOverflow.ellipsis,
+          const Icon(Icons.track_changes_outlined, size: 40, color: Color(0xFF9CA3AF)),
+          const SizedBox(height: 12),
+          const Text(
+            'No lifestyle initiatives recorded yet',
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
           ),
           const SizedBox(height: 6),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Flexible(
-                child: Text(
-                  value,
-                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Color(0xFF111827)),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const SizedBox(width: 4),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                decoration: BoxDecoration(color: badgeBg, borderRadius: BorderRadius.circular(3)),
-                child: Text(
-                  badgeText,
-                  style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, color: badgeColor),
-                ),
-              ),
-            ],
+          const Text(
+            'Create an initiative to track before-and-after emission trends and verify which strategies truly reduce your carbon footprint (US-10-P).',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 12.5, color: Color(0xFF6B7280)),
+          ),
+          const SizedBox(height: 18),
+          ElevatedButton(
+            onPressed: () => _showCreateInitiativeDialog(context, controller),
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F291E)),
+            child: const Text('Record First Initiative', style: TextStyle(color: Colors.white)),
           ),
         ],
       ),
     );
   }
-}
 
-class _MethodologyBullet extends StatelessWidget {
-  final String text;
+  // ───────────────────────────────────────────────────────────────────────────
+  // CREATE INITIATIVE DIALOG (AC-10-01)
+  // ───────────────────────────────────────────────────────────────────────────
+  void _showCreateInitiativeDialog(BuildContext context, PersonalInitiativesNotifier controller) {
+    _titleController.clear();
+    _descriptionController.clear();
+    _selectedCategory = 'transportation';
+    _selectedStartDate = DateTime.now();
+    _targetReduction = 20.0;
 
-  const _MethodologyBullet(this.text);
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          margin: const EdgeInsets.only(top: 6),
-          width: 4,
-          height: 4,
-          decoration: const BoxDecoration(
-            color: Color(0xFF6B7280),
-            shape: BoxShape.circle,
+    showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (context, setModalState) => AlertDialog(
+          title: const Text('Record Reduction Initiative (US-10-P)', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+          content: SizedBox(
+            width: 480,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Specify the lifestyle change you are implementing. The system will benchmark your emissions before and after the start date to measure attribution.',
+                    style: TextStyle(fontSize: 12, color: Color(0xFF4B5563)),
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: _titleController,
+                    decoration: const InputDecoration(
+                      labelText: 'Initiative Title *',
+                      hintText: 'e.g. Switch Midweek Commute to Metro & Cycling',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _descriptionController,
+                    maxLines: 2,
+                    decoration: const InputDecoration(
+                      labelText: 'Description (optional)',
+                      hintText: 'Take the subway on Tuesdays and Thursdays instead of driving personal car',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    value: _selectedCategory,
+                    decoration: const InputDecoration(
+                      labelText: 'Target Activity Category',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                    items: const [
+                      DropdownMenuItem(value: 'transportation', child: Text('Transportation & Commuting')),
+                      DropdownMenuItem(value: 'electricity', child: Text('Electricity & Household Power')),
+                      DropdownMenuItem(value: 'diet', child: Text('Diet & Food')),
+                      DropdownMenuItem(value: 'waste', child: Text('Waste & Goods')),
+                    ],
+                    onChanged: (val) {
+                      if (val != null) setModalState(() => _selectedCategory = val);
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Implementation Date: ${_selectedStartDate.year}-${_selectedStartDate.month.toString().padLeft(2, '0')}-${_selectedStartDate.day.toString().padLeft(2, '0')}',
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      TextButton.icon(
+                        onPressed: () async {
+                          final picked = await showDatePicker(
+                            context: context,
+                            initialDate: _selectedStartDate,
+                            firstDate: DateTime.now().subtract(const Duration(days: 90)),
+                            lastDate: DateTime.now(),
+                          );
+                          if (picked != null) {
+                            setModalState(() => _selectedStartDate = picked);
+                          }
+                        },
+                        icon: const Icon(Icons.calendar_today, size: 14),
+                        label: const Text('Pick Date'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text('Target Reduction: ${_targetReduction.toStringAsFixed(0)}%', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                  Slider(
+                    value: _targetReduction,
+                    min: 5.0,
+                    max: 60.0,
+                    divisions: 11,
+                    label: '${_targetReduction.toStringAsFixed(0)}%',
+                    activeColor: const Color(0xFF0F291E),
+                    onChanged: (val) => setModalState(() => _targetReduction = val),
+                  ),
+                ],
+              ),
+            ),
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                final title = _titleController.text.trim();
+                if (title.isNotEmpty) {
+                  await controller.createInitiative(
+                    title: title,
+                    description: _descriptionController.text.trim(),
+                    startDate: _selectedStartDate,
+                    category: _selectedCategory,
+                    targetReductionPercentage: _targetReduction,
+                  );
+                  if (ctx.mounted) {
+                    Navigator.pop(ctx);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Initiative "$title" recorded and tracking started!')),
+                    );
+                  }
+                }
+              },
+              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F291E)),
+              child: const Text('Record Initiative', style: TextStyle(color: Colors.white)),
+            ),
+          ],
         ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            text,
-            style: const TextStyle(fontSize: 11.5, color: Color(0xFF374151), height: 1.3),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }

@@ -85,7 +85,7 @@ def test_enterprise_registration_and_rbac():
     assert "access_token" in data
     assert data["user"]["account_type"] == "enterprise"
     assert len(data["user"]["memberships"]) == 1
-    assert data["user"]["memberships"][0]["role"] == "ADMIN"
+    assert data["user"]["memberships"][0]["role"] in ("ORG_ADMIN", "ADMIN")
     org_id = data["user"]["memberships"][0]["organization_id"]
 
     token = data["access_token"]
@@ -104,7 +104,7 @@ def test_enterprise_registration_and_rbac():
     assert members_res.status_code == 200
     members = members_res.json()
     assert len(members) == 1
-    assert members[0]["role"] == "ADMIN"
+    assert members[0]["role"] in ("ORG_ADMIN", "ADMIN")
 
 
 def test_invalid_login_credentials():

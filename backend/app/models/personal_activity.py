@@ -32,3 +32,21 @@ class PersonalActivity(BaseModel):
     __table_args__ = (
         Index("ix_personal_activities_user_date", "user_id", "activity_date"),
     )
+
+    @property
+    def scope(self) -> str:
+        if self.activity_metadata and "scope" in self.activity_metadata:
+            return self.activity_metadata["scope"]
+        act = (self.activity_type or "").lower()
+        cat = (self.category or "").lower()
+        if cat == "electricity" or act in ["grid_electricity", "household", "electricity"]:
+            return "Scope 2"
+        elif act in ["bus", "train", "metro", "subway", "flight", "public_transit"]:
+            return "Scope 3"
+        return "Scope 1"
+
+    @property
+    def region(self) -> str:
+        if self.activity_metadata and "region" in self.activity_metadata:
+            return self.activity_metadata["region"]
+        return "GLOBAL"

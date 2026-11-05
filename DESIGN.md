@@ -1,94 +1,86 @@
-# Carbon Intelligence Platform — Design System Specification
+# Carbon Intelligence Platform — Design System & Frontend Preservation Specification
 
-## 1. Visual Philosophy & Enterprise Aesthetic
-Derived strictly from the primary reference image:
-- **Tone**: Financial-grade enterprise SaaS, restrained, authoritative, minimalist, trustworthy.
-- **Atmosphere**: Deep forest green editorial anchor balanced against surgical white/off-white clarity.
-- **Anti-patterns to avoid**: No cartoonish 3D icons, no noisy saturated gradients, no floating glassmorphism, no oversized rounded pills (>8px radius), and no generic bootstrap cards.
+## 1. Visual Identity & Design Philosophy
+The Carbon Intelligence Platform features a distinct, high-fidelity visual identity inspired by editorial financial software. It blends deep forest green anchor surfaces with crisp surgical white/neutral working canvases.
 
-## 2. Color Palette
+**Core Invariants:**
+- **No Redesign**: The existing design system, color palette, typography hierarchy, card elevations, button styling, and layout proportions must be strictly preserved.
+- **No Third-Party Component Suites**: Do not introduce Tailwind, Material 3 defaults, Bootstrap, or foreign component libraries.
+- **Enterprise Restraint**: No cartoonish 3D graphics, no multi-color neon gradients, no excessive corner radii (>10px), and no ad-hoc inline styling.
 
+---
+
+## 2. Design Tokens & Visual Specs
+
+### 2.1 Color System (`lib/core/theme/colors.dart`)
+```dart
+// Deep Forest Palette (Anchor Branding & Navigation)
+static const Color forest900 = Color(0xFF132A1C); // Darkest shadow / mobile bar
+static const Color forest800 = Color(0xFF1B3826); // Primary Deep Forest Green
+static const Color forest700 = Color(0xFF234731); // Dark container border
+static const Color forest600 = Color(0xFF2E5A3F); // Active nav item / accent
+static const Color forestBadge = Color(0xFF76A685); // Sage badge text on dark
+static const Color forestBadgeBg = Color(0xFFE4EFE7); // Light sage pill background
+
+// Neutral & Surface Canvas
+static const Color surfaceWhite = Color(0xFFFFFFFF); // Surgical card background
+static const Color surfaceOffWhite = Color(0xFFF8F9FA); // Application workspace backdrop
+static const Color borderLight = Color(0xFFE5E7EB); // 1px subtle divider & card border
+static const Color borderSubtle = Color(0xFFD1D5DB); // Form input outline
+
+// Typography Hierarchy
+static const Color textPrimary = Color(0xFF111827); // Darkest slate for headlines & KPIs
+static const Color textSecondary = Color(0xFF4B5563); // Standard body & table cell text
+static const Color textMuted = Color(0xFF6B7280); // Helper labels & captions
+
+// Semantic Accents
+static const Color emeraldGreen = Color(0xFF10B981); // Scope 2 & positive reduction badges
+static const Color amberWarning = Color(0xFFF59E0B); // Target delay & medium anomaly
+static const Color redDanger = Color(0xFFEF4444); // Hotspot alert & critical non-compliance
 ```
-/* Deep Forest Anchor (Left branding panel) */
---color-forest-900: #132A1C (Deepest forest shadow)
---color-forest-800: #1B3826 (Primary deep forest background from reference)
---color-forest-700: #234731 (Subtle border / grid line tone)
---color-forest-600: #2E5A3F (Accent forest)
 
-/* Forest Light Accents (Text & Badges on green) */
---color-forest-badge: #76A685 (Soft sage for "ENTERPRISE SUITE" badge)
---color-forest-text-light: #E4EFE7 (High-contrast subtitle text)
---color-forest-text-dim: #8FA996 (Low-contrast credibility and copyright text)
+### 2.2 Typography Hierarchy (`lib/core/theme/typography.dart`)
+- **Font Family**: Inter (via Google Fonts or local fallback sans-serif).
+- **H1 Headline**: 28px, SemiBold (w600), -0.02em letter spacing, `textPrimary`.
+- **H2 Section Title**: 20px, SemiBold (w600), -0.01em letter spacing, `textPrimary`.
+- **H3 Card Header**: 16px, SemiBold (w600), `textPrimary`.
+- **KPI Numeric Display**: 26px–32px, Bold (w700), tabular figures, `textPrimary`.
+- **Badge / Pill**: 10.5px–11px, SemiBold (w600), 0.08em letter spacing, uppercase.
+- **Body Regular**: 13.5px–14px, Regular (w400), 1.5 line height, `textSecondary`.
+- **Caption / Meta**: 11px–12px, Regular (w400), `textMuted`.
 
-/* Right Panel Neutrals */
---color-surface-white: #FFFFFF (Form canvas)
---color-surface-subtle: #F9FAFB (Input fill or secondary backdrop)
---color-border-subtle: #E5E7EB (Input borders, dividers)
---color-border-focus: #1B3826 (Focus ring / active input)
+### 2.3 Proportions, Spacing & Elevation (`lib/core/theme/spacing.dart`)
+- **Spacing Units**: 4pt grid system (`xs: 4`, `sm: 8`, `md: 12`, `lg: 16`, `xl: 24`, `xxl: 32`).
+- **Corner Radii**: Standardized strictly at `6px` for small controls, `8px` for inputs/buttons, and `10px` for cards.
+- **Card Styling**: `CICard` wrapper: Background `Color(0xFFFFFFFF)`, Border `1px solid Color(0xFFE5E7EB)`, Border Radius `10px`, zero harsh dropshadows.
 
-/* Typography Grays */
---color-text-primary: #111827 (Headlines, "Welcome back", active labels)
---color-text-secondary: #6B7280 (Subtitles, helper text, inactive labels)
---color-text-muted: #9CA3AF (Placeholders, secondary icons)
+---
 
-/* Interactive Accents */
---color-btn-primary: #1B3826 (Deep forest green button)
---color-btn-primary-hover: #142B1D
---color-btn-secondary-border: #D1D5DB (Google / Outline buttons)
---color-accent-link: #1B3826 (Dark green underline links)
---color-error: #DC2626
---color-success: #16A34A
-```
+## 3. Component Preservation & Rebuild Strategy
 
-## 3. Typography System
-- **Font Family**: Inter, SF Pro, or system sans-serif.
-- **Headings**:
-  - H1 ("Welcome back"): 28px / SemiBold (600) / Tracking: -0.02em / Color: `#111827`.
-  - Brand Heading ("Carbon Intelligence"): 26px / SemiBold (600) / Tracking: -0.01em / Color: `#FFFFFF`.
-- **Badges**:
-  - "ENTERPRISE SUITE": 11px / Medium (500) / Letter Spacing: 0.12em / Uppercase / Color: `#76A685`.
-- **Body & Labels**:
-  - Input Labels: 13px / Medium (500) / Color: `#374151`.
-  - Input Text / Placeholders: 14px / Regular (400) / Color: `#111827` / `#9CA3AF`.
-  - Body Description: 15px / Regular (400) / Line-height: 1.55 / Color: `#E4EFE7`.
-  - Secondary Links / Checkbox: 13px / Regular or Medium / Color: `#4B5563` & `#1B3826`.
-  - Footer Disclaimers: 11px / Regular (400) / Line-height: 1.4 / Color: `#8FA996`.
+| Component / Module | Existing Status | Action | Implementation Rules |
+| :--- | :--- | :--- | :--- |
+| **`CIColors`, `CITypography`, `CISpacing`, `CITheme`** | Working | **Preserve** | Maintain all existing color constants, text styles, and theme configurations. |
+| **`CIButton`, `CITextField`, `CIToggle`, `CICard`** | Working | **Preserve** | Core shared UI building blocks; keep 100% backward compatible. |
+| **`CIAuthLayout`** | Working | **Preserve** | Editorial split-screen desktop & responsive stacked mobile layout. |
+| **`LoginPage`** | Working | **Improve** | Preserve branding layout; remove demo access button; enforce real auth. |
+| **`EnterpriseSignupPage`** | Working | **Preserve & Improve** | Multi-step enterprise registration; connect to real hierarchy initialization. |
+| **`DualAxisCorrelationChart`** | Working (US-02) | **Preserve** | Keep high-performance custom canvas financial-emissions correlation rendering. |
+| **`HeatmapGridWidget`** | Working (US-03) | **Preserve & Improve**| Preserve grid layout; wire to live department ledger data; remove mock fallback. |
+| **`HotspotDrilldownDialog`** | Working (US-03) | **Preserve** | Keep contributing activities drawer; connect to backend mitigation service. |
+| **`PersonalDashboardPage` & Widgets** | Working (US-01) | **Preserve** | Keep personal carbon tracking intact; isolate from enterprise routing. |
+| **`sample_dataset_provider.dart`** | Demo Artifact | **Remove** | Completely delete; views must render empty state when no data exists. |
+| **Enterprise Navigation Header & Shell** | Incomplete | **Rebuild** | Create persistent enterprise layout with entity/subsidiary switcher and full tab suite. |
+| **Data Ingestion Wizard** | Partial (CSV only) | **Rebuild** | Support CSV + Excel (.xlsx) with step-by-step column mapping and live validation preview. |
+| **Organization Hierarchy Visualizer** | Missing | **Newly Introduce**| Tree-view / cascading card component displaying Company → Subsidiary → Facility → Department. |
+| **BRSR / ISO Report Generator** | Missing | **Newly Introduce**| Report export modal with framework selector (BRSR Core, GHG Protocol, ISO 14064-1) and PDF generation. |
 
-## 4. Proportions & Spacing
-- **Desktop Split**: 55% Left (Brand green panel) / 45% Right (Authentication form).
-- **Corner Radii**:
-  - Inputs: 6px - 8px.
-  - Primary / Secondary Buttons: 6px - 8px.
-  - Brand Logo Icon Badge: 10px.
-- **Input Dimensions**: Height: 44px, Horizontal Padding: 14px.
-- **Button Dimensions**: Height: 46px, Horizontal Padding: 16px.
+---
 
-## 5. Responsive Behavior
-- **Desktop (>= 1024px)**: Full dual-panel layout. Left 55% displays branding, subtle horizontal grid lines, and credibility footer. Right 45% centers the auth container (max width ~420px).
-- **Tablet (768px - 1023px)**: Proportions adjust to 45% / 55% or a compact side rail.
-- **Mobile (< 768px)**: Left panel condenses into a sleek deep green top header with the logo, enterprise badge, and tagline. Form sits cleanly below on white background with zero horizontal scrolling.
-
-## 6. Personal Dashboard Design System (Figma Spec)
-Derived directly from the Carbon Intelligence Figma design system:
-- **Canvas**: Clean soft gray background (`#F9FAFB`) with surgical card elevation (`#FFFFFF`, 1px border `#E5E7EB`, 10px radius).
-- **Top Navigation Bar**:
-  - Sticky header (`#FFFFFF`) with brand logo icon (forest green leaf with emerald spark), "Personal Edition" pill badge, user avatar, and quick "Log Activity" button.
-- **KPI Summary Cards**:
-  - 4 metrics: "Today's Footprint" (primary highlight with circular icon badge), "7-Day Average", "Month to Date", "Target Delta".
-  - Clean numeric typography (28px bold with small sub-unit `kg CO₂e`).
-- **Interactive Historical Chart**:
-  - Line & area gradient curve with `#1B3826` stroke and subtle green fill.
-  - Interactive hover vertical cursor with tooltips rendering exact date + emissions value.
-  - Range toggle pill (`7D` vs `30D`) in card header.
-- **Category Breakdown Widget**:
-  - Proportional segmented progress bar with semantic tokens:
-    - Transportation: Forest Green (`#1B3826`)
-    - Electricity: Emerald (`#10B981`)
-    - Future categories: Amber (`#F59E0B`), Slate (`#64748B`)
-  - Detailed legend listing kg CO₂e and exact % contribution.
-- **Activity Ledger**:
-  - Clean tabular rows with activity category icon, specific vehicle/utility badge, date, amount with unit, authoritative calculated kg CO₂e, and row action buttons (Edit, Delete).
-- **Add / Edit Activity Dialog**:
-  - Responsive dialog (max width 520px) with segmented category switch (Transportation vs. Electricity).
-  - Mode selector chips (Car, Motorcycle, Bus, Train, Metro, Bicycle, Walking).
-  - Dynamic real-time calculated estimate preview before committing to backend.
+## 4. Responsive Layout Rules & Viewport Breakpoints
+- **Desktop (>= 1024px)**: Dual-panel layout for auth; fixed 240px enterprise navigation rail; multi-column KPI grids and side-by-side charts.
+- **Tablet (768px – 1023px)**: Responsive wrap; KPI cards flow into 2x2 grid; full-width stacked charts.
+- **Mobile (< 768px)**:
+  - Navigation shifts to top app bar with sliding drawer.
+  - Zero horizontal overflow: All flex rows containing labels/values must use `Expanded` or `Wrap` with `runSpacing`.
+  - Fix known mobile overflow in score/breakdown cards.

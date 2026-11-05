@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/utils/responsive.dart';
-import '../../providers/sample_dataset_provider.dart';
+import '../../data/report_pdf_service.dart';
+import '../widgets/generate_report_dialog.dart';
 
-/// Reports Tab View exactly matching Screenshot 2:
+/// Reports Tab View:
 /// - Search bar, Filter dropdown, and "+ Generate New Report" action
 /// - Left: List of report cards (Annual Carbon Report 2025, SBTi Progress Report, Board ESG Update)
 /// - Right: Selected Report Preview with Total Footprint, YoY Change, Scope Contribution Donut, Key Findings checklist, and Download PDF button
-/// - Empty state when sample data is not loaded with 1-click sample dataset loader
+/// - Audit-ready reporting with instant PDF export
 class ReportsTabView extends ConsumerStatefulWidget {
   const ReportsTabView({super.key});
 
@@ -19,6 +20,33 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
   int _selectedReportIndex = 0;
   String _searchQuery = '';
   String _selectedType = 'All Types';
+
+  void _downloadReport(Map<String, dynamic> r) {
+    ReportPdfService.downloadReport(
+      context: context,
+      title: r['title'] as String,
+      category: r['category'] as String,
+      totalFootprint: r['totalFootprint'] as String,
+      yoyChange: r['yoyChange'] as String,
+      scope1Pct: (r['scope1Pct'] as num).toDouble(),
+      scope2Pct: (r['scope2Pct'] as num).toDouble(),
+      scope3Pct: (r['scope3Pct'] as num).toDouble(),
+      findings: (r['findings'] as List).cast<Map<String, dynamic>>(),
+      auditDate: r['date'] as String?,
+    );
+  }
+
+  void _openGenerateDialog() {
+    GenerateReportDialog.show(
+      context,
+      onReportGenerated: (newReport) {
+        setState(() {
+          _reports.insert(0, newReport);
+          _selectedReportIndex = 0;
+        });
+      },
+    );
+  }
 
   final List<Map<String, dynamic>> _reports = [
     {
@@ -106,7 +134,6 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
 
   @override
   Widget build(BuildContext context) {
-    final hasSampleData = ref.watch(sampleDatasetProvider);
     final isDesktop = context.isDesktop;
 
     return LayoutBuilder(
@@ -149,29 +176,25 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
                           ),
                         ],
                       ),
-                      if (hasSampleData)
-                        OutlinedButton.icon(
-                          onPressed: () {
-                            ref.read(sampleDatasetProvider.notifier).clearSampleData();
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Cleared sample dataset.')),
-                            );
-                          },
-                          icon: const Icon(Icons.delete_outline, size: 14),
-                          label: const Text('Clear Demo Data', style: TextStyle(fontSize: 12)),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFF6B7280),
-                            side: const BorderSide(color: Color(0xFFD1D5DB)),
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          ),
+                      ElevatedButton.icon(
+                        onPressed: _openGenerateDialog,
+                        icon: const Icon(Icons.add, size: 16),
+                        label: const Text('Generate Report', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF132A1C),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                         ),
+                      ),
                     ],
                   ),
 
                   const SizedBox(height: 20),
 
-                  // If empty state (no sample data)
-                  if (!hasSampleData) ...[
+                  // If empty state
+                  if (_reports.isEmpty) ...[
                     _buildEmptyStateCard(context),
                   ] else ...[
                     // ── Search & Filter Action Bar ───────────────────────────
@@ -230,8 +253,8 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
           Container(
             width: 56,
             height: 56,
-            decoration: BoxDecoration(
-              color: const Color(0xFFF3F4F6),
+            decoration: const BoxDecoration(
+              color: Color(0xFFF3F4F6),
               shape: BoxShape.circle,
             ),
             child: const Icon(Icons.description_outlined, size: 28, color: Color(0xFF6B7280)),
@@ -247,64 +270,29 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
           ),
           const SizedBox(height: 6),
           const Text(
-            'Generate your first audit-ready sustainability report or load the sample dataset to preview verified reports.',
+            'Generate your first audit-ready sustainability report to review emissions and compliance targets.',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 13.5, color: Color(0xFF6B7280)),
           ),
           const SizedBox(height: 24),
-          Wrap(
-            spacing: 12,
-            runSpacing: 10,
-            alignment: WrapAlignment.center,
-            children: [
-              ElevatedButton.icon(
-                onPressed: () {
-                  ref.read(sampleDatasetProvider.notifier).loadSampleData();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Loaded Acme Corp sample dataset!'),
-                      backgroundColor: Color(0xFF0F291E),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.auto_awesome, size: 16, color: Color(0xFF0F291E)),
-                label: const Text(
-                  'Load Sample Dataset',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF0F291E),
-                  ),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF86EFAC),
-                  elevation: 0,
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                ),
+          ElevatedButton.icon(
+            onPressed: _openGenerateDialog,
+            icon: const Icon(Icons.add, size: 16, color: Colors.white),
+            label: const Text(
+              'Generate New Report',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
               ),
-              OutlinedButton.icon(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Starting new report generation wizard...')),
-                  );
-                },
-                icon: const Icon(Icons.add, size: 16, color: Color(0xFF111827)),
-                label: const Text(
-                  'Generate New Report',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF111827),
-                  ),
-                ),
-                style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: Color(0xFFD1D5DB)),
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                ),
-              ),
-            ],
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF132A1C),
+              foregroundColor: Colors.white,
+              elevation: 0,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+            ),
           ),
         ],
       ),
@@ -386,11 +374,7 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
 
           // Generate New Report Button
           ElevatedButton.icon(
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Opening report configuration modal...')),
-              );
-            },
+            onPressed: _openGenerateDialog,
             icon: const Icon(Icons.add, size: 16, color: Colors.white),
             label: const Text(
               'Generate New Report',
@@ -545,11 +529,7 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
                           ),
                           const SizedBox(width: 16),
                           InkWell(
-                            onTap: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('Downloading ${r['title']} PDF...')),
-                              );
-                            },
+                            onTap: () => _downloadReport(r),
                             child: Row(
                               children: const [
                                 Icon(Icons.download_outlined, size: 14, color: Color(0xFF374151)),
@@ -784,11 +764,7 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
             children: [
               Expanded(
                 child: ElevatedButton.icon(
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Downloading ${r['title']} PDF...')),
-                    );
-                  },
+                  onPressed: () => _downloadReport(r),
                   icon: const Icon(Icons.picture_as_pdf_outlined, size: 16, color: Colors.white),
                   label: const Text(
                     'Download PDF',
