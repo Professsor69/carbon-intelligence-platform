@@ -47,8 +47,28 @@ class CarbonAccountingEngine:
         Strictly resolves an authoritative or custom emission factor.
         Rejects incompatible units or missing factors without silent fallback.
         """
+        GEO_ALIASES = {
+            "INDIA": "IN",
+            "CHENNAI": "IN",
+            "MUMBAI": "IN",
+            "DELHI": "IN",
+            "BENGALURU": "IN",
+            "BANGALORE": "IN",
+            "HYDERABAD": "IN",
+            "KOLKATA": "IN",
+            "UNITED STATES": "US",
+            "USA": "US",
+            "UNITED KINGDOM": "GB",
+            "UK": "GB",
+            "ENGLAND": "GB",
+            "CANADA": "CA",
+            "GERMANY": "DE",
+            "FRANCE": "FR",
+            "AUSTRALIA": "AU",
+        }
         clean_cat = category.strip().upper()
         clean_geo = geography.strip().upper() if geography else "GLOBAL"
+        clean_geo = GEO_ALIASES.get(clean_geo, clean_geo)
 
         # Build query for approved factors
         query = select(EmissionFactor).where(
@@ -127,6 +147,11 @@ class CarbonAccountingEngine:
                     f"Found emission factors for '{category}', but none match unit '{unit}'. Compatible unit required."
                 )
             candidates = unit_matched
+
+        # Prioritize positive non-zero emission factors before 0.0 contractual instruments
+        positive_candidates = [f for f in candidates if Decimal(str(f.factor)) > Decimal("0.0")]
+        if positive_candidates:
+            return positive_candidates[0]
 
         # Return best candidate
         return candidates[0]
@@ -282,15 +307,31 @@ class CarbonAccountingEngine:
 
         # Query activities
         act_query = select(ActivityRecord).where(
-            and_(
-                ActivityRecord.organization_id == organization_id,
-                ActivityRecord.reporting_period == reporting_period,
-            )
+            ActivityRecord.organization_id == organization_id
         )
+        if reporting_period and str(reporting_period).strip().upper() not in ["ALL", ""]:
+            act_query = act_query.where(ActivityRecord.reporting_period == str(reporting_period).strip())
+
         if not include_unverified:
             act_query = act_query.where(ActivityRecord.review_status == ActivityReviewStatus.VERIFIED)
 
         activities = list(db.execute(act_query).scalars().all())
+
+        # Supersede previous active ledger entries for these activities to maintain clean idempotency
+        act_ids = [a.id for a in activities]
+        if act_ids:
+            from sqlalchemy import update
+            db.execute(
+                update(EmissionsLedgerEntry)
+                .where(
+                    and_(
+                        EmissionsLedgerEntry.organization_id == organization_id,
+                        EmissionsLedgerEntry.activity_record_id.in_(act_ids),
+                        EmissionsLedgerEntry.is_superseded.is_(False),
+                    )
+                )
+                .values(is_superseded=True)
+            )
 
         created_ledger_entries: List[EmissionsLedgerEntry] = []
         warnings: List[Dict[str, Any]] = []
@@ -304,6 +345,11 @@ class CarbonAccountingEngine:
         for act in activities:
             try:
                 scope, scope_cat, method = classify_activity_scope(act.category, act.activity_type or "")
+                effective_period = act.reporting_period or (
+                    f"{act.activity_date.year}-{act.activity_date.month:02d}"
+                    if act.activity_date
+                    else (str(reporting_period) if reporting_period and str(reporting_period).upper() != "ALL" else "2026-01")
+                )
 
                 # Resolve Factor
                 factor = cls.resolve_emission_factor(
@@ -347,7 +393,7 @@ class CarbonAccountingEngine:
                         emissions_kg_co2e=loc_calc["emissions_kg_co2e"],
                         emissions_tco2e=loc_calc["emissions_tco2e"],
                         calculation_method=CalculationMethod.LOCATION_BASED,
-                        reporting_period=act.reporting_period or reporting_period,
+                        reporting_period=effective_period,
                         activity_date=act.activity_date,
                         is_verified=(act.review_status == ActivityReviewStatus.VERIFIED),
                         is_official_inventory=(act.review_status == ActivityReviewStatus.VERIFIED),
@@ -399,7 +445,7 @@ class CarbonAccountingEngine:
                         calculation_method=mkt_method,
                         market_based_instrument=act.market_based_instrument,
                         market_based_evidence_url=act.supporting_evidence_url,
-                        reporting_period=act.reporting_period or reporting_period,
+                        reporting_period=effective_period,
                         activity_date=act.activity_date,
                         is_verified=(act.review_status == ActivityReviewStatus.VERIFIED),
                         is_official_inventory=(act.review_status == ActivityReviewStatus.VERIFIED),
@@ -441,7 +487,7 @@ class CarbonAccountingEngine:
                         emissions_kg_co2e=calc["emissions_kg_co2e"],
                         emissions_tco2e=calc["emissions_tco2e"],
                         calculation_method=method,
-                        reporting_period=act.reporting_period or reporting_period,
+                        reporting_period=effective_period,
                         activity_date=act.activity_date,
                         is_verified=(act.review_status == ActivityReviewStatus.VERIFIED),
                         is_official_inventory=(act.review_status == ActivityReviewStatus.VERIFIED),
@@ -469,7 +515,7 @@ class CarbonAccountingEngine:
         # Record Calculation Run
         calc_run = CalculationRun(
             organization_id=organization_id,
-            reporting_period=reporting_period,
+            reporting_period=reporting_period or "ALL",
             scope="ALL",
             consolidation_method=org.consolidation_method.value if hasattr(org.consolidation_method, 'value') else str(org.consolidation_method),
             gwp_version=gwp_version,

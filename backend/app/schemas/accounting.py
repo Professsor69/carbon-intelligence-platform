@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class CalculationRequest(BaseModel):
-    reporting_period: str = Field(..., description="Reporting period e.g. '2026-03' or '2026'")
+    reporting_period: Optional[str] = Field("ALL", description="Reporting period e.g. '2026-03', '2026', or 'ALL'")
     gwp_version: str = Field("AR6", description="IPCC GWP version: AR6 or AR5")
     include_unverified: bool = Field(False, description="Whether to include draft/pending activities")
     execution_notes: Optional[str] = None

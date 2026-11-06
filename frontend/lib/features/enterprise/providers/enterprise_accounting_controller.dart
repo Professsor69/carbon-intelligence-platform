@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/enterprise_accounting_api.dart';
+import '../data/enterprise_activities_api.dart';
+import '../models/activity_record_model.dart';
 import '../models/emissions_ledger_model.dart';
 
 class EnterpriseAccountingState {
@@ -10,6 +12,7 @@ class EnterpriseAccountingState {
   final EmissionsSummaryModel? summary;
   final Scope2ComparisonModel? scope2Comparison;
   final List<EmissionsLedgerEntryModel> ledgerEntries;
+  final List<ActivityRecordModel> activities;
   final List<CalculationRunModel> calculationRuns;
   final String selectedScope;
   final String selectedPeriod;
@@ -27,6 +30,7 @@ class EnterpriseAccountingState {
     this.summary,
     this.scope2Comparison,
     this.ledgerEntries = const [],
+    this.activities = const [],
     this.calculationRuns = const [],
     this.selectedScope = 'ALL',
     this.selectedPeriod = 'ALL',
@@ -45,6 +49,7 @@ class EnterpriseAccountingState {
     EmissionsSummaryModel? summary,
     Scope2ComparisonModel? scope2Comparison,
     List<EmissionsLedgerEntryModel>? ledgerEntries,
+    List<ActivityRecordModel>? activities,
     List<CalculationRunModel>? calculationRuns,
     String? selectedScope,
     String? selectedPeriod,
@@ -63,6 +68,7 @@ class EnterpriseAccountingState {
       summary: summary ?? this.summary,
       scope2Comparison: scope2Comparison ?? this.scope2Comparison,
       ledgerEntries: ledgerEntries ?? this.ledgerEntries,
+      activities: activities ?? this.activities,
       calculationRuns: calculationRuns ?? this.calculationRuns,
       selectedScope: selectedScope ?? this.selectedScope,
       selectedPeriod: selectedPeriod ?? this.selectedPeriod,
@@ -77,8 +83,11 @@ class EnterpriseAccountingState {
 
 class EnterpriseAccountingController extends StateNotifier<EnterpriseAccountingState> {
   final EnterpriseAccountingApi _api;
+  final EnterpriseActivitiesApi _activitiesApi;
 
-  EnterpriseAccountingController(this._api) : super(const EnterpriseAccountingState());
+  EnterpriseAccountingController(this._api, [EnterpriseActivitiesApi? activitiesApi])
+      : _activitiesApi = activitiesApi ?? EnterpriseActivitiesApi(),
+        super(const EnterpriseAccountingState());
 
   /// Load complete carbon accounting dashboard data
   Future<void> loadDashboardData(String orgId) async {
@@ -113,11 +122,17 @@ class EnterpriseAccountingController extends StateNotifier<EnterpriseAccountingS
         period: periodParam,
       );
 
+      final activitiesFuture = _activitiesApi.getActivities(
+        orgId: orgId,
+        period: periodParam,
+      );
+
       final results = await Future.wait([
         summaryFuture,
         scope2Future,
         ledgerFuture,
         runsFuture,
+        activitiesFuture,
       ]);
 
       state = state.copyWith(
@@ -126,6 +141,7 @@ class EnterpriseAccountingController extends StateNotifier<EnterpriseAccountingS
         scope2Comparison: results[1] as Scope2ComparisonModel,
         ledgerEntries: results[2] as List<EmissionsLedgerEntryModel>,
         calculationRuns: results[3] as List<CalculationRunModel>,
+        activities: results[4] as List<ActivityRecordModel>,
       );
     } catch (e) {
       state = state.copyWith(

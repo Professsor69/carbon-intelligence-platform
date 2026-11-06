@@ -81,6 +81,7 @@ class ValidationReportResponse(BaseModel):
 
 class CommitImportRequest(BaseModel):
     unit_id: Optional[str] = None
+    auto_verify: Optional[bool] = True
 
 
 class ImportBatchResponse(BaseModel):

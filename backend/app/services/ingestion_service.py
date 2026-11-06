@@ -337,6 +337,7 @@ class IngestionService:
         valid_rows: List[Dict[str, Any]],
         unit_id: Optional[str] = None,
         user_id: Optional[str] = None,
+        auto_verify: bool = True,
     ) -> List[ActivityRecord]:
         """Atomically persists normalized activity records and updates batch status to COMMITTED."""
         if batch.status == ImportBatchStatus.COMMITTED:
@@ -358,7 +359,7 @@ class IngestionService:
                 source_supplier=r.get("source_supplier"),
                 import_batch_id=batch.id,
                 data_source=f"{batch.file_type}_IMPORT",
-                review_status=ActivityReviewStatus.PENDING_REVIEW,
+                review_status=ActivityReviewStatus.VERIFIED if auto_verify else ActivityReviewStatus.PENDING_REVIEW,
                 notes=r.get("notes"),
                 created_by=user_id or batch.created_by,
             )

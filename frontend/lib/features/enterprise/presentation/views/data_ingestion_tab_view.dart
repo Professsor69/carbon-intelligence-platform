@@ -295,11 +295,34 @@ class _DataIngestionTabViewState extends ConsumerState<DataIngestionTabView> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('Canonical Activity Records', style: CITypography.h3),
-                          Text(
-                            'Showing ${state.activities.length} entries',
-                            style: CITypography.caption.copyWith(color: CIColors.textSecondary),
+                          Row(
+                            children: [
+                              Text('Canonical Activity Records', style: CITypography.h3),
+                              const SizedBox(width: 10),
+                              Text(
+                                '(${state.activities.length} entries)',
+                                style: CITypography.caption.copyWith(color: CIColors.textSecondary),
+                              ),
+                            ],
                           ),
+                          if (state.activities.any((a) => a.reviewStatus == 'PENDING_REVIEW'))
+                            ElevatedButton.icon(
+                              key: const Key('btn_approve_all_pending'),
+                              onPressed: state.isSubmitting
+                                  ? null
+                                  : () => controller.verifyAllActivities(orgId),
+                              icon: const Icon(Icons.done_all_rounded, size: 16),
+                              label: Text(
+                                'Approve All Pending (${state.activities.where((a) => a.reviewStatus == 'PENDING_REVIEW').length})',
+                                style: const TextStyle(fontWeight: FontWeight.w700),
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF059669),
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -349,6 +372,7 @@ class _DataIngestionTabViewState extends ConsumerState<DataIngestionTabView> {
                             DataColumn(label: Text('SUPPLIER / SOURCE', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
                             DataColumn(label: Text('SOURCE TYPE', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
                             DataColumn(label: Text('REVIEW STATUS', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
+                            DataColumn(label: Text('ACTIONS', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
                           ],
                           rows: state.activities.map((a) {
                             return DataRow(
@@ -407,6 +431,58 @@ class _DataIngestionTabViewState extends ConsumerState<DataIngestionTabView> {
                                 ),
                                 DataCell(
                                   _buildStatusBadge(a.reviewStatus),
+                                ),
+                                DataCell(
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      if (a.reviewStatus == 'PENDING_REVIEW') ...[
+                                        ElevatedButton.icon(
+                                          onPressed: () => controller.verifyActivity(orgId, a.id),
+                                          icon: const Icon(Icons.check, size: 14),
+                                          label: const Text('Approve', style: TextStyle(fontSize: 11)),
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: const Color(0xFF059669),
+                                            foregroundColor: Colors.white,
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            minimumSize: Size.zero,
+                                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        OutlinedButton(
+                                          onPressed: () => controller.rejectActivity(orgId, a.id),
+                                          style: OutlinedButton.styleFrom(
+                                            foregroundColor: Colors.red.shade700,
+                                            side: BorderSide(color: Colors.red.shade300),
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            minimumSize: Size.zero,
+                                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                          ),
+                                          child: const Text('Reject', style: TextStyle(fontSize: 11)),
+                                        ),
+                                      ] else if (a.reviewStatus == 'VERIFIED') ...[
+                                        const Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(Icons.verified_rounded, color: Color(0xFF059669), size: 15),
+                                            SizedBox(width: 4),
+                                            Text('Approved', style: TextStyle(color: Color(0xFF059669), fontSize: 11, fontWeight: FontWeight.w600)),
+                                          ],
+                                        ),
+                                      ] else ...[
+                                        TextButton(
+                                          onPressed: () => controller.verifyActivity(orgId, a.id),
+                                          style: TextButton.styleFrom(
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            minimumSize: Size.zero,
+                                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                          ),
+                                          child: const Text('Re-approve', style: TextStyle(fontSize: 11)),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
                                 ),
                               ],
                             );
@@ -520,6 +596,7 @@ class _DataIngestionTabViewState extends ConsumerState<DataIngestionTabView> {
     String activityType = '';
     String supplier = '';
     String notes = '';
+    bool autoApprove = true;
 
     showDialog(
       context: context,
@@ -623,6 +700,23 @@ class _DataIngestionTabViewState extends ConsumerState<DataIngestionTabView> {
                           maxLines: 2,
                           onSaved: (v) => notes = v?.trim() ?? '',
                         ),
+                        const SizedBox(height: 16),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: CIColors.forestBadgeBg,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: CIColors.forest800.withValues(alpha: 0.2)),
+                          ),
+                          child: SwitchListTile(
+                            value: autoApprove,
+                            title: const Text('Approve & Verify immediately', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                            subtitle: const Text('Directly marks activity as VERIFIED to immediately feed GHG Protocol Accounting and Intelligence.', style: TextStyle(fontSize: 11, color: CIColors.textSecondary)),
+                            contentPadding: EdgeInsets.zero,
+                            activeColor: CIColors.forest800,
+                            onChanged: (v) => setDialogState(() => autoApprove = v),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -648,6 +742,7 @@ class _DataIngestionTabViewState extends ConsumerState<DataIngestionTabView> {
                                     'activity_date': dateStr,
                                     'quantity': double.parse(quantityStr),
                                     'unit': unit,
+                                    'review_status': autoApprove ? 'VERIFIED' : 'PENDING_REVIEW',
                                     if (activityType.isNotEmpty) 'activity_type': activityType,
                                     if (supplier.isNotEmpty) 'source_supplier': supplier,
                                     if (notes.isNotEmpty) 'notes': notes,
@@ -674,6 +769,7 @@ class _DataIngestionTabViewState extends ConsumerState<DataIngestionTabView> {
   // ── Data Import Wizard (Upload, Mapping, Validation, Commit) ──────────────
   void _showImportWizardDialog(BuildContext context, String orgId) {
     int currentStep = 0;
+    bool autoApproveBatch = true;
     String sampleCsv = '''Date,Type,Volume,Units,Vendor
 2026-03-01,electricity,15000,kWh,National Grid
 2026-03-02,diesel,450,liters,Shell Fuel Corp
@@ -887,6 +983,26 @@ class _DataIngestionTabViewState extends ConsumerState<DataIngestionTabView> {
                                 ),
                                 const SizedBox(height: 16),
 
+                                // Auto-approve checkbox
+                                Container(
+                                  margin: const EdgeInsets.symmetric(vertical: 8),
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: CIColors.forestBadgeBg,
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(color: CIColors.forest800.withValues(alpha: 0.2)),
+                                  ),
+                                  child: CheckboxListTile(
+                                    value: autoApproveBatch,
+                                    contentPadding: EdgeInsets.zero,
+                                    activeColor: CIColors.forest800,
+                                    title: const Text('Approve & Verify valid records immediately', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                                    subtitle: const Text('Marks all valid committed rows as VERIFIED so accounting and intelligence run immediately.', style: TextStyle(fontSize: 11, color: CIColors.textSecondary)),
+                                    onChanged: (v) => setWizardState(() => autoApproveBatch = v ?? true),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+
                                 // Commit Actions
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.end,
@@ -901,7 +1017,10 @@ class _DataIngestionTabViewState extends ConsumerState<DataIngestionTabView> {
                                       onPressed: (state.isSubmitting || val.validRowsCount == 0)
                                           ? null
                                           : () async {
-                                              final ok = await controller.commitCurrentBatch(orgId: orgId);
+                                              final ok = await controller.commitCurrentBatch(
+                                                orgId: orgId,
+                                                autoVerify: autoApproveBatch,
+                                              );
                                               if (ok && dialogCtx.mounted) {
                                                 Navigator.of(dialogCtx).pop();
                                               }

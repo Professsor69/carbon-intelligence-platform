@@ -14,6 +14,6 @@ if __name__ == '__main__':
     directory = sys.argv[2] if len(sys.argv) > 2 else 'build/web'
     handler = lambda *args, **kwargs: NoCacheHTTPRequestHandler(*args, directory=directory, **kwargs)
     socketserver.TCPServer.allow_reuse_address = True
-    with socketserver.TCPServer(('127.0.0.1', port), handler) as httpd:
-        print(f"Serving {directory} at http://127.0.0.1:{port} with No-Cache headers")
+    with socketserver.TCPServer(('0.0.0.0', port), handler) as httpd:
+        print(f"Serving {directory} at http://localhost:{port} and http://127.0.0.1:{port} with No-Cache headers")
         httpd.serve_forever()

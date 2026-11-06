@@ -430,3 +430,77 @@ def test_emission_factor_registry_and_versioning():
         headers=headers,
     )
     assert old_v1_res.json()["is_current_version"] is False
+
+
+def test_activity_verification_and_approval_workflow():
+    """Verify approval, rejection, and bulk verification endpoints for activity records."""
+    ctx = create_test_enterprise_context("approv")
+    org_id = ctx["org_id"]
+    headers = ctx["headers"]
+
+    # 1. Create two activities with PENDING_REVIEW
+    act1_res = client.post(
+        f"/api/v1/organizations/{org_id}/activities",
+        json={
+            "category": "ELECTRICITY",
+            "activity_date": "2026-05-01",
+            "quantity": 1000.0,
+            "unit": "kWh",
+            "review_status": "PENDING_REVIEW",
+        },
+        headers=headers,
+    )
+    assert act1_res.status_code == 201
+    act1_id = act1_res.json()["id"]
+    assert act1_res.json()["review_status"] == "PENDING_REVIEW"
+
+    act2_res = client.post(
+        f"/api/v1/organizations/{org_id}/activities",
+        json={
+            "category": "ELECTRICITY",
+            "activity_date": "2026-05-02",
+            "quantity": 2000.0,
+            "unit": "kWh",
+            "review_status": "PENDING_REVIEW",
+        },
+        headers=headers,
+    )
+    assert act2_res.status_code == 201
+    act2_id = act2_res.json()["id"]
+
+    # 2. Individually approve / verify act1
+    verify_res = client.post(
+        f"/api/v1/organizations/{org_id}/activities/{act1_id}/verify",
+        headers=headers,
+    )
+    assert verify_res.status_code == 200
+    assert verify_res.json()["review_status"] == "VERIFIED"
+
+    # 3. Individually reject act2
+    reject_res = client.post(
+        f"/api/v1/organizations/{org_id}/activities/{act2_id}/reject",
+        headers=headers,
+    )
+    assert reject_res.status_code == 200
+    assert reject_res.json()["review_status"] == "REJECTED"
+
+    # 4. Create another pending activity and test verify-all
+    act3_res = client.post(
+        f"/api/v1/organizations/{org_id}/activities",
+        json={
+            "category": "ELECTRICITY",
+            "activity_date": "2026-05-03",
+            "quantity": 500.0,
+            "unit": "kWh",
+            "review_status": "PENDING_REVIEW",
+        },
+        headers=headers,
+    )
+    assert act3_res.status_code == 201
+
+    verify_all_res = client.post(
+        f"/api/v1/organizations/{org_id}/activities/verify-all",
+        headers=headers,
+    )
+    assert verify_all_res.status_code == 200
+    assert verify_all_res.json()["verified_count"] >= 1

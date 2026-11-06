@@ -5,6 +5,8 @@ import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/typography.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../models/emissions_ledger_model.dart';
+import '../../models/activity_record_model.dart';
+import '../../providers/enterprise_activities_controller.dart';
 import '../../providers/enterprise_accounting_controller.dart';
 
 class CarbonAccountingTabView extends ConsumerStatefulWidget {
@@ -15,10 +17,11 @@ class CarbonAccountingTabView extends ConsumerStatefulWidget {
 }
 
 class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabView> {
-  final TextEditingController _periodController = TextEditingController(text: '2026-03');
+  final TextEditingController _periodController = TextEditingController(text: 'ALL');
   final TextEditingController _recalcReasonController = TextEditingController();
   String _selectedGwp = 'AR6';
   bool _includeUnverified = false;
+  int _selectedAccountingSubTab = 0;
 
   @override
   void initState() {
@@ -76,6 +79,10 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
                   isError: false,
                   onClose: () => ref.read(enterpriseAccountingControllerProvider.notifier).clearAlerts(),
                 ),
+                const SizedBox(height: 16),
+              ],
+              if (state.ledgerEntries.isEmpty && state.activities.isNotEmpty) ...[
+                _buildInjectedActivitiesPromptBanner(state, orgId),
                 const SizedBox(height: 16),
               ],
 
@@ -216,30 +223,48 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
             runSpacing: 12,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              // Reporting Period Selector
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text('Reporting Period:', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
-                  const SizedBox(width: 8),
-                  DropdownButton<String>(
-                    value: state.selectedPeriod,
-                    isDense: true,
-                    underline: const SizedBox(),
-                    items: const [
-                      DropdownMenuItem(value: 'ALL', child: Text('All Historical Periods')),
-                      DropdownMenuItem(value: '2026-03', child: Text('2026-03 (March 2026)')),
-                      DropdownMenuItem(value: '2026-02', child: Text('2026-02 (February 2026)')),
-                      DropdownMenuItem(value: '2026-01', child: Text('2026-01 (January 2026)')),
-                      DropdownMenuItem(value: '2025-12', child: Text('2025-12 (December 2025)')),
+              // Reporting Period Selector (Dynamic from DB activities & ledger)
+              Builder(
+                builder: (context) {
+                  final Set<String> discoveredPeriods = {'ALL'};
+                  for (final a in state.activities) {
+                    if (a.reportingPeriod != null && a.reportingPeriod!.isNotEmpty) {
+                      discoveredPeriods.add(a.reportingPeriod!);
+                    }
+                  }
+                  for (final l in state.ledgerEntries) {
+                    if (l.reportingPeriod.isNotEmpty) {
+                      discoveredPeriods.add(l.reportingPeriod);
+                    }
+                  }
+                  final otherPeriods = discoveredPeriods.where((p) => p != 'ALL').toList()..sort((a, b) => b.compareTo(a));
+                  final allPeriodsList = ['ALL', ...otherPeriods];
+                  final currentVal = allPeriodsList.contains(state.selectedPeriod) ? state.selectedPeriod : 'ALL';
+
+                  return Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text('Reporting Period:', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                      const SizedBox(width: 8),
+                      DropdownButton<String>(
+                        value: currentVal,
+                        isDense: true,
+                        underline: const SizedBox(),
+                        items: allPeriodsList.map((p) {
+                          return DropdownMenuItem(
+                            value: p,
+                            child: Text(p == 'ALL' ? 'All Historical Periods' : p),
+                          );
+                        }).toList(),
+                        onChanged: (val) {
+                          if (val != null) {
+                            ref.read(enterpriseAccountingControllerProvider.notifier).setPeriodFilter(orgId, val);
+                          }
+                        },
+                      ),
                     ],
-                    onChanged: (val) {
-                      if (val != null) {
-                        ref.read(enterpriseAccountingControllerProvider.notifier).setPeriodFilter(orgId, val);
-                      }
-                    },
-                  ),
-                ],
+                  );
+                },
               ),
               // Consolidation Boundary Method
               Row(
@@ -790,6 +815,55 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Sub-Tab Switcher: Canonical Ledger vs Injected Activities
+          Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            children: [
+              ChoiceChip(
+                label: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.receipt_long_rounded, size: 15),
+                    const SizedBox(width: 6),
+                    Text('Canonical Emissions Ledger (\)'),
+                  ],
+                ),
+                selected: _selectedAccountingSubTab == 0,
+                selectedColor: CIColors.forestBadgeBg,
+                labelStyle: TextStyle(
+                  color: _selectedAccountingSubTab == 0 ? CIColors.forest800 : CIColors.textSecondary,
+                  fontWeight: _selectedAccountingSubTab == 0 ? FontWeight.w700 : FontWeight.w500,
+                  fontSize: 12,
+                ),
+                onSelected: (_) => setState(() => _selectedAccountingSubTab = 0),
+              ),
+              ChoiceChip(
+                label: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.cloud_done_rounded, size: 15),
+                    const SizedBox(width: 6),
+                    Text('Injected Operational Activities (\)'),
+                  ],
+                ),
+                selected: _selectedAccountingSubTab == 1,
+                selectedColor: CIColors.forestBadgeBg,
+                labelStyle: TextStyle(
+                  color: _selectedAccountingSubTab == 1 ? CIColors.forest800 : CIColors.textSecondary,
+                  fontWeight: _selectedAccountingSubTab == 1 ? FontWeight.w700 : FontWeight.w500,
+                  fontSize: 12,
+                ),
+                onSelected: (_) => setState(() => _selectedAccountingSubTab = 1),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          const Divider(height: 1, color: CIColors.borderLight),
+          const SizedBox(height: 16),
+          if (_selectedAccountingSubTab == 1)
+            _buildInjectedActivitiesTable(state, orgId)
+          else ...[
           // Table Toolbar
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -942,8 +1016,197 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
                 }).toList(),
               ),
             ),
+          ],
         ],
       ),
+    );
+  }
+
+
+  Widget _buildInjectedActivitiesPromptBanner(EnterpriseAccountingState state, String orgId) {
+    final verifiedCount = state.activities.where((a) => a.reviewStatus == 'VERIFIED').length;
+    final totalCount = state.activities.length;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF0FDF4),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFF86EFAC)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.insights_rounded, color: Color(0xFF15803D), size: 24),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Injected Operational Activities Ready ( total,  verified)',
+                  style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF15803D), fontSize: 13.5),
+                ),
+                const SizedBox(height: 2),
+                const Text(
+                  'Your injected activity records are stored in the database. Run GHG Protocol calculation to generate canonical emissions ledger entries and power Carbon Intelligence.',
+                  style: TextStyle(fontSize: 12, color: Color(0xFF166534)),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          ElevatedButton.icon(
+            onPressed: state.isCalculating
+                ? null
+                : () async {
+                    await ref.read(enterpriseAccountingControllerProvider.notifier).triggerCalculation(
+                          orgId: orgId,
+                          reportingPeriod: 'ALL',
+                          includeUnverified: true,
+                        );
+                  },
+            icon: const Icon(Icons.play_arrow_rounded, size: 16),
+            label: const Text('Calculate All Now'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF15803D),
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActivityStatusBadge(String status) {
+    Color bg = const Color(0xFFFEF3C7);
+    Color fg = const Color(0xFFB45309);
+    if (status == 'VERIFIED') {
+      bg = const Color(0xFFECFDF5);
+      fg = const Color(0xFF047857);
+    } else if (status == 'REJECTED') {
+      bg = const Color(0xFFFEE2E2);
+      fg = const Color(0xFFB91C1C);
+    }
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(4)),
+      child: Text(
+        status.replaceAll('_', ' '),
+        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: fg),
+      ),
+    );
+  }
+
+  Widget _buildInjectedActivitiesTable(EnterpriseAccountingState state, String orgId) {
+    final acts = state.activities;
+    if (acts.isEmpty) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 40),
+        decoration: BoxDecoration(
+          color: CIColors.surfaceOffWhite,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: const Column(
+          children: [
+            Icon(Icons.inbox_outlined, size: 36, color: CIColors.textMuted),
+            SizedBox(height: 10),
+            Text('No injected activity records in database.',
+                style: TextStyle(fontWeight: FontWeight.w600, color: CIColors.textPrimary)),
+            SizedBox(height: 4),
+            Text('Go to Data Ingestion to record manual consumption or upload CSV batches.',
+                style: TextStyle(fontSize: 12, color: CIColors.textSecondary)),
+          ],
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: CIColors.forestBadgeBg,
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: CIColors.forest800.withValues(alpha: 0.15)),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Showing \ injected activity records stored in database (\ verified)',
+                style: const TextStyle(fontSize: 12, color: CIColors.forest800, fontWeight: FontWeight.w600),
+              ),
+              ElevatedButton.icon(
+                onPressed: state.isCalculating
+                    ? null
+                    : () async {
+                        await ref.read(enterpriseAccountingControllerProvider.notifier).triggerCalculation(
+                              orgId: orgId,
+                              reportingPeriod: 'ALL',
+                              includeUnverified: true,
+                            );
+                      },
+                icon: const Icon(Icons.calculate_rounded, size: 15),
+                label: const Text('Calculate Emissions Now', style: TextStyle(fontSize: 11.5)),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: CIColors.forest800,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: DataTable(
+            headingRowColor: WidgetStateProperty.all(CIColors.surfaceOffWhite),
+            columnSpacing: 18,
+            horizontalMargin: 12,
+            columns: const [
+              DataColumn(label: Text('Date / Period', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
+              DataColumn(label: Text('Category', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
+              DataColumn(label: Text('Raw Measured', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
+              DataColumn(label: Text('Normalized Canonical', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
+              DataColumn(label: Text('Supplier / Source', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
+              DataColumn(label: Text('Review Status', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
+            ],
+            rows: acts.map((a) {
+              return DataRow(
+                cells: [
+                  DataCell(
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(a.activityDate, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5)),
+                        if (a.reportingPeriod != null)
+                          Text(a.reportingPeriod!, style: const TextStyle(fontSize: 10, color: CIColors.textSecondary)),
+                      ],
+                    ),
+                  ),
+                  DataCell(
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(color: CIColors.forestBadgeBg, borderRadius: BorderRadius.circular(4)),
+                      child: Text(a.category, style: const TextStyle(color: CIColors.forest800, fontWeight: FontWeight.w700, fontSize: 11)),
+                    ),
+                  ),
+                  DataCell(Text('${a.quantity.toStringAsFixed(1)} ${a.unit}', style: const TextStyle(fontSize: 12))),
+                  DataCell(Text('${a.normalizedQuantity.toStringAsFixed(2)} ${a.normalizedUnit}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: CIColors.forest800))),
+                  DataCell(Text(a.sourceSupplier ?? a.activityType ?? '—', style: const TextStyle(fontSize: 12))),
+                  DataCell(_buildActivityStatusBadge(a.reviewStatus)),
+                ],
+              );
+            }).toList(),
+          ),
+        ),
+      ],
     );
   }
 
@@ -1151,8 +1414,9 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
                     TextField(
                       controller: _periodController,
                       decoration: const InputDecoration(
-                        labelText: 'Reporting Period (YYYY-MM)',
-                        hintText: 'e.g. 2026-03',
+                        labelText: 'Reporting Period (YYYY-MM or ALL)',
+                        hintText: 'e.g. ALL or 2026-11',
+                        helperText: "Enter 'ALL' to calculate across all injected activity periods.",
                         border: OutlineInputBorder(),
                         contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                       ),

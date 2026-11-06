@@ -197,6 +197,7 @@ class EnterpriseActivitiesController extends StateNotifier<EnterpriseActivitiesS
   Future<bool> commitCurrentBatch({
     required String orgId,
     String? unitId,
+    bool autoVerify = true,
   }) async {
     if (state.currentUpload == null) return false;
     state = state.copyWith(isSubmitting: true, errorMessage: null);
@@ -205,6 +206,7 @@ class EnterpriseActivitiesController extends StateNotifier<EnterpriseActivitiesS
         orgId: orgId,
         batchId: state.currentUpload!.batchId,
         unitId: unitId,
+        autoVerify: autoVerify,
       );
       final count = res['committed_records'] ?? 0;
       state = state.copyWith(
@@ -220,6 +222,60 @@ class EnterpriseActivitiesController extends StateNotifier<EnterpriseActivitiesS
       state = state.copyWith(
         isSubmitting: false,
         errorMessage: 'Failed to commit batch: ${e.toString()}',
+      );
+      return false;
+    }
+  }
+
+  Future<bool> verifyActivity(String orgId, String activityId) async {
+    try {
+      final updated = await _api.verifyActivity(orgId: orgId, activityId: activityId);
+      final updatedList = state.activities.map((a) => a.id == activityId ? updated : a).toList();
+      state = state.copyWith(
+        activities: updatedList,
+        successMessage: 'Activity record approved and verified for GHG accounting.',
+      );
+      return true;
+    } catch (e) {
+      state = state.copyWith(
+        errorMessage: 'Failed to verify activity: ${e.toString()}',
+      );
+      return false;
+    }
+  }
+
+  Future<bool> rejectActivity(String orgId, String activityId) async {
+    try {
+      final updated = await _api.rejectActivity(orgId: orgId, activityId: activityId);
+      final updatedList = state.activities.map((a) => a.id == activityId ? updated : a).toList();
+      state = state.copyWith(
+        activities: updatedList,
+        successMessage: 'Activity record marked as rejected.',
+      );
+      return true;
+    } catch (e) {
+      state = state.copyWith(
+        errorMessage: 'Failed to reject activity: ${e.toString()}',
+      );
+      return false;
+    }
+  }
+
+  Future<bool> verifyAllActivities(String orgId, {bool autoCalculate = false}) async {
+    state = state.copyWith(isSubmitting: true, errorMessage: null);
+    try {
+      final res = await _api.verifyAllActivities(orgId: orgId, autoCalculate: autoCalculate);
+      final count = res['verified_count'] ?? 0;
+      await loadActivities(orgId);
+      state = state.copyWith(
+        isSubmitting: false,
+        successMessage: 'Successfully approved and verified $count activity records.',
+      );
+      return true;
+    } catch (e) {
+      state = state.copyWith(
+        isSubmitting: false,
+        errorMessage: 'Failed to approve activities: ${e.toString()}',
       );
       return false;
     }

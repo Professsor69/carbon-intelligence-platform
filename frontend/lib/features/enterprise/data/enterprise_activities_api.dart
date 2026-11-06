@@ -114,10 +114,45 @@ class EnterpriseActivitiesApi {
     required String orgId,
     required String batchId,
     String? unitId,
+    bool autoVerify = true,
   }) async {
     final response = await _client.dio.post(
       ApiEndpoints.orgIngestionCommit(orgId, batchId),
-      queryParameters: unitId != null ? {'unit_id': unitId} : null,
+      data: {
+        if (unitId != null && unitId.isNotEmpty) 'unit_id': unitId,
+        'auto_verify': autoVerify,
+      },
+    );
+    return Map<String, dynamic>.from(response.data as Map);
+  }
+
+  Future<ActivityRecordModel> verifyActivity({
+    required String orgId,
+    required String activityId,
+  }) async {
+    final response = await _client.dio.post(
+      '${ApiEndpoints.orgActivities(orgId)}/$activityId/verify',
+    );
+    return ActivityRecordModel.fromJson(Map<String, dynamic>.from(response.data as Map));
+  }
+
+  Future<ActivityRecordModel> rejectActivity({
+    required String orgId,
+    required String activityId,
+  }) async {
+    final response = await _client.dio.post(
+      '${ApiEndpoints.orgActivities(orgId)}/$activityId/reject',
+    );
+    return ActivityRecordModel.fromJson(Map<String, dynamic>.from(response.data as Map));
+  }
+
+  Future<Map<String, dynamic>> verifyAllActivities({
+    required String orgId,
+    bool autoCalculate = false,
+  }) async {
+    final response = await _client.dio.post(
+      '${ApiEndpoints.orgActivities(orgId)}/verify-all',
+      queryParameters: {'auto_calculate': autoCalculate},
     );
     return Map<String, dynamic>.from(response.data as Map);
   }

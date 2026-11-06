@@ -188,6 +188,7 @@ def commit_ingestion_batch(
         )
 
     unit_id = payload.unit_id if payload else None
+    auto_verify = payload.auto_verify if payload and payload.auto_verify is not None else True
     try:
         created = IngestionService.commit_batch(
             db=db,
@@ -195,6 +196,7 @@ def commit_ingestion_batch(
             valid_rows=valid_rows,
             unit_id=unit_id,
             user_id=current_user.id,
+            auto_verify=auto_verify,
         )
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))

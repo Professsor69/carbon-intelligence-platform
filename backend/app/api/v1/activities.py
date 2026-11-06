@@ -217,3 +217,143 @@ def delete_activity(
     db.delete(rec)
     db.commit()
     return None
+
+
+@router.post(
+    "/{org_id}/activities/{activity_id}/verify",
+    response_model=ActivityResponse,
+    summary="Approve and verify individual activity record"
+)
+@router.post(
+    "/{org_id}/activities/{activity_id}/approve",
+    response_model=ActivityResponse,
+    summary="Approve and verify individual activity record"
+)
+def verify_activity(
+    org_id: str,
+    activity_id: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+    membership: OrganizationMember = Depends(require_org_member),
+    _: OrganizationMember = Depends(
+        require_roles(
+            EnterpriseRole.ORG_ADMIN,
+            EnterpriseRole.SUSTAINABILITY_MANAGER,
+            EnterpriseRole.FACILITY_MANAGER,
+        )
+    ),
+):
+    rec = db.execute(
+        select(ActivityRecord).where(
+            and_(
+                ActivityRecord.id == activity_id,
+                ActivityRecord.organization_id == org_id,
+            )
+        )
+    ).scalars().first()
+
+    if not rec:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Activity record not found.")
+
+    rec.review_status = ActivityReviewStatus.VERIFIED
+    db.commit()
+    db.refresh(rec)
+    return rec
+
+
+@router.post(
+    "/{org_id}/activities/{activity_id}/reject",
+    response_model=ActivityResponse,
+    summary="Reject individual activity record"
+)
+def reject_activity(
+    org_id: str,
+    activity_id: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+    membership: OrganizationMember = Depends(require_org_member),
+    _: OrganizationMember = Depends(
+        require_roles(
+            EnterpriseRole.ORG_ADMIN,
+            EnterpriseRole.SUSTAINABILITY_MANAGER,
+            EnterpriseRole.FACILITY_MANAGER,
+        )
+    ),
+):
+    rec = db.execute(
+        select(ActivityRecord).where(
+            and_(
+                ActivityRecord.id == activity_id,
+                ActivityRecord.organization_id == org_id,
+            )
+        )
+    ).scalars().first()
+
+    if not rec:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Activity record not found.")
+
+    rec.review_status = ActivityReviewStatus.REJECTED
+    db.commit()
+    db.refresh(rec)
+    return rec
+
+
+@router.post(
+    "/{org_id}/activities/verify-all",
+    summary="Approve and verify all pending activity records for organization"
+)
+@router.post(
+    "/{org_id}/activities/approve-all",
+    summary="Approve and verify all pending activity records for organization"
+)
+def verify_all_activities(
+    org_id: str,
+    auto_calculate: bool = Query(False, description="Automatically trigger GHG calculation for verified activities"),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+    membership: OrganizationMember = Depends(require_org_member),
+    _: OrganizationMember = Depends(
+        require_roles(
+            EnterpriseRole.ORG_ADMIN,
+            EnterpriseRole.SUSTAINABILITY_MANAGER,
+            EnterpriseRole.FACILITY_MANAGER,
+        )
+    ),
+):
+    pending_records = db.execute(
+        select(ActivityRecord).where(
+            and_(
+                ActivityRecord.organization_id == org_id,
+                ActivityRecord.review_status == ActivityReviewStatus.PENDING_REVIEW,
+            )
+        )
+    ).scalars().all()
+
+    count = len(pending_records)
+    for rec in pending_records:
+        rec.review_status = ActivityReviewStatus.VERIFIED
+
+    db.commit()
+
+    calc_run_id = None
+    if auto_calculate and count > 0:
+        try:
+            from app.services.accounting_engine import CarbonAccountingEngine
+            run, _ = CarbonAccountingEngine.process_organization_activities(
+                db=db,
+                organization_id=org_id,
+                reporting_period="ALL",
+                include_unverified=False,
+                user_id=current_user.id,
+                execution_notes="Auto-calculated upon bulk verification of activities",
+            )
+            calc_run_id = run.id
+        except Exception as e:
+            # Continue even if calculation needs manual parameters
+            pass
+
+    return {
+        "verified_count": count,
+        "calculation_run_id": calc_run_id,
+        "message": f"Successfully approved and verified {count} activity records.",
+    }
