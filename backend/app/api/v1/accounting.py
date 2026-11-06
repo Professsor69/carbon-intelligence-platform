@@ -119,8 +119,8 @@ def get_emissions_ledger(
         query = query.where(EmissionsLedgerEntry.category == category)
     if unit_id:
         query = query.where(EmissionsLedgerEntry.unit_id == unit_id)
-    if period:
-        query = query.where(EmissionsLedgerEntry.reporting_period == period)
+    if period and str(period).strip().upper() not in ["ALL", ""]:
+        query = query.where(EmissionsLedgerEntry.reporting_period == str(period).strip())
     if official_only is not None:
         query = query.where(EmissionsLedgerEntry.is_official_inventory.is_(official_only))
     if active_only:
@@ -219,8 +219,8 @@ def get_scope2_comparison(
             EmissionsLedgerEntry.market_based_instrument.isnot(None),
         )
     )
-    if period:
-        mkt_query = mkt_query.where(EmissionsLedgerEntry.reporting_period == period)
+    if period and str(period).strip().upper() not in ["ALL", ""]:
+        mkt_query = mkt_query.where(EmissionsLedgerEntry.reporting_period == str(period).strip())
 
     instruments = list(set([i for i in db.execute(mkt_query).scalars().all() if i]))
 
@@ -232,6 +232,9 @@ def get_scope2_comparison(
         variance_percentage=round(variance_pct, 2),
         renewable_ppa_percentage=round(variance_pct, 2) if variance_pct > 0 else 0.0,
         active_market_instruments=instruments,
+        instruments_used=instruments,
+        market_instruments_count=len(instruments),
+        methodology_notes="GHG Protocol Scope 2 Guidance Dual-Reporting (Location-Based vs Market-Based)",
     )
 
 

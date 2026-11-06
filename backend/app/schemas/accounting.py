@@ -61,12 +61,19 @@ class EmissionsSummaryResponse(BaseModel):
     consolidation_method: str
     total_emissions_location_based_tco2e: float
     total_emissions_market_based_tco2e: float
+    total_emissions_location_tco2e: Optional[float] = None
+    total_emissions_market_tco2e: Optional[float] = None
     scope1_tco2e: float
     scope2_location_tco2e: float
     scope2_market_tco2e: float
     scope3_tco2e: float
+    scope1_direct_tco2e: Optional[float] = None
+    scope2_location_based_tco2e: Optional[float] = None
+    scope2_market_based_tco2e: Optional[float] = None
+    scope3_value_chain_tco2e: Optional[float] = None
     scope1_breakdown: Dict[str, float]
     scope2_breakdown: Dict[str, float]
+    scope2_location_breakdown: Optional[Dict[str, float]] = None
     scope3_breakdown: Dict[str, float]
     active_ledger_records_count: int
 
@@ -79,6 +86,9 @@ class Scope2ComparisonResponse(BaseModel):
     variance_percentage: float
     renewable_ppa_percentage: float
     active_market_instruments: List[str]
+    instruments_used: Optional[List[str]] = None
+    market_instruments_count: Optional[int] = 0
+    methodology_notes: Optional[str] = None
 
 
 class CalculationRunResponse(BaseModel):

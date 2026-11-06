@@ -304,21 +304,39 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
 
   Widget _buildKpiCards(EnterpriseAccountingState state) {
     final s = state.summary;
-    final totalLoc = s?.totalEmissionsLocationTco2e ?? 0.0;
-    final totalMkt = s?.totalEmissionsMarketTco2e ?? 0.0;
-    final s1 = s?.scope1Tco2e ?? 0.0;
-    final s3 = s?.scope3Tco2e ?? 0.0;
+    double totalLoc = s?.totalEmissionsLocationTco2e ?? 0.0;
+    double totalMkt = s?.totalEmissionsMarketTco2e ?? 0.0;
+    double s1 = s?.scope1Tco2e ?? 0.0;
+    double s2Loc = s?.scope2LocationTco2e ?? 0.0;
+    double s3 = s?.scope3Tco2e ?? 0.0;
+
+    // Direct fallback calculation from loaded active ledger entries if summary hasn't populated yet
+    if (totalLoc == 0.0 && state.ledgerEntries.isNotEmpty) {
+      for (final e in state.ledgerEntries) {
+        if (e.scope == 'SCOPE_1') {
+          s1 += e.emissionsTco2e;
+        } else if (e.scope == 'SCOPE_2_LOCATION') {
+          s2Loc += e.emissionsTco2e;
+        } else if (e.scope == 'SCOPE_2_MARKET') {
+          totalMkt += e.emissionsTco2e;
+        } else if (e.scope == 'SCOPE_3') {
+          s3 += e.emissionsTco2e;
+        }
+      }
+      totalLoc = s1 + s2Loc + s3;
+      if (totalMkt == 0.0) totalMkt = s1 + s2Loc + s3;
+    }
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final cardWidth = (constraints.maxWidth - 48) / 4;
+        final cardWidth = (constraints.maxWidth - 64) / 5;
         return Wrap(
           spacing: 16,
           runSpacing: 16,
           children: [
             // Total Location-Based
             _buildMetricCard(
-              width: cardWidth > 220 ? cardWidth : constraints.maxWidth,
+              width: cardWidth > 200 ? cardWidth : (constraints.maxWidth - 16) / 2,
               title: 'TOTAL LOCATION-BASED',
               value: '${totalLoc.toStringAsFixed(2)} tCO2e',
               subtitle: 'Official Inventory (Grid Baseline)',
@@ -326,35 +344,45 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
               accentColor: CIColors.forest800,
               badge: 'Headline Metric',
             ),
-            // Total Market-Based
-            _buildMetricCard(
-              width: cardWidth > 220 ? cardWidth : constraints.maxWidth,
-              title: 'TOTAL MARKET-BASED',
-              value: '${totalMkt.toStringAsFixed(2)} tCO2e',
-              subtitle: 'Contractual PPA / REC Net Total',
-              icon: Icons.electric_bolt_rounded,
-              accentColor: const Color(0xFF059669),
-              badge: 'Instruments Active',
-            ),
             // Scope 1 (Direct)
             _buildMetricCard(
-              width: cardWidth > 220 ? cardWidth : constraints.maxWidth,
+              width: cardWidth > 200 ? cardWidth : (constraints.maxWidth - 16) / 2,
               title: 'SCOPE 1 (DIRECT)',
               value: '${s1.toStringAsFixed(2)} tCO2e',
-              subtitle: 'Stationary, Mobile, Fugitive & Process',
+              subtitle: 'Combustion, Mobile & Fugitive',
               icon: Icons.local_fire_department_rounded,
               accentColor: const Color(0xFF2563EB),
               badge: 'Direct Control',
             ),
+            // Scope 2 (Purchased Electricity)
+            _buildMetricCard(
+              width: cardWidth > 200 ? cardWidth : (constraints.maxWidth - 16) / 2,
+              title: 'SCOPE 2 (ELECTRICITY)',
+              value: '${s2Loc.toStringAsFixed(2)} tCO2e',
+              subtitle: 'Grid Purchased Electricity & Steam',
+              icon: Icons.bolt_rounded,
+              accentColor: const Color(0xFFD97706),
+              badge: 'Indirect Energy',
+            ),
             // Scope 3 (Value Chain)
             _buildMetricCard(
-              width: cardWidth > 220 ? cardWidth : constraints.maxWidth,
+              width: cardWidth > 200 ? cardWidth : (constraints.maxWidth - 16) / 2,
               title: 'SCOPE 3 (VALUE CHAIN)',
               value: '${s3.toStringAsFixed(2)} tCO2e',
               subtitle: 'All 15 GHG Protocol Categories',
               icon: Icons.account_tree_rounded,
               accentColor: const Color(0xFF7C3AED),
               badge: 'Upstream & Downstream',
+            ),
+            // Total Market-Based
+            _buildMetricCard(
+              width: cardWidth > 200 ? cardWidth : constraints.maxWidth,
+              title: 'TOTAL MARKET-BASED',
+              value: '${totalMkt.toStringAsFixed(2)} tCO2e',
+              subtitle: 'Contractual PPA / REC Net Total',
+              icon: Icons.electric_bolt_rounded,
+              accentColor: const Color(0xFF059669),
+              badge: 'Instruments Active',
             ),
           ],
         );
@@ -449,11 +477,20 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
 
   Widget _buildScope2ComparisonPanel(EnterpriseAccountingState state) {
     final comp = state.scope2Comparison;
-    final loc = comp?.locationBasedTco2e ?? 0.0;
-    final mkt = comp?.marketBasedTco2e ?? 0.0;
-    final variance = comp?.varianceTco2e ?? 0.0;
-    final varPct = comp?.variancePercentage ?? 0.0;
+    double loc = comp?.locationBasedTco2e ?? 0.0;
+    double mkt = comp?.marketBasedTco2e ?? 0.0;
+    double variance = comp?.varianceTco2e ?? 0.0;
+    double varPct = comp?.variancePercentage ?? 0.0;
     final instruments = comp?.instrumentsUsed ?? [];
+
+    if (loc == 0.0 && state.ledgerEntries.isNotEmpty) {
+      for (final e in state.ledgerEntries) {
+        if (e.scope == 'SCOPE_2_LOCATION') loc += e.emissionsTco2e;
+        if (e.scope == 'SCOPE_2_MARKET') mkt += e.emissionsTco2e;
+      }
+      variance = loc - mkt;
+      varPct = loc > 0 ? (variance / loc * 100.0) : 0.0;
+    }
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -627,9 +664,21 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
 
   Widget _buildScopeBreakdownSection(EnterpriseAccountingState state) {
     final s = state.summary;
-    final s1Map = s?.scope1Breakdown ?? {};
-    final s2Map = s?.scope2LocationBreakdown ?? {};
-    final s3Map = s?.scope3Breakdown ?? {};
+    final s1Map = Map<String, double>.from(s?.scope1Breakdown ?? {});
+    final s2Map = Map<String, double>.from(s?.scope2LocationBreakdown ?? {});
+    final s3Map = Map<String, double>.from(s?.scope3Breakdown ?? {});
+
+    if (s2Map.isEmpty && state.ledgerEntries.isNotEmpty) {
+      for (final e in state.ledgerEntries) {
+        if (e.scope == 'SCOPE_2_LOCATION') {
+          s2Map[e.category] = (s2Map[e.category] ?? 0.0) + e.emissionsTco2e;
+        } else if (e.scope == 'SCOPE_1') {
+          s1Map[e.category] = (s1Map[e.category] ?? 0.0) + e.emissionsTco2e;
+        } else if (e.scope == 'SCOPE_3') {
+          s3Map[e.category] = (s3Map[e.category] ?? 0.0) + e.emissionsTco2e;
+        }
+      }
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

@@ -15,15 +15,13 @@ import '../views/carbon_intelligence_tab_view.dart';
 import '../views/decarbonization_strategy_tab_view.dart';
 
 enum EnterpriseTab {
-  decarbonizationStrategy,
-  carbonIntelligence,
-  accountingEngine,
+  overview,
   dataIngestion,
+  carbonIntelligence,
+  decarbonizationStrategy,
   emissionFactors,
   hotspotDetection,
   financialAnalysis,
-  overview,
-  scopes,
   compliance,
 }
 
@@ -35,7 +33,7 @@ class EnterpriseDashboardPage extends ConsumerStatefulWidget {
 }
 
 class _EnterpriseDashboardPageState extends ConsumerState<EnterpriseDashboardPage> {
-  EnterpriseTab _currentTab = EnterpriseTab.dataIngestion;
+  EnterpriseTab _currentTab = EnterpriseTab.overview;
 
   @override
   Widget build(BuildContext context) {
@@ -199,10 +197,17 @@ class _EnterpriseDashboardPageState extends ConsumerState<EnterpriseDashboardPag
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         _buildTabPill(
-                          tab: EnterpriseTab.decarbonizationStrategy,
-                          icon: Icons.track_changes_rounded,
-                          label: 'Decarbonization Strategy',
-                          badge: 'Phase 5',
+                          tab: EnterpriseTab.overview,
+                          icon: Icons.dashboard_outlined,
+                          label: 'Overview & Accounting',
+                          badge: 'Core',
+                        ),
+                        const SizedBox(width: 6),
+                        _buildTabPill(
+                          tab: EnterpriseTab.dataIngestion,
+                          icon: Icons.cloud_sync_rounded,
+                          label: 'Data Ingestion',
+                          badge: 'Phase 2',
                         ),
                         const SizedBox(width: 6),
                         _buildTabPill(
@@ -213,17 +218,10 @@ class _EnterpriseDashboardPageState extends ConsumerState<EnterpriseDashboardPag
                         ),
                         const SizedBox(width: 6),
                         _buildTabPill(
-                          tab: EnterpriseTab.accountingEngine,
-                          icon: Icons.calculate_rounded,
-                          label: 'Accounting Engine',
-                          badge: 'Phase 3',
-                        ),
-                        const SizedBox(width: 6),
-                        _buildTabPill(
-                          tab: EnterpriseTab.dataIngestion,
-                          icon: Icons.cloud_sync_rounded,
-                          label: 'Data Ingestion',
-                          badge: 'Phase 2',
+                          tab: EnterpriseTab.decarbonizationStrategy,
+                          icon: Icons.track_changes_rounded,
+                          label: 'Decarbonization Strategy',
+                          badge: 'Phase 5',
                         ),
                         const SizedBox(width: 6),
                         _buildTabPill(
@@ -245,18 +243,6 @@ class _EnterpriseDashboardPageState extends ConsumerState<EnterpriseDashboardPag
                           icon: Icons.price_change_rounded,
                           label: 'Financial Analysis',
                           badge: 'US-02',
-                        ),
-                        const SizedBox(width: 6),
-                        _buildTabPill(
-                          tab: EnterpriseTab.overview,
-                          icon: Icons.dashboard_outlined,
-                          label: 'Overview',
-                        ),
-                        const SizedBox(width: 6),
-                        _buildTabPill(
-                          tab: EnterpriseTab.scopes,
-                          icon: Icons.bolt_outlined,
-                          label: 'Scope 1, 2 & 3',
                         ),
                         const SizedBox(width: 6),
                         _buildTabPill(
@@ -359,9 +345,7 @@ class _EnterpriseDashboardPageState extends ConsumerState<EnterpriseDashboardPag
         return const HotspotDetectionTabView();
       case EnterpriseTab.financialAnalysis:
         return const FinancialAnalysisTabView();
-      case EnterpriseTab.accountingEngine:
       case EnterpriseTab.overview:
-      case EnterpriseTab.scopes:
         return const CarbonAccountingTabView();
       case EnterpriseTab.compliance:
         return SingleChildScrollView(

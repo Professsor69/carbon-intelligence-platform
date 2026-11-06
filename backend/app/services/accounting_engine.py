@@ -615,8 +615,8 @@ class CarbonAccountingEngine:
         if official_only:
             query = query.where(EmissionsLedgerEntry.is_official_inventory.is_(True))
 
-        if reporting_period:
-            query = query.where(EmissionsLedgerEntry.reporting_period == reporting_period)
+        if reporting_period and str(reporting_period).strip().upper() not in ["ALL", ""]:
+            query = query.where(EmissionsLedgerEntry.reporting_period == str(reporting_period).strip())
 
         # Organizational unit filtering
         if unit_id:
@@ -692,12 +692,19 @@ class CarbonAccountingEngine:
             "consolidation_method": effective_method,
             "total_emissions_location_based_tco2e": float(total_location_based.quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)),
             "total_emissions_market_based_tco2e": float(total_market_based.quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)),
+            "total_emissions_location_tco2e": float(total_location_based.quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)),
+            "total_emissions_market_tco2e": float(total_market_based.quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)),
             "scope1_tco2e": float(s1.quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)),
             "scope2_location_tco2e": float(s2_loc.quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)),
             "scope2_market_tco2e": float(s2_mkt.quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)),
             "scope3_tco2e": float(s3.quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)),
+            "scope1_direct_tco2e": float(s1.quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)),
+            "scope2_location_based_tco2e": float(s2_loc.quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)),
+            "scope2_market_based_tco2e": float(s2_mkt.quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)),
+            "scope3_value_chain_tco2e": float(s3.quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)),
             "scope1_breakdown": {k: float(v.quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)) for k, v in scope1_categories.items()},
             "scope2_breakdown": {k: float(v.quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)) for k, v in scope2_categories.items()},
+            "scope2_location_breakdown": {k: float(v.quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)) for k, v in scope2_categories.items()},
             "scope3_breakdown": {k: float(v.quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)) for k, v in scope3_categories.items()},
             "active_ledger_records_count": len(entries),
         }
