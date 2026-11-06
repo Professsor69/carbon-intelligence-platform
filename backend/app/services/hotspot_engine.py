@@ -166,7 +166,7 @@ class HotspotEngine:
         for e in sorted_entries[:10]:
             act = act_db.get(e.activity_record_id) if e.activity_record_id else None
             source_name = (
-                f"{act.facility_name or act.vendor_name or act.fuel_type or act.vehicle_type or act.activity_type}"
+                f"{act.source_supplier or act.activity_type or e.subcategory or e.category}"
                 if act
                 else (f"{e.category} - {e.subcategory}" if e.subcategory else e.category)
             )

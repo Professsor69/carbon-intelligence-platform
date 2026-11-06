@@ -60,6 +60,21 @@ def create_manual_activity(
     db.add(rec)
     db.commit()
     db.refresh(rec)
+
+    if rec.review_status == ActivityReviewStatus.VERIFIED:
+        try:
+            from app.services.accounting_engine import CarbonAccountingEngine
+            CarbonAccountingEngine.process_organization_activities(
+                db=db,
+                organization_id=org_id,
+                reporting_period="ALL",
+                include_unverified=False,
+                user_id=current_user.id,
+                execution_notes="Auto-calculated upon verified manual activity creation",
+            )
+        except Exception:
+            pass
+
     return rec
 
 
@@ -258,6 +273,20 @@ def verify_activity(
     rec.review_status = ActivityReviewStatus.VERIFIED
     db.commit()
     db.refresh(rec)
+
+    try:
+        from app.services.accounting_engine import CarbonAccountingEngine
+        CarbonAccountingEngine.process_organization_activities(
+            db=db,
+            organization_id=org_id,
+            reporting_period="ALL",
+            include_unverified=False,
+            user_id=current_user.id,
+            execution_notes=f"Auto-calculated upon verification of activity {activity_id}",
+        )
+    except Exception:
+        pass
+
     return rec
 
 
@@ -308,7 +337,7 @@ def reject_activity(
 )
 def verify_all_activities(
     org_id: str,
-    auto_calculate: bool = Query(False, description="Automatically trigger GHG calculation for verified activities"),
+    auto_calculate: bool = Query(True, description="Automatically trigger GHG calculation for verified activities"),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
     membership: OrganizationMember = Depends(require_org_member),

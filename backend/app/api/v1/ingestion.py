@@ -198,6 +198,20 @@ def commit_ingestion_batch(
             user_id=current_user.id,
             auto_verify=auto_verify,
         )
+
+        if auto_verify and created:
+            try:
+                from app.services.accounting_engine import CarbonAccountingEngine
+                CarbonAccountingEngine.process_organization_activities(
+                    db=db,
+                    organization_id=org_id,
+                    reporting_period="ALL",
+                    include_unverified=False,
+                    user_id=current_user.id,
+                    execution_notes=f"Auto-calculated upon commit of batch {batch.id}",
+                )
+            except Exception:
+                pass
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 

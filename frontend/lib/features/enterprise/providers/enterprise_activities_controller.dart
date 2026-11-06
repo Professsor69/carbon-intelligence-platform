@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/enterprise_activities_api.dart';
 import '../models/activity_record_model.dart';
 import '../models/import_batch_model.dart';
+import 'enterprise_accounting_controller.dart';
+import 'enterprise_intelligence_controller.dart';
 
 class EnterpriseActivitiesState {
   final bool isLoading;
@@ -63,9 +65,11 @@ class EnterpriseActivitiesState {
 
 class EnterpriseActivitiesController extends StateNotifier<EnterpriseActivitiesState> {
   final EnterpriseActivitiesApi _api;
+  final Ref? _ref;
 
-  EnterpriseActivitiesController([EnterpriseActivitiesApi? api])
+  EnterpriseActivitiesController([EnterpriseActivitiesApi? api, Ref? ref])
       : _api = api ?? EnterpriseActivitiesApi(),
+        _ref = ref,
         super(const EnterpriseActivitiesState());
 
   void setCategoryFilter(String category, String orgId) {
@@ -128,6 +132,10 @@ class EnterpriseActivitiesController extends StateNotifier<EnterpriseActivitiesS
         successMessage: 'Activity record recorded successfully.',
       );
       await loadActivities(orgId);
+      try {
+        _ref?.read(enterpriseAccountingControllerProvider.notifier).loadDashboardData(orgId);
+        _ref?.read(enterpriseIntelligenceProvider.notifier).loadAll(orgId);
+      } catch (_) {}
       return true;
     } catch (e) {
       state = state.copyWith(
@@ -217,6 +225,10 @@ class EnterpriseActivitiesController extends StateNotifier<EnterpriseActivitiesS
       );
       await loadActivities(orgId);
       await loadBatches(orgId);
+      try {
+        _ref?.read(enterpriseAccountingControllerProvider.notifier).loadDashboardData(orgId);
+        _ref?.read(enterpriseIntelligenceProvider.notifier).loadAll(orgId);
+      } catch (_) {}
       return true;
     } catch (e) {
       state = state.copyWith(
@@ -235,6 +247,11 @@ class EnterpriseActivitiesController extends StateNotifier<EnterpriseActivitiesS
         activities: updatedList,
         successMessage: 'Activity record approved and verified for GHG accounting.',
       );
+      await loadActivities(orgId);
+      try {
+        _ref?.read(enterpriseAccountingControllerProvider.notifier).loadDashboardData(orgId);
+        _ref?.read(enterpriseIntelligenceProvider.notifier).loadAll(orgId);
+      } catch (_) {}
       return true;
     } catch (e) {
       state = state.copyWith(
@@ -252,6 +269,10 @@ class EnterpriseActivitiesController extends StateNotifier<EnterpriseActivitiesS
         activities: updatedList,
         successMessage: 'Activity record marked as rejected.',
       );
+      await loadActivities(orgId);
+      try {
+        _ref?.read(enterpriseAccountingControllerProvider.notifier).loadDashboardData(orgId);
+      } catch (_) {}
       return true;
     } catch (e) {
       state = state.copyWith(
@@ -261,12 +282,16 @@ class EnterpriseActivitiesController extends StateNotifier<EnterpriseActivitiesS
     }
   }
 
-  Future<bool> verifyAllActivities(String orgId, {bool autoCalculate = false}) async {
+  Future<bool> verifyAllActivities(String orgId, {bool autoCalculate = true}) async {
     state = state.copyWith(isSubmitting: true, errorMessage: null);
     try {
       final res = await _api.verifyAllActivities(orgId: orgId, autoCalculate: autoCalculate);
       final count = res['verified_count'] ?? 0;
       await loadActivities(orgId);
+      try {
+        _ref?.read(enterpriseAccountingControllerProvider.notifier).loadDashboardData(orgId);
+        _ref?.read(enterpriseIntelligenceProvider.notifier).loadAll(orgId);
+      } catch (_) {}
       state = state.copyWith(
         isSubmitting: false,
         successMessage: 'Successfully approved and verified $count activity records.',
@@ -308,5 +333,5 @@ final enterpriseActivitiesApiProvider = Provider<EnterpriseActivitiesApi>((ref) 
 final enterpriseActivitiesControllerProvider =
     StateNotifierProvider<EnterpriseActivitiesController, EnterpriseActivitiesState>((ref) {
   final api = ref.watch(enterpriseActivitiesApiProvider);
-  return EnterpriseActivitiesController(api);
+  return EnterpriseActivitiesController(api, ref);
 });
