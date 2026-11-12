@@ -72,19 +72,18 @@ class HeatmapGridWidget extends StatelessWidget {
                       ),
                     ],
                   ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    runSpacing: 6,
                     children: [
                       const Text(
                         'Intensity: ',
                         style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF6B7280)),
                       ),
                       _buildLegendItem('Low (<15%)', const Color(0xFF059669), const Color(0xFFECFDF5)),
-                      const SizedBox(width: 8),
                       _buildLegendItem('Medium (15-40%)', const Color(0xFFD97706), const Color(0xFFFEFCE8)),
-                      const SizedBox(width: 8),
                       _buildLegendItem('High (40-70%)', const Color(0xFFEA580C), const Color(0xFFFFF7ED)),
-                      const SizedBox(width: 8),
                       _buildLegendItem('Hotspot (≥70%)', const Color(0xFFDC2626), const Color(0xFFFEF2F2)),
                     ],
                   ),

@@ -162,7 +162,9 @@ class _CsvUploadDialogState extends ConsumerState<CsvUploadDialog> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     // Quick Action Presets
-                    Row(
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 8,
                       children: [
                         OutlinedButton.icon(
                           onPressed: _loadSampleTemplate,
@@ -175,7 +177,6 @@ class _CsvUploadDialogState extends ConsumerState<CsvUploadDialog> {
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                           ),
                         ),
-                        const SizedBox(width: 10),
                         OutlinedButton.icon(
                           onPressed: _load50DeptBenchmark,
                           icon: const Icon(Icons.speed_rounded, size: 15, color: Color(0xFF2563EB)),

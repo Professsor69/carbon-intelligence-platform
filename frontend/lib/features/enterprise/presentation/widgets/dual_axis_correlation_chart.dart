@@ -130,8 +130,10 @@ class _DualAxisCorrelationChartState extends State<DualAxisCorrelationChart> {
                 ),
               ],
             ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -159,7 +161,6 @@ class _DualAxisCorrelationChartState extends State<DualAxisCorrelationChart> {
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,

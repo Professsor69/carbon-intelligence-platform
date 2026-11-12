@@ -131,13 +131,15 @@ class _ScenariosTabViewState extends ConsumerState<ScenariosTabView> {
                   ),
                 ),
                 const SizedBox(width: 10),
-                const Text(
-                  'What-If Scenario Simulation',
-                  style: TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF111827),
-                    letterSpacing: -0.5,
+                Flexible(
+                  child: Text(
+                    'What-If Scenario Simulation',
+                    style: TextStyle(
+                      fontSize: MediaQuery.sizeOf(context).width < 500 ? 20 : 26,
+                      fontWeight: FontWeight.w800,
+                      color: const Color(0xFF111827),
+                      letterSpacing: -0.5,
+                    ),
                   ),
                 ),
               ],

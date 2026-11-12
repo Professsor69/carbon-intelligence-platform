@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/typography.dart';
 import '../../../../core/utils/responsive.dart';
-import '../../../../shared/widgets/ci_card.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../views/financial_analysis_tab_view.dart';
 import '../views/hotspot_detection_tab_view.dart';

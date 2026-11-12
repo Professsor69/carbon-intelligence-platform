@@ -84,13 +84,10 @@ class _CarbonIntelligenceTabViewState extends ConsumerState<CarbonIntelligenceTa
   }
 
   Widget _buildTopHeader(BuildContext context, EnterpriseIntelligenceState state, String orgId) {
-    return Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 16,
-      runSpacing: 12,
-      children: [
-        Column(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isNarrow = constraints.maxWidth < 700;
+        final titleSection = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Wrap(
@@ -120,9 +117,11 @@ class _CarbonIntelligenceTabViewState extends ConsumerState<CarbonIntelligenceTa
               style: CITypography.bodyMuted,
             ),
           ],
-        ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
+        );
+
+        final actionButtons = Wrap(
+          spacing: 8,
+          runSpacing: 8,
           children: [
             OutlinedButton.icon(
               onPressed: state.isRefreshingForecast
@@ -141,7 +140,6 @@ class _CarbonIntelligenceTabViewState extends ConsumerState<CarbonIntelligenceTa
                 side: const BorderSide(color: Color(0xFFD1D5DB)),
               ),
             ),
-            const SizedBox(width: 8),
             ElevatedButton.icon(
               onPressed: () => ref.read(enterpriseIntelligenceProvider.notifier).loadAll(orgId),
               icon: const Icon(Icons.refresh_rounded, size: 16),
@@ -152,8 +150,29 @@ class _CarbonIntelligenceTabViewState extends ConsumerState<CarbonIntelligenceTa
               ),
             ),
           ],
-        ),
-      ],
+        );
+
+        if (isNarrow) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              titleSection,
+              const SizedBox(height: 12),
+              actionButtons,
+            ],
+          );
+        }
+
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(child: titleSection),
+            const SizedBox(width: 16),
+            actionButtons,
+          ],
+        );
+      },
     );
   }
 

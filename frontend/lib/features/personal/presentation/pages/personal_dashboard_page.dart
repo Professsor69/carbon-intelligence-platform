@@ -84,6 +84,7 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _buildTopBar(context, user, isDesktop: isDesktop),
+                if (!isDesktop) _buildMobileTabBar(),
                 Expanded(
                   child: _buildActiveTabContent(dashboardState),
                 ),
@@ -323,6 +324,72 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
     );
   }
 
+  Widget _buildMobileTabBar() {
+    final tabs = [
+      (DashboardNavTab.overview, 'Overview', Icons.dashboard_outlined),
+      (DashboardNavTab.emissions, 'Emissions', Icons.bar_chart_rounded),
+      (DashboardNavTab.activitySources, 'Activity', Icons.eco_outlined),
+      (DashboardNavTab.targets, 'Targets', Icons.track_changes_outlined),
+      (DashboardNavTab.scenarios, 'Scenarios', Icons.alt_route_rounded),
+      (DashboardNavTab.financials, 'Financials', Icons.price_change_outlined),
+      (DashboardNavTab.insights, 'Insights', Icons.auto_awesome_rounded),
+      (DashboardNavTab.reports, 'Reports', Icons.description_outlined),
+      (DashboardNavTab.settings, 'Settings', Icons.settings_outlined),
+    ];
+
+    return Container(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(bottom: BorderSide(color: Color(0xFFE5E7EB))),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: tabs.map((t) {
+            final isSelected = _currentTab == t.$1;
+            return Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: InkWell(
+                onTap: () => setState(() => _currentTab = t.$1),
+                borderRadius: BorderRadius.circular(20),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: isSelected ? const Color(0xFF0F291E) : const Color(0xFFF3F4F6),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: isSelected ? const Color(0xFF0F291E) : const Color(0xFFE5E7EB),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        t.$3,
+                        size: 13,
+                        color: isSelected ? const Color(0xFF86EFAC) : const Color(0xFF6B7280),
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        t.$2,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                          color: isSelected ? Colors.white : const Color(0xFF374151),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+      ),
+    );
+  }
+
   // ═══════════════════════════════════════════════════════════════════════════
   // 2. TOP BAR (Acme Corp, Search, Notifications, Profile)
   // ═══════════════════════════════════════════════════════════════════════════
@@ -342,7 +409,7 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
         : 'Personal Account';
 
     return Container(
-      height: 64,
+      height: isDesktop ? 64 : 54,
       padding: EdgeInsets.symmetric(horizontal: isDesktop ? 24 : 12),
       decoration: const BoxDecoration(
         color: Colors.white,

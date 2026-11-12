@@ -140,6 +140,7 @@ class _InsightsTabViewState extends ConsumerState<InsightsTabView> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
                   padding: const EdgeInsets.all(7),
@@ -154,13 +155,15 @@ class _InsightsTabViewState extends ConsumerState<InsightsTabView> {
                   ),
                 ),
                 const SizedBox(width: 10),
-                const Text(
-                  'Reduction Attribution Tracking',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF111827),
-                    letterSpacing: -0.5,
+                Flexible(
+                  child: Text(
+                    'Reduction Attribution Tracking',
+                    style: TextStyle(
+                      fontSize: MediaQuery.sizeOf(context).width < 500 ? 19 : 24,
+                      fontWeight: FontWeight.w800,
+                      color: const Color(0xFF111827),
+                      letterSpacing: -0.5,
+                    ),
                   ),
                 ),
               ],

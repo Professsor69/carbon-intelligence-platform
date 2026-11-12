@@ -124,7 +124,10 @@ class _HotspotDetectionTabViewState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         const Text(
                           'Enterprise Emission Hotspot Detection',
@@ -135,7 +138,6 @@ class _HotspotDetectionTabViewState
                             letterSpacing: -0.3,
                           ),
                         ),
-                        const SizedBox(width: 10),
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 8,
@@ -175,83 +177,76 @@ class _HotspotDetectionTabViewState
           Wrap(
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 12,
+            spacing: 10,
             runSpacing: 10,
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  ElevatedButton.icon(
-                    onPressed: () => CsvUploadDialog.show(context),
-                    icon: const Icon(Icons.upload_file_rounded, size: 16),
-                    label: const Text('Upload Operational CSV'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: CIColors.forest800,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 10,
-                      ),
-                    ),
+              ElevatedButton.icon(
+                onPressed: () => CsvUploadDialog.show(context),
+                icon: const Icon(Icons.upload_file_rounded, size: 16),
+                label: const Text('Upload Operational CSV'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: CIColors.forest800,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
                   ),
-                  const SizedBox(width: 10),
-                  OutlinedButton.icon(
-                    onPressed: state.isLoading
-                        ? null
-                        : () => controller.loadAnalysis(),
-                    icon: state.isLoading
-                        ? const SizedBox(
-                            width: 14,
-                            height: 14,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: CIColors.forest800,
-                            ),
-                          )
-                        : const Icon(Icons.refresh_rounded, size: 16),
-                    label: const Text('Re-run Analysis'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: CIColors.forest800,
-                      side: const BorderSide(color: Color(0xFFD1D5DB)),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
-                      ),
-                    ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
                   ),
-                  const SizedBox(width: 10),
-                  OutlinedButton.icon(
-                    onPressed: state.isSeeding
-                        ? null
-                        : () => controller.seedBenchmarkData(),
-                    icon: const Icon(
-                      Icons.dataset_rounded,
-                      size: 16,
-                      color: Color(0xFF2563EB),
-                    ),
-                    label: const Text(
-                      'Load 12-Dept Benchmark',
-                      style: TextStyle(color: Color(0xFF1D4ED8)),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Color(0xFFBFDBFE)),
-                      backgroundColor: const Color(0xFFEFF6FF),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
-                      ),
-                    ),
+                ),
+              ),
+              OutlinedButton.icon(
+                onPressed: state.isLoading
+                    ? null
+                    : () => controller.loadAnalysis(),
+                icon: state.isLoading
+                    ? const SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: CIColors.forest800,
+                        ),
+                      )
+                    : const Icon(Icons.refresh_rounded, size: 16),
+                label: const Text('Re-run Analysis'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: CIColors.forest800,
+                  side: const BorderSide(color: Color(0xFFD1D5DB)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
                   ),
-                ],
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                ),
+              ),
+              OutlinedButton.icon(
+                onPressed: state.isSeeding
+                    ? null
+                    : () => controller.seedBenchmarkData(),
+                icon: const Icon(
+                  Icons.dataset_rounded,
+                  size: 16,
+                  color: Color(0xFF2563EB),
+                ),
+                label: const Text(
+                  'Load 12-Dept Benchmark',
+                  style: TextStyle(color: Color(0xFF1D4ED8)),
+                ),
+                style: OutlinedButton.styleFrom(
+                  side: const BorderSide(color: Color(0xFFBFDBFE)),
+                  backgroundColor: const Color(0xFFEFF6FF),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                ),
               ),
               if (state.analysis != null)
                 Container(
@@ -466,12 +461,14 @@ class _HotspotDetectionTabViewState
               size: 20,
             ),
             SizedBox(width: 8),
-            Text(
-              'Top 3 Emission Hotspots — Primary Reduction Priorities (AC-01)',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF111827),
+            Expanded(
+              child: Text(
+                'Top 3 Emission Hotspots — Primary Reduction Priorities (AC-01)',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF111827),
+                ),
               ),
             ),
           ],
@@ -694,26 +691,29 @@ class _HotspotDetectionTabViewState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Operational Emissions Heatmap',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF111827),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Operational Emissions Heatmap',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF111827),
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 2),
-                  Text(
-                    'Visual heat matrix ranked by emission intensity. Click any tile to inspect contributing activities.',
-                    style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
-                  ),
-                ],
+                    SizedBox(height: 2),
+                    Text(
+                      'Visual heat matrix ranked by emission intensity. Click any tile to inspect contributing activities.',
+                      style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(

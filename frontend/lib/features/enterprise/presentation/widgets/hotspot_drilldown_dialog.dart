@@ -19,12 +19,18 @@ class HotspotDrillDownDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final numFmt = NumberFormat('#,##0.1');
     final screenWidth = MediaQuery.of(context).size.width;
-    final dialogWidth = (screenWidth * 0.75).clamp(580.0, 820.0);
+    final isMobile = screenWidth < 600;
+    final dialogWidth = isMobile
+        ? screenWidth * 0.94
+        : (screenWidth * 0.75).clamp(500.0, 820.0);
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       backgroundColor: Colors.white,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      insetPadding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 10 : 20,
+        vertical: 24,
+      ),
       child: Container(
         width: dialogWidth,
         constraints: const BoxConstraints(maxHeight: 700),
@@ -175,28 +181,33 @@ class HotspotDrillDownDialog extends StatelessWidget {
 
             // ── Activity Drill-Down Title ─────────────────────────────────────────
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
-              child: Row(
-                children: const [
-                  Icon(
-                    Icons.format_list_bulleted_rounded,
-                    size: 18,
-                    color: CIColors.forest800,
-                  ),
-                  SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Contributing Activity Breakdown (AC-02)',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF111827),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: const [
+                      Icon(
+                        Icons.format_list_bulleted_rounded,
+                        size: 18,
+                        color: CIColors.forest800,
                       ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                      SizedBox(width: 8),
+                      Text(
+                        'Contributing Activity Breakdown (AC-02)',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF111827),
+                        ),
+                      ),
+                    ],
                   ),
-                  SizedBox(width: 8),
-                  Text(
+                  const Text(
                     'Ranked by Emission Contribution',
                     style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
                   ),

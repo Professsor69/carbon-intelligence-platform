@@ -165,14 +165,10 @@ class _CarbonAccountingTabViewState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 16,
-            runSpacing: 16,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final isNarrow = constraints.maxWidth < 650;
+              final titleSection = Row(
                 children: [
                   Container(
                     padding: const EdgeInsets.all(8),
@@ -187,27 +183,31 @@ class _CarbonAccountingTabViewState
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'GHG Protocol Carbon Accounting Engine',
-                        style: CITypography.h2,
-                      ),
-                      const Text(
-                        'Deterministic accounting • Scope 1, 2 (Dual Method) & 3 • Canonical Ledger',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: CIColors.textSecondary,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'GHG Protocol Carbon Accounting Engine',
+                          style: CITypography.h2,
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 2),
+                        const Text(
+                          'Deterministic accounting • Scope 1, 2 (Dual Method) & 3 • Canonical Ledger',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: CIColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
-              ),
-              // Action Buttons
-              Row(
-                mainAxisSize: MainAxisSize.min,
+              );
+
+              final actionButtons = Wrap(
+                spacing: 10,
+                runSpacing: 10,
                 children: [
                   OutlinedButton.icon(
                     onPressed: state.isCalculating
@@ -231,7 +231,6 @@ class _CarbonAccountingTabViewState
                       ),
                     ),
                   ),
-                  const SizedBox(width: 10),
                   ElevatedButton.icon(
                     onPressed: state.isCalculating
                         ? null
@@ -264,8 +263,28 @@ class _CarbonAccountingTabViewState
                     ),
                   ),
                 ],
-              ),
-            ],
+              );
+
+              if (isNarrow) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    titleSection,
+                    const SizedBox(height: 14),
+                    actionButtons,
+                  ],
+                );
+              }
+
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(child: titleSection),
+                  const SizedBox(width: 16),
+                  actionButtons,
+                ],
+              );
+            },
           ),
           const SizedBox(height: 16),
           const Divider(height: 1, color: CIColors.borderLight),

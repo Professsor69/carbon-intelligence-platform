@@ -298,92 +298,115 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
   // SEARCH & ACTION BAR
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildActionBar() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
-      ),
-      child: Row(
-        children: [
-          // Search Field
-          Expanded(
-            child: SizedBox(
-              height: 38,
-              child: TextField(
-                onChanged: (val) => setState(() => _searchQuery = val),
-                decoration: InputDecoration(
-                  hintText: 'Search reports...',
-                  hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF9CA3AF)),
-                  prefixIcon: const Icon(Icons.search, size: 18, color: Color(0xFF9CA3AF)),
-                  contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 12),
-                  filled: true,
-                  fillColor: const Color(0xFFF9FAFB),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(6),
-                    borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(6),
-                    borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(6),
-                    borderSide: const BorderSide(color: Color(0xFF132A1C)),
-                  ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isNarrow = constraints.maxWidth < 620;
+
+        final searchField = SizedBox(
+          height: 38,
+          child: TextField(
+            onChanged: (val) => setState(() => _searchQuery = val),
+            decoration: InputDecoration(
+              hintText: 'Search reports...',
+              hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF9CA3AF)),
+              prefixIcon: const Icon(Icons.search, size: 18, color: Color(0xFF9CA3AF)),
+              contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 12),
+              filled: true,
+              fillColor: const Color(0xFFF9FAFB),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(6),
+                borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(6),
+                borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(6),
+                borderSide: const BorderSide(color: Color(0xFF132A1C)),
+              ),
+            ),
+          ),
+        );
+
+        final typeFilter = Container(
+          height: 38,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: const Color(0xFFD1D5DB)),
+          ),
+          alignment: Alignment.center,
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              value: _selectedType,
+              icon: const Icon(Icons.keyboard_arrow_down, size: 16, color: Color(0xFF6B7280)),
+              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF374151)),
+              onChanged: (val) {
+                if (val != null) setState(() => _selectedType = val);
+              },
+              items: const [
+                DropdownMenuItem(value: 'All Types', child: Text('Type: All Types')),
+                DropdownMenuItem(value: 'Annual', child: Text('Type: Annual')),
+                DropdownMenuItem(value: 'Custom', child: Text('Type: Custom')),
+                DropdownMenuItem(value: 'Quarterly', child: Text('Type: Quarterly')),
+              ],
+            ),
+          ),
+        );
+
+        final generateButton = ElevatedButton.icon(
+          onPressed: _openGenerateDialog,
+          icon: const Icon(Icons.add, size: 16, color: Colors.white),
+          label: const Text(
+            'Generate New Report',
+            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Colors.white),
+          ),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFF10B981), // Emerald green
+            elevation: 0,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+          ),
+        );
+
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: const Color(0xFFE5E7EB)),
+          ),
+          child: isNarrow
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    searchField,
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        typeFilter,
+                        generateButton,
+                      ],
+                    ),
+                  ],
+                )
+              : Row(
+                  children: [
+                    Expanded(child: searchField),
+                    const SizedBox(width: 12),
+                    typeFilter,
+                    const SizedBox(width: 12),
+                    generateButton,
+                  ],
                 ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-
-          // Type Filter Dropdown Pill
-          Container(
-            height: 38,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: const Color(0xFFD1D5DB)),
-            ),
-            alignment: Alignment.center,
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                value: _selectedType,
-                icon: const Icon(Icons.keyboard_arrow_down, size: 16, color: Color(0xFF6B7280)),
-                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF374151)),
-                onChanged: (val) {
-                  if (val != null) setState(() => _selectedType = val);
-                },
-                items: const [
-                  DropdownMenuItem(value: 'All Types', child: Text('Type: All Types')),
-                  DropdownMenuItem(value: 'Annual', child: Text('Type: Annual')),
-                  DropdownMenuItem(value: 'Custom', child: Text('Type: Custom')),
-                  DropdownMenuItem(value: 'Quarterly', child: Text('Type: Quarterly')),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-
-          // Generate New Report Button
-          ElevatedButton.icon(
-            onPressed: _openGenerateDialog,
-            icon: const Icon(Icons.add, size: 16, color: Colors.white),
-            label: const Text(
-              'Generate New Report',
-              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Colors.white),
-            ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF10B981), // Emerald green
-              elevation: 0,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 
