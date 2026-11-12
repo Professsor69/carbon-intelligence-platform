@@ -377,21 +377,24 @@ class TargetsTabView extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Flexible(
-                child: Text(
-                  'Trajectory & Forecast (tCO₂e)',
-                  style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
-                  overflow: TextOverflow.ellipsis,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            runSpacing: 8,
+            children: const [
+              Text(
+                'Trajectory & Forecast (tCO₂e)',
+                style: TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF111827),
                 ),
               ),
-              const SizedBox(width: 8),
               Wrap(
                 spacing: 10,
                 runSpacing: 4,
-                children: const [
+                children: [
                   _TrajectoryLegend(label: 'Actual Emissions', isDashed: false, color: Color(0xFF111827)),
                   _TrajectoryLegend(label: 'Projected Pathway', isDashed: true, color: Color(0xFF6B7280)),
                   _TrajectoryLegend(label: 'Target Track', isDashed: false, color: Color(0xFF10B981)),

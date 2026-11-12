@@ -159,31 +159,26 @@ class FinancialAnalysisTabView extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 12,
-                      runSpacing: 10,
-                      children: [
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 620),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Monthly Carbon Emissions vs. Estimated Operational Costs',
-                                style: CITypography.h3.copyWith(fontSize: 16),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'Correlating historical monthly corporate carbon emissions with regional taxation and energy surcharges.',
-                                style: CITypography.bodyMuted.copyWith(fontSize: 12.5),
-                              ),
-                            ],
-                          ),
-                        ),
-                        // Refresh status pill
-                        Container(
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final isNarrow = constraints.maxWidth < 700;
+
+                        final titleSection = Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Monthly Carbon Emissions vs. Estimated Operational Costs',
+                              style: CITypography.h3.copyWith(fontSize: 16),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Correlating historical monthly corporate carbon emissions with regional taxation and energy surcharges.',
+                              style: CITypography.bodyMuted.copyWith(fontSize: 12.5),
+                            ),
+                          ],
+                        );
+
+                        final statusPill = Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                           decoration: BoxDecoration(
                             color: const Color(0xFFF3F4F6),
@@ -205,8 +200,29 @@ class FinancialAnalysisTabView extends ConsumerWidget {
                               ),
                             ],
                           ),
-                        ),
-                      ],
+                        );
+
+                        if (isNarrow) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              titleSection,
+                              const SizedBox(height: 10),
+                              statusPill,
+                            ],
+                          );
+                        }
+
+                        return Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Expanded(child: titleSection),
+                            const SizedBox(width: 16),
+                            statusPill,
+                          ],
+                        );
+                      },
                     ),
                     const SizedBox(height: 16),
                     const Divider(height: 1, color: Color(0xFFF3F4F6)),
@@ -572,36 +588,34 @@ class FinancialAnalysisTabView extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 12,
-            runSpacing: 8,
-            children: [
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 620),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(Icons.public, size: 18, color: CIColors.forest800),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: Text('Regional Carbon Pricing Benchmarks (Fluctuation Monitor)',
-                              style: CITypography.h3.copyWith(fontSize: 15)),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final isNarrow = constraints.maxWidth < 650;
+
+              final titleSection = Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.public, size: 18, color: CIColors.forest800),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          'Regional Carbon Pricing Benchmarks (Fluctuation Monitor)',
+                          style: CITypography.h3.copyWith(fontSize: 15),
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    const Text(
-                      'Direct feed from ICE, EEX, and World Bank Carbon Pricing Dashboard. Select any region to re-correlate liability.',
-                      style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  const Text(
+                    'Direct feed from ICE, EEX, and World Bank Carbon Pricing Dashboard. Select any region to re-correlate liability.',
+                    style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+                  ),
+                ],
+              );
+
+              final syncPill = Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF0FDF4),
@@ -613,13 +627,39 @@ class FinancialAnalysisTabView extends ConsumerWidget {
                   children: [
                     Icon(Icons.sync_alt, size: 13, color: Color(0xFF166534)),
                     SizedBox(width: 4),
-                    Text('Auto 24h Sync',
-                        style: TextStyle(
-                            fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF166534))),
+                    Text(
+                      'Auto 24h Sync',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF166534),
+                      ),
+                    ),
                   ],
                 ),
-              ),
-            ],
+              );
+
+              if (isNarrow) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    titleSection,
+                    const SizedBox(height: 8),
+                    syncPill,
+                  ],
+                );
+              }
+
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(child: titleSection),
+                  const SizedBox(width: 12),
+                  syncPill,
+                ],
+              );
+            },
           ),
           const SizedBox(height: 14),
           const Divider(height: 1, color: Color(0xFFF3F4F6)),

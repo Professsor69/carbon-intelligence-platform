@@ -2158,7 +2158,10 @@ class _CarbonAccountingTabViewState
       builder: (ctx) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
+            final screenWidth = MediaQuery.sizeOf(context).width;
+
             return AlertDialog(
+              insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 24),
               title: const Row(
                 children: [
                   Icon(
@@ -2166,11 +2169,13 @@ class _CarbonAccountingTabViewState
                     color: CIColors.forest800,
                   ),
                   SizedBox(width: 10),
-                  Text('Run Inventory Calculation'),
+                  Expanded(
+                    child: Text('Run Inventory Calculation'),
+                  ),
                 ],
               ),
               content: SizedBox(
-                width: 440,
+                width: screenWidth < 500 ? double.maxFinite : 440.0,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -2286,16 +2291,21 @@ class _CarbonAccountingTabViewState
       builder: (ctx) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
+            final screenWidth = MediaQuery.sizeOf(context).width;
+
             return AlertDialog(
+              insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 24),
               title: const Row(
                 children: [
                   Icon(Icons.history_rounded, color: CIColors.forest800),
                   SizedBox(width: 10),
-                  Text('Recalculate Reporting Period'),
+                  Expanded(
+                    child: Text('Recalculate Reporting Period'),
+                  ),
                 ],
               ),
               content: SizedBox(
-                width: 480,
+                width: screenWidth < 520 ? double.maxFinite : 480.0,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,

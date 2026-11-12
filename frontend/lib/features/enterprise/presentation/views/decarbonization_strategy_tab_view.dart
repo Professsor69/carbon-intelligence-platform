@@ -73,13 +73,11 @@ class _DecarbonizationStrategyTabViewState
   }
 
   Widget _buildHeader(BuildContext context, StrategyState state) {
-    return Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 16,
-      runSpacing: 12,
-      children: [
-        Column(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isNarrow = constraints.maxWidth < 750;
+
+        final titleSection = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Wrap(
@@ -111,8 +109,9 @@ class _DecarbonizationStrategyTabViewState
               style: CITypography.caption.copyWith(color: const Color(0xFF6B7280)),
             ),
           ],
-        ),
-        Wrap(
+        );
+
+        final buttonSection = Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
@@ -135,8 +134,29 @@ class _DecarbonizationStrategyTabViewState
               ),
             ),
           ],
-        ),
-      ],
+        );
+
+        if (isNarrow) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              titleSection,
+              const SizedBox(height: 12),
+              buttonSection,
+            ],
+          );
+        }
+
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(child: titleSection),
+            const SizedBox(width: 16),
+            buttonSection,
+          ],
+        );
+      },
     );
   }
 

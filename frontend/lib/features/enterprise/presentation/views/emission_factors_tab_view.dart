@@ -47,13 +47,11 @@ class _EmissionFactorsTabViewState
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // ── Header & Action Controls ────────────────────────────────
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 16,
-                runSpacing: 12,
-                children: [
-                  Column(
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final isNarrow = constraints.maxWidth < 700;
+
+                  final titleSection = Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Wrap(
@@ -87,9 +85,9 @@ class _EmissionFactorsTabViewState
                         style: CITypography.bodyMuted,
                       ),
                     ],
-                  ),
-                  const SizedBox(width: 16),
-                  ElevatedButton.icon(
+                  );
+
+                  final actionBtn = ElevatedButton.icon(
                     key: const Key('btn_add_custom_factor'),
                     onPressed: () => _showAddCustomFactorDialog(context),
                     icon: const Icon(Icons.add, size: 16),
@@ -102,8 +100,29 @@ class _EmissionFactorsTabViewState
                         vertical: 10,
                       ),
                     ),
-                  ),
-                ],
+                  );
+
+                  if (isNarrow) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        titleSection,
+                        const SizedBox(height: 12),
+                        actionBtn,
+                      ],
+                    );
+                  }
+
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(child: titleSection),
+                      const SizedBox(width: 16),
+                      actionBtn,
+                    ],
+                  );
+                },
               ),
               const SizedBox(height: 20),
 
@@ -810,7 +829,10 @@ class _EmissionFactorsTabViewState
                 .watch(enterpriseFactorsControllerProvider)
                 .isSubmitting;
 
+            final screenWidth = MediaQuery.sizeOf(context).width;
+
             return AlertDialog(
+              insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 24),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -818,14 +840,16 @@ class _EmissionFactorsTabViewState
                 children: [
                   const Icon(Icons.add_box_outlined, color: CIColors.forest800),
                   const SizedBox(width: 8),
-                  Text(
-                    'Register Authoritative Emission Factor',
-                    style: CITypography.h3,
+                  Expanded(
+                    child: Text(
+                      'Register Authoritative Emission Factor',
+                      style: CITypography.h3,
+                    ),
                   ),
                 ],
               ),
               content: SizedBox(
-                width: 500,
+                width: screenWidth < 550 ? double.maxFinite : 500.0,
                 child: Form(
                   key: formKey,
                   child: SingleChildScrollView(
@@ -1085,7 +1109,10 @@ class _EmissionFactorsTabViewState
                 .watch(enterpriseFactorsControllerProvider)
                 .isSubmitting;
 
+            final screenWidth = MediaQuery.sizeOf(context).width;
+
             return AlertDialog(
+              insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 24),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -1096,14 +1123,16 @@ class _EmissionFactorsTabViewState
                     color: CIColors.forest800,
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    'Publish New Version for ${factor.name}',
-                    style: CITypography.h3,
+                  Expanded(
+                    child: Text(
+                      'Publish New Version for ${factor.name}',
+                      style: CITypography.h3,
+                    ),
                   ),
                 ],
               ),
               content: SizedBox(
-                width: 480,
+                width: screenWidth < 520 ? double.maxFinite : 480.0,
                 child: Form(
                   key: formKey,
                   child: Column(

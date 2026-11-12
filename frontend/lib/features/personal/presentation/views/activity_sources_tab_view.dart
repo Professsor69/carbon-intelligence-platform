@@ -783,17 +783,25 @@ class _ActivitySourcesTabViewState extends ConsumerState<ActivitySourcesTabView>
       builder: (dialogCtx) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
+            final screenWidth = MediaQuery.sizeOf(context).width;
+
             return AlertDialog(
+              insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 24),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               title: Row(
                 children: const [
                   Icon(Icons.cloud_upload_outlined, color: Color(0xFF065F46)),
                   SizedBox(width: 8),
-                  Text('Import CSV Activity & Utility Data', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                  Expanded(
+                    child: Text(
+                      'Import CSV Activity & Utility Data',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                    ),
+                  ),
                 ],
               ),
               content: SizedBox(
-                width: 550,
+                width: screenWidth < 600 ? double.maxFinite : 550.0,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,

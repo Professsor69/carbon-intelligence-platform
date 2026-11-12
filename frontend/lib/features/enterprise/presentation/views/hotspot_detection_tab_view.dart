@@ -328,8 +328,7 @@ class _HotspotDetectionTabViewState
           _buildKpiCard(
             title: 'TOP 3 HOTSPOTS CONCENTRATION',
             value: '${top3Share.toStringAsFixed(1)}%',
-            subtitle:
-                '${numFmt.format(top3Total)} tCO₂e in top 3 facilities',
+            subtitle: '${numFmt.format(top3Total)} tCO₂e in top 3 facilities',
             icon: Icons.local_fire_department_rounded,
             iconColor: const Color(0xFFDC2626),
             iconBg: const Color(0xFFFEF2F2),
@@ -347,22 +346,26 @@ class _HotspotDetectionTabViewState
         if (isNarrow) {
           return Column(
             children: cards
-                .map((c) => Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: c,
-                    ))
+                .map(
+                  (c) => Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: c,
+                  ),
+                )
                 .toList(),
           );
         }
 
         return Row(
           children: cards
-              .map((c) => Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 5),
-                      child: c,
-                    ),
-                  ))
+              .map(
+                (c) => Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    child: c,
+                  ),
+                ),
+              )
               .toList(),
         );
       },
@@ -484,10 +487,12 @@ class _HotspotDetectionTabViewState
             if (isNarrow) {
               return Column(
                 children: cards
-                    .map((c) => Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: c,
-                        ))
+                    .map(
+                      (c) => Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: c,
+                      ),
+                    )
                     .toList(),
               );
             }
@@ -495,12 +500,14 @@ class _HotspotDetectionTabViewState
             return Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: cards
-                  .map((c) => Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
-                          child: c,
-                        ),
-                      ))
+                  .map(
+                    (c) => Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: c,
+                      ),
+                    ),
+                  )
                   .toList(),
             );
           },
@@ -532,7 +539,10 @@ class _HotspotDetectionTabViewState
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: badgeColor.withValues(alpha: 0.4), width: 1.5),
+        border: Border.all(
+          color: badgeColor.withValues(alpha: 0.4),
+          width: 1.5,
+        ),
         boxShadow: [
           BoxShadow(
             color: badgeColor.withValues(alpha: 0.08),
@@ -774,7 +784,10 @@ class _HotspotDetectionTabViewState
                   const SizedBox(height: 2),
                   Text(
                     '${filtered.length} departments ranked by emission volume.',
-                    style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF6B7280),
+                    ),
                   ),
                 ],
               ),
@@ -825,7 +838,10 @@ class _HotspotDetectionTabViewState
                         .map(
                           (s) => DropdownMenuItem(
                             value: s,
-                            child: Text(s, style: const TextStyle(fontSize: 12)),
+                            child: Text(
+                              s,
+                              style: const TextStyle(fontSize: 12),
+                            ),
                           ),
                         )
                         .toList(),
@@ -976,8 +992,8 @@ class _HotspotDetectionTabViewState
                                 fontSize: 11,
                                 fontWeight: FontWeight.w800,
                                 color: d.isTop3Hotspot
-                                  ? Colors.white
-                                  : const Color(0xFF374151),
+                                    ? Colors.white
+                                    : const Color(0xFF374151),
                               ),
                             ),
                           ),

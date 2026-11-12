@@ -855,31 +855,35 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
                 runSpacing: 10,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Container(
+                  SizedBox(
+                    width: MediaQuery.sizeOf(context).width < 500
+                        ? double.infinity
+                        : 260,
                     height: 38,
-                    constraints: const BoxConstraints(maxWidth: 300),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: const Color(0xFFE5E7EB)),
-                    ),
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.search, size: 16, color: Color(0xFF9CA3AF)),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: TextField(
-                            onChanged: (val) => setState(() => _emissionsSearchQuery = val),
-                            decoration: const InputDecoration(
-                              hintText: 'Search activities...',
-                              hintStyle: TextStyle(fontSize: 13, color: Color(0xFF9CA3AF)),
-                              border: InputBorder.none,
-                              isDense: true,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: const Color(0xFFE5E7EB)),
+                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.search, size: 16, color: Color(0xFF9CA3AF)),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: TextField(
+                              onChanged: (val) => setState(() => _emissionsSearchQuery = val),
+                              decoration: const InputDecoration(
+                                hintText: 'Search activities...',
+                                hintStyle: TextStyle(fontSize: 13, color: Color(0xFF9CA3AF)),
+                                border: InputBorder.none,
+                                isDense: true,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                   ElevatedButton.icon(

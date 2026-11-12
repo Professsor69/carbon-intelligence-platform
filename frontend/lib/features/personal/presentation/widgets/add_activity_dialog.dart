@@ -245,7 +245,7 @@ class _AddActivityDialogState extends ConsumerState<AddActivityDialog> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(CISpacing.radiusMd),
       ),
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),
         child: SingleChildScrollView(
@@ -455,8 +455,11 @@ class _AddActivityDialogState extends ConsumerState<AddActivityDialog> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 8,
+                              runSpacing: 4,
                               children: [
                                 const Text(
                                   'Authoritative Calculation Preview',

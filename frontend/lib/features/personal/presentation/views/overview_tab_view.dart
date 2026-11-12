@@ -139,47 +139,43 @@ class OverviewTabView extends ConsumerWidget {
     final hasRealActivities = dashboardState.activities.isNotEmpty;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
       decoration: BoxDecoration(
         color: const Color(0xFF0F291E), // Deep forest green
         borderRadius: BorderRadius.circular(10),
       ),
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 16,
-        runSpacing: 12,
-        children: [
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 580),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Good morning, $userName',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.4,
-                  ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isNarrow = constraints.maxWidth < 650;
+
+          final textSection = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Good morning, $userName',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.4,
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  hasRealActivities
-                      ? "Here's your real-time carbon intelligence overview based on your logged activities."
-                      : "No emissions recorded yet. Log daily activity to calculate your personal carbon footprint.",
-                  style: const TextStyle(
-                    color: Color(0xFF86EFAC),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w400,
-                  ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                hasRealActivities
+                    ? "Here's your real-time carbon intelligence overview based on your logged activities."
+                    : "No emissions recorded yet. Log daily activity to calculate your personal carbon footprint.",
+                style: const TextStyle(
+                  color: Color(0xFF86EFAC),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w400,
                 ),
-              ],
-            ),
-          ),
-          Wrap(
+              ),
+            ],
+          );
+
+          final buttonSection = Wrap(
             spacing: 10,
             runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
@@ -230,8 +226,30 @@ class OverviewTabView extends ConsumerWidget {
                 ),
               ),
             ],
-          ),
-        ],
+          );
+
+          if (isNarrow) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                textSection,
+                const SizedBox(height: 14),
+                buttonSection,
+              ],
+            );
+          }
+
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(child: textSection),
+              const SizedBox(width: 16),
+              buttonSection,
+            ],
+          );
+        },
       ),
     );
   }

@@ -61,13 +61,11 @@ class _DataIngestionTabViewState extends ConsumerState<DataIngestionTabView> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // ── Header & Action Controls ────────────────────────────────
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 16,
-                runSpacing: 12,
-                children: [
-                  Column(
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final isNarrow = constraints.maxWidth < 750;
+
+                  final titleSection = Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Wrap(
@@ -101,8 +99,9 @@ class _DataIngestionTabViewState extends ConsumerState<DataIngestionTabView> {
                         style: CITypography.bodyMuted,
                       ),
                     ],
-                  ),
-                  Wrap(
+                  );
+
+                  final buttonSection = Wrap(
                     spacing: 10,
                     runSpacing: 8,
                     children: [
@@ -151,8 +150,29 @@ class _DataIngestionTabViewState extends ConsumerState<DataIngestionTabView> {
                         ),
                       ),
                     ],
-                  ),
-                ],
+                  );
+
+                  if (isNarrow) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        titleSection,
+                        const SizedBox(height: 14),
+                        buttonSection,
+                      ],
+                    );
+                  }
+
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(child: titleSection),
+                      const SizedBox(width: 16),
+                      buttonSection,
+                    ],
+                  );
+                },
               ),
               const SizedBox(height: 20),
 
@@ -937,6 +957,7 @@ class _DataIngestionTabViewState extends ConsumerState<DataIngestionTabView> {
                 .isSubmitting;
 
             return AlertDialog(
+              insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 24),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -947,11 +968,13 @@ class _DataIngestionTabViewState extends ConsumerState<DataIngestionTabView> {
                     color: CIColors.forest800,
                   ),
                   const SizedBox(width: 8),
-                  Text('Record Manual Activity', style: CITypography.h3),
+                  Expanded(
+                    child: Text('Record Manual Activity', style: CITypography.h3),
+                  ),
                 ],
               ),
               content: SizedBox(
-                width: 500,
+                width: MediaQuery.sizeOf(context).width < 550 ? double.maxFinite : 500.0,
                 child: Form(
                   key: formKey,
                   child: SingleChildScrollView(
@@ -1218,22 +1241,33 @@ class _DataIngestionTabViewState extends ConsumerState<DataIngestionTabView> {
               enterpriseActivitiesControllerProvider.notifier,
             );
 
+            final screenWidth = MediaQuery.sizeOf(context).width;
+            final screenHeight = MediaQuery.sizeOf(context).height;
+            final isMobile = screenWidth < 760;
+            final dialogWidth = isMobile ? screenWidth * 0.94 : 720.0;
+            final dialogHeight = screenHeight < 680 ? screenHeight * 0.85 : 540.0;
+
             return AlertDialog(
+              insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 24),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
               title: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.cloud_upload_outlined,
-                        color: CIColors.forest800,
-                      ),
-                      const SizedBox(width: 8),
-                      Text('Data Ingestion Wizard', style: CITypography.h3),
-                    ],
+                  Expanded(
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.cloud_upload_outlined,
+                          color: CIColors.forest800,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text('Data Ingestion Wizard', style: CITypography.h3),
+                        ),
+                      ],
+                    ),
                   ),
                   IconButton(
                     icon: const Icon(Icons.close, size: 20),
@@ -1245,35 +1279,40 @@ class _DataIngestionTabViewState extends ConsumerState<DataIngestionTabView> {
                 ],
               ),
               content: SizedBox(
-                width: 720,
-                height: 520,
+                width: dialogWidth,
+                height: dialogHeight,
                 child: Column(
                   children: [
                     // Step indicators
-                    Row(
-                      children: [
-                        _buildWizardStepHeader(
-                          0,
-                          '1. Upload File',
-                          currentStep,
-                        ),
-                        const Expanded(
-                          child: Divider(color: CIColors.borderMedium),
-                        ),
-                        _buildWizardStepHeader(
-                          1,
-                          '2. Column Mapping',
-                          currentStep,
-                        ),
-                        const Expanded(
-                          child: Divider(color: CIColors.borderMedium),
-                        ),
-                        _buildWizardStepHeader(
-                          2,
-                          '3. Validation & Review',
-                          currentStep,
-                        ),
-                      ],
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          _buildWizardStepHeader(
+                            0,
+                            isMobile ? '1. Upload' : '1. Upload File',
+                            currentStep,
+                          ),
+                          SizedBox(
+                            width: isMobile ? 16 : 40,
+                            child: const Divider(color: CIColors.borderMedium),
+                          ),
+                          _buildWizardStepHeader(
+                            1,
+                            isMobile ? '2. Mapping' : '2. Column Mapping',
+                            currentStep,
+                          ),
+                          SizedBox(
+                            width: isMobile ? 16 : 40,
+                            child: const Divider(color: CIColors.borderMedium),
+                          ),
+                          _buildWizardStepHeader(
+                            2,
+                            isMobile ? '3. Review' : '3. Validation & Review',
+                            currentStep,
+                          ),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 16),
 
@@ -1765,7 +1804,11 @@ class _DataIngestionTabViewState extends ConsumerState<DataIngestionTabView> {
     showDialog(
       context: context,
       builder: (dialogCtx) {
+        final screenWidth = MediaQuery.sizeOf(dialogCtx).width;
+        final screenHeight = MediaQuery.sizeOf(dialogCtx).height;
+
         return AlertDialog(
+          insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 24),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -1773,12 +1816,14 @@ class _DataIngestionTabViewState extends ConsumerState<DataIngestionTabView> {
             children: [
               const Icon(Icons.history_rounded, color: CIColors.forest800),
               const SizedBox(width: 8),
-              Text('Data Import History', style: CITypography.h3),
+              Expanded(
+                child: Text('Data Import History', style: CITypography.h3),
+              ),
             ],
           ),
           content: SizedBox(
-            width: 600,
-            height: 400,
+            width: screenWidth < 650 ? double.maxFinite : 600.0,
+            height: (screenHeight * 0.6).clamp(300.0, 480.0),
             child: batches.isEmpty
                 ? const Center(
                     child: Text('No previous import batches recorded.'),

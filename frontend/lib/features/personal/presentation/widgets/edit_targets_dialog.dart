@@ -101,13 +101,16 @@ class _EditTargetsDialogState extends ConsumerState<EditTargetsDialog> {
     final years = (_targetYear - 2026).clamp(1, 30);
     final annualRate = _overallReductionPct / years;
 
+    final isSmall = MediaQuery.sizeOf(context).width < 500;
+
     return Dialog(
       backgroundColor: Colors.white,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(CISpacing.radiusLg)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 580, maxHeight: 820),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(20),
           child: Form(
             key: _formKey,
             child: Column(
@@ -118,32 +121,37 @@ class _EditTargetsDialogState extends ConsumerState<EditTargetsDialog> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFDCFCE7),
-                            borderRadius: BorderRadius.circular(8),
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFDCFCE7),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: const Icon(Icons.track_changes_rounded, size: 20, color: Color(0xFF15803D)),
                           ),
-                          child: const Icon(Icons.track_changes_rounded, size: 20, color: Color(0xFF15803D)),
-                        ),
-                        const SizedBox(width: 12),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Configure Decarbonisation Targets',
-                              style: CITypography.h3.copyWith(fontSize: 18, fontWeight: FontWeight.w700),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Configure Decarbonisation Targets',
+                                  style: CITypography.h3.copyWith(fontSize: 18, fontWeight: FontWeight.w700),
+                                ),
+                                const Text(
+                                  'Establish baseline emissions and science-based milestones',
+                                  style: TextStyle(fontSize: 12, color: CIColors.textSecondary),
+                                ),
+                              ],
                             ),
-                            const Text(
-                              'Establish baseline emissions and science-based milestones',
-                              style: TextStyle(fontSize: 12, color: CIColors.textSecondary),
-                            ),
-                          ],
-                        ),
-                      ],
+                          ),
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: 8),
                     IconButton(
                       icon: const Icon(Icons.close, size: 20, color: CIColors.textSecondary),
                       onPressed: () => Navigator.of(context).pop(),
@@ -163,60 +171,108 @@ class _EditTargetsDialogState extends ConsumerState<EditTargetsDialog> {
                   style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
                 ),
                 const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('Baseline Year', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                          const SizedBox(height: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            decoration: BoxDecoration(
-                              border: Border.all(color: const Color(0xFFD1D5DB)),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton<int>(
-                                value: _baselineYear,
-                                isExpanded: true,
-                                items: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025].map((y) {
-                                  return DropdownMenuItem(value: y, child: Text('$y'));
-                                }).toList(),
-                                onChanged: (val) {
-                                  if (val != null) setState(() => _baselineYear = val);
-                                },
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('Baseline Emissions (tCO₂e)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                          const SizedBox(height: 6),
-                          CITextField(
-                            controller: _baselineEmissionsController,
-                            hintText: 'e.g. 13980',
-                            keyboardType: TextInputType.number,
-                            onChanged: (_) => setState(() {}),
-                            validator: (val) {
-                              if (val == null || val.trim().isEmpty) return 'Required';
-                              final numVal = double.tryParse(val.replaceAll(',', '').trim());
-                              if (numVal == null || numVal <= 0) return 'Must be > 0';
-                              return null;
+                if (isSmall) ...[
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Baseline Year', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: const Color(0xFFD1D5DB)),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<int>(
+                            value: _baselineYear,
+                            isExpanded: true,
+                            items: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025].map((y) {
+                              return DropdownMenuItem(value: y, child: Text('$y'));
+                            }).toList(),
+                            onChanged: (val) {
+                              if (val != null) setState(() => _baselineYear = val);
                             },
                           ),
-                        ],
+                        ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Baseline Emissions (tCO₂e)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 6),
+                      CITextField(
+                        controller: _baselineEmissionsController,
+                        hintText: 'e.g. 13980',
+                        keyboardType: TextInputType.number,
+                        onChanged: (_) => setState(() {}),
+                        validator: (val) {
+                          if (val == null || val.trim().isEmpty) return 'Required';
+                          final numVal = double.tryParse(val.replaceAll(',', '').trim());
+                          if (numVal == null || numVal <= 0) return 'Must be > 0';
+                          return null;
+                        },
+                      ),
+                    ],
+                  ),
+                ] else
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Baseline Year', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                            const SizedBox(height: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              decoration: BoxDecoration(
+                                border: Border.all(color: const Color(0xFFD1D5DB)),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: DropdownButtonHideUnderline(
+                                child: DropdownButton<int>(
+                                  value: _baselineYear,
+                                  isExpanded: true,
+                                  items: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025].map((y) {
+                                    return DropdownMenuItem(value: y, child: Text('$y'));
+                                  }).toList(),
+                                  onChanged: (val) {
+                                    if (val != null) setState(() => _baselineYear = val);
+                                  },
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Baseline Emissions (tCO₂e)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                            const SizedBox(height: 6),
+                            CITextField(
+                              controller: _baselineEmissionsController,
+                              hintText: 'e.g. 13980',
+                              keyboardType: TextInputType.number,
+                              onChanged: (_) => setState(() {}),
+                              validator: (val) {
+                                if (val == null || val.trim().isEmpty) return 'Required';
+                                final numVal = double.tryParse(val.replaceAll(',', '').trim());
+                                if (numVal == null || numVal <= 0) return 'Must be > 0';
+                                return null;
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
 
                 const SizedBox(height: 20),
 
@@ -226,70 +282,128 @@ class _EditTargetsDialogState extends ConsumerState<EditTargetsDialog> {
                   style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
                 ),
                 const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('Target Milestone Year', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                          const SizedBox(height: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            decoration: BoxDecoration(
-                              border: Border.all(color: const Color(0xFFD1D5DB)),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton<int>(
-                                value: _targetYear,
-                                isExpanded: true,
-                                items: [2028, 2030, 2035, 2040, 2045, 2050].map((y) {
-                                  return DropdownMenuItem(value: y, child: Text('$y'));
-                                }).toList(),
-                                onChanged: (val) {
-                                  if (val != null) setState(() => _targetYear = val);
-                                },
+                if (isSmall) ...[
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Target Milestone Year', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: const Color(0xFFD1D5DB)),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<int>(
+                            value: _targetYear,
+                            isExpanded: true,
+                            items: [2028, 2030, 2035, 2040, 2045, 2050].map((y) {
+                              return DropdownMenuItem(value: y, child: Text('$y'));
+                            }).toList(),
+                            onChanged: (val) {
+                              if (val != null) setState(() => _targetYear = val);
+                            },
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Framework Standard', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: const Color(0xFFD1D5DB)),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<String>(
+                            value: _framework,
+                            isExpanded: true,
+                            items: const [
+                              DropdownMenuItem(value: 'SBTi 1.5°C Aligned', child: Text('SBTi 1.5°C Aligned')),
+                              DropdownMenuItem(value: 'SBTi Well-Below 2°C', child: Text('SBTi Well-Below 2°C')),
+                              DropdownMenuItem(value: 'Net-Zero 2040 Charter', child: Text('Net-Zero 2040 Charter')),
+                              DropdownMenuItem(value: 'Paris Agreement (2 t/cap)', child: Text('Paris Agreement (2 t/cap)')),
+                            ],
+                            onChanged: (val) {
+                              if (val != null) setState(() => _framework = val);
+                            },
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ] else
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Target Milestone Year', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                            const SizedBox(height: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              decoration: BoxDecoration(
+                                border: Border.all(color: const Color(0xFFD1D5DB)),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: DropdownButtonHideUnderline(
+                                child: DropdownButton<int>(
+                                  value: _targetYear,
+                                  isExpanded: true,
+                                  items: [2028, 2030, 2035, 2040, 2045, 2050].map((y) {
+                                    return DropdownMenuItem(value: y, child: Text('$y'));
+                                  }).toList(),
+                                  onChanged: (val) {
+                                    if (val != null) setState(() => _targetYear = val);
+                                  },
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('Framework Standard', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                          const SizedBox(height: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            decoration: BoxDecoration(
-                              border: Border.all(color: const Color(0xFFD1D5DB)),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton<String>(
-                                value: _framework,
-                                isExpanded: true,
-                                items: const [
-                                  DropdownMenuItem(value: 'SBTi 1.5°C Aligned', child: Text('SBTi 1.5°C Aligned')),
-                                  DropdownMenuItem(value: 'SBTi Well-Below 2°C', child: Text('SBTi Well-Below 2°C')),
-                                  DropdownMenuItem(value: 'Net-Zero 2040 Charter', child: Text('Net-Zero 2040 Charter')),
-                                  DropdownMenuItem(value: 'Paris Agreement (2 t/cap)', child: Text('Paris Agreement (2 t/cap)')),
-                                ],
-                                onChanged: (val) {
-                                  if (val != null) setState(() => _framework = val);
-                                },
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Framework Standard', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                            const SizedBox(height: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              decoration: BoxDecoration(
+                                border: Border.all(color: const Color(0xFFD1D5DB)),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: DropdownButtonHideUnderline(
+                                child: DropdownButton<String>(
+                                  value: _framework,
+                                  isExpanded: true,
+                                  items: const [
+                                    DropdownMenuItem(value: 'SBTi 1.5°C Aligned', child: Text('SBTi 1.5°C Aligned')),
+                                    DropdownMenuItem(value: 'SBTi Well-Below 2°C', child: Text('SBTi Well-Below 2°C')),
+                                    DropdownMenuItem(value: 'Net-Zero 2040 Charter', child: Text('Net-Zero 2040 Charter')),
+                                    DropdownMenuItem(value: 'Paris Agreement (2 t/cap)', child: Text('Paris Agreement (2 t/cap)')),
+                                  ],
+                                  onChanged: (val) {
+                                    if (val != null) setState(() => _framework = val);
+                                  },
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
 
                 const SizedBox(height: 20),
 

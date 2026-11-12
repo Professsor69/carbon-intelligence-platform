@@ -28,11 +28,11 @@ class InitiativeAttributionDialog extends StatelessWidget {
         borderRadius: BorderRadius.circular(CISpacing.radiusLg),
       ),
       backgroundColor: Colors.white,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 680, maxHeight: 780),
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(18),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -65,7 +65,10 @@ class InitiativeAttributionDialog extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 4),
-                        Row(
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             Container(
                               padding: const EdgeInsets.symmetric(
@@ -85,7 +88,6 @@ class InitiativeAttributionDialog extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 8),
                             Text(
                               'Started: ${report.startDate} (${report.daysSinceStart} days ago)',
                               style: const TextStyle(
@@ -178,48 +180,63 @@ class InitiativeAttributionDialog extends StatelessWidget {
                       const SizedBox(height: 18),
 
                       // Metrics Grid (FR-10-07)
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _buildMetricTile(
-                              label: 'Baseline Emissions',
-                              sublabel: report.baselinePeriodLabel,
-                              value:
-                                  '${report.baselineDailyEmissionsKg.toStringAsFixed(1)} kg',
-                              unit: 'CO₂e / day',
-                              color: const Color(0xFF4B5563),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: _buildMetricTile(
-                              label: 'Post-Initiative',
-                              sublabel: report.postPeriodLabel,
-                              value:
-                                  '${report.postDailyEmissionsKg.toStringAsFixed(1)} kg',
-                              unit: 'CO₂e / day',
-                              color: const Color(0xFF0F291E),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: _buildMetricTile(
-                              label: 'Estimated Reduction',
-                              sublabel: report.hasSufficientData
-                                  ? 'Target: ${report.targetReductionPercentage.toStringAsFixed(0)}%'
-                                  : 'Pending logs',
-                              value: report.hasSufficientData
-                                  ? '−${report.estimatedDailyReductionKg.toStringAsFixed(1)} kg'
-                                  : 'N/A',
-                              unit: report.hasSufficientData
-                                  ? '(${report.actualPercentageReduction.toStringAsFixed(1)}%)'
-                                  : '',
-                              color: report.hasSufficientData
-                                  ? const Color(0xFF059669)
-                                  : const Color(0xFF9CA3AF),
-                            ),
-                          ),
-                        ],
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final isNarrow = constraints.maxWidth < 520;
+                          final tile1 = _buildMetricTile(
+                            label: 'Baseline Emissions',
+                            sublabel: report.baselinePeriodLabel,
+                            value:
+                                '${report.baselineDailyEmissionsKg.toStringAsFixed(1)} kg',
+                            unit: 'CO₂e / day',
+                            color: const Color(0xFF4B5563),
+                          );
+                          final tile2 = _buildMetricTile(
+                            label: 'Post-Initiative',
+                            sublabel: report.postPeriodLabel,
+                            value:
+                                '${report.postDailyEmissionsKg.toStringAsFixed(1)} kg',
+                            unit: 'CO₂e / day',
+                            color: const Color(0xFF0F291E),
+                          );
+                          final tile3 = _buildMetricTile(
+                            label: 'Estimated Reduction',
+                            sublabel: report.hasSufficientData
+                                ? 'Target: ${report.targetReductionPercentage.toStringAsFixed(0)}%'
+                                : 'Pending logs',
+                            value: report.hasSufficientData
+                                ? '−${report.estimatedDailyReductionKg.toStringAsFixed(1)} kg'
+                                : 'N/A',
+                            unit: report.hasSufficientData
+                                ? '(${report.actualPercentageReduction.toStringAsFixed(1)}%)'
+                                : '',
+                            color: report.hasSufficientData
+                                ? const Color(0xFF059669)
+                                : const Color(0xFF9CA3AF),
+                          );
+
+                          if (isNarrow) {
+                            return Column(
+                              children: [
+                                tile1,
+                                const SizedBox(height: 10),
+                                tile2,
+                                const SizedBox(height: 10),
+                                tile3,
+                              ],
+                            );
+                          }
+
+                          return Row(
+                            children: [
+                              Expanded(child: tile1),
+                              const SizedBox(width: 12),
+                              Expanded(child: tile2),
+                              const SizedBox(width: 12),
+                              Expanded(child: tile3),
+                            ],
+                          );
+                        },
                       ),
 
                       const SizedBox(height: 20),
