@@ -1,10 +1,29 @@
+import 'package:flutter/foundation.dart';
+
 class ApiEndpoints {
   ApiEndpoints._();
 
-  static const String baseUrl = String.fromEnvironment(
-    'API_BASE_URL',
-    defaultValue: 'http://localhost:8000/api/v1',
-  );
+  /// Resolves the base API URL dynamically based on platform and environment:
+  /// - Command-line override: --dart-define=API_BASE_URL=http://<host>:8000/api/v1
+  /// - Flutter Web: http://localhost:8000/api/v1
+  /// - Android Emulator: http://10.0.2.2:8000/api/v1 (10.0.2.2 routes to the host machine's loopback)
+  /// - iOS Simulator / Desktop: http://localhost:8000/api/v1
+  static String get baseUrl {
+    const fromEnv = String.fromEnvironment('API_BASE_URL');
+    if (fromEnv.isNotEmpty) {
+      return fromEnv;
+    }
+
+    if (kIsWeb) {
+      return 'http://localhost:8000/api/v1';
+    }
+
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      return 'http://10.0.2.2:8000/api/v1';
+    }
+
+    return 'http://localhost:8000/api/v1';
+  }
 
   // Auth endpoints
   static const String login = '/auth/login';

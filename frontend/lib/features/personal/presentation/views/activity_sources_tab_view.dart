@@ -99,23 +99,17 @@ class _ActivitySourcesTabViewState extends ConsumerState<ActivitySourcesTabView>
     final filteredActivities = _filterActivities(activities);
     final isDesktop = context.isDesktop;
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final contentWidth = constraints.maxWidth > 1200
-            ? 1200.0
-            : (constraints.maxWidth - (isDesktop ? 64 : 32)).clamp(300.0, 1200.0);
-
-        return SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-            horizontal: isDesktop ? 32 : 16,
-            vertical: 24,
-          ),
-          child: Center(
-            child: SizedBox(
-              width: contentWidth,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
+    return SingleChildScrollView(
+      padding: EdgeInsets.symmetric(
+        horizontal: isDesktop ? 32 : 16,
+        vertical: 24,
+      ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1200),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
                   // ── Title & Subtitle Row with Primary Add Source Action ────
                   Wrap(
                     alignment: WrapAlignment.spaceBetween,
@@ -226,8 +220,6 @@ class _ActivitySourcesTabViewState extends ConsumerState<ActivitySourcesTabView>
             ),
           ),
         );
-      },
-    );
   }
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -294,16 +286,10 @@ class _ActivitySourcesTabViewState extends ConsumerState<ActivitySourcesTabView>
     final activeSourcesCount = activities.length;
     final activeSourcesStr = '$activeSourcesCount ${activeSourcesCount == 1 ? 'Source' : 'Sources'}';
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
+    return Builder(
+      builder: (context) {
+        final isNarrow = MediaQuery.sizeOf(context).width < 600;
+        final items = [
           _MetricColumn(
             label: 'TOTAL CONSUMPTION',
             value: totalConsumptionStr,
@@ -316,8 +302,33 @@ class _ActivitySourcesTabViewState extends ConsumerState<ActivitySourcesTabView>
             label: 'ACTIVE SOURCES',
             value: activeSourcesStr,
           ),
-        ],
-      ),
+        ];
+
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: const Color(0xFFE5E7EB)),
+          ),
+          child: isNarrow
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    items[0],
+                    const Divider(height: 20, color: Color(0xFFF3F4F6)),
+                    items[1],
+                    const Divider(height: 20, color: Color(0xFFF3F4F6)),
+                    items[2],
+                  ],
+                )
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: items,
+                ),
+        );
+      },
     );
   }
 
@@ -406,8 +417,8 @@ class _ActivitySourcesTabViewState extends ConsumerState<ActivitySourcesTabView>
           else
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 700),
+              child: SizedBox(
+                width: 700,
                 child: Table(
                   columnWidths: const {
                     0: FlexColumnWidth(3.0),

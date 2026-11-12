@@ -17,9 +17,11 @@ class ReportPdfService {
   }) async {
     final dateStr = auditDate ?? 'Aug 28, 2026';
     final frameworkStr = framework ?? 'GHG Protocol & SBTi 1.5°C Aligned';
-    final certificateId = 'CI-AUDIT-${DateTime.now().millisecondsSinceEpoch.toString().substring(5)}';
+    final certificateId =
+        'CI-AUDIT-${DateTime.now().millisecondsSinceEpoch.toString().substring(5)}';
 
-    final html = '''
+    final html =
+        '''
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -226,12 +228,10 @@ class ReportPdfService {
   <div class="section-title">2. Key Audit Findings & Progress Observations</div>
   <ul class="findings-list">
     ${findings.map((f) {
-      final isSuccess = f['type'] == 'success';
-      return '<li class="finding-item ${isSuccess ? 'success' : 'warning'}">' +
-          '<strong>${isSuccess ? '✔ PASS: ' : '⚠ ACTION REQUIRED: '}</strong> ' +
-          '${f['text']}' +
-          '</li>';
-    }).join('\n')}
+          final isSuccess = f['type'] == 'success';
+          return '<li class="finding-item ${isSuccess ? 'success' : 'warning'}">'
+                  '<strong>${isSuccess ? '✔ PASS: ' : '⚠ ACTION REQUIRED: '}</strong> ' + '${f['text']}' + '</li>';
+        }).join('\n')}
   </ul>
 
   <div class="section-title">3. Compliance Framework & Certification Standards</div>
@@ -253,20 +253,14 @@ class ReportPdfService {
 </html>
 ''';
 
-    final fileName = '${title.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '_')}_audit_report.html';
+    final fileName =
+        '${title.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '_')}_audit_report.html';
 
     // 1. Download HTML file
-    downloadFileWeb(
-      fileName: fileName,
-      content: html,
-      mimeType: 'text/html',
-    );
+    downloadFileWeb(fileName: fileName, content: html, mimeType: 'text/html');
 
     // 2. Open print-to-pdf window
-    printOrSavePdfWeb(
-      htmlContent: html,
-      title: title,
-    );
+    printOrSavePdfWeb(htmlContent: html, title: title);
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(

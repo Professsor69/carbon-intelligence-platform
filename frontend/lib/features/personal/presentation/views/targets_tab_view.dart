@@ -20,23 +20,17 @@ class TargetsTabView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isDesktop = context.isDesktop;
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final contentWidth = constraints.maxWidth > 1200
-            ? 1200.0
-            : (constraints.maxWidth - (isDesktop ? 64 : 32)).clamp(300.0, 1200.0);
-
-        return SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-            horizontal: isDesktop ? 32 : 16,
-            vertical: 24,
-          ),
-          child: Center(
-            child: SizedBox(
-              width: contentWidth,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
+    return SingleChildScrollView(
+      padding: EdgeInsets.symmetric(
+        horizontal: isDesktop ? 32 : 16,
+        vertical: 24,
+      ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1200),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
                   // ── Header Row (Title & Action Buttons) ────────────────────
                   Wrap(
                     alignment: WrapAlignment.spaceBetween,
@@ -177,8 +171,6 @@ class TargetsTabView extends ConsumerWidget {
             ),
           ),
         );
-      },
-    );
   }
 
 
@@ -251,33 +243,43 @@ class TargetsTabView extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: _TargetMetricItem(
+          Builder(
+            builder: (ctx) {
+              final isNarrow = MediaQuery.sizeOf(ctx).width < 600;
+              final items = [
+                _TargetMetricItem(
                   label: 'BASELINE YEAR',
                   value: '${targets.baselineYear}',
                 ),
-              ),
-              Expanded(
-                child: _TargetMetricItem(
+                _TargetMetricItem(
                   label: 'BASELINE EMISSIONS',
                   value: '${targets.baselineEmissions.toStringAsFixed(0)}\ntCO₂e',
                 ),
-              ),
-              Expanded(
-                child: _TargetMetricItem(
+                _TargetMetricItem(
                   label: 'TARGET YEAR',
                   value: '${targets.targetYear}',
                 ),
-              ),
-              Expanded(
-                child: _TargetMetricItem(
+                _TargetMetricItem(
                   label: 'REDUCTION TARGET',
                   value: '${targets.overallReductionPct.toStringAsFixed(1)}%',
                 ),
-              ),
-            ],
+              ];
+
+              if (isNarrow) {
+                final itemWidth = (MediaQuery.sizeOf(ctx).width - 64).clamp(140.0, 300.0);
+                return Wrap(
+                  spacing: 12,
+                  runSpacing: 14,
+                  children: items
+                      .map((item) => SizedBox(width: itemWidth, child: item))
+                      .toList(),
+                );
+              }
+
+              return Row(
+                children: items.map((item) => Expanded(child: item)).toList(),
+              );
+            },
           ),
         ],
       ),
@@ -312,34 +314,44 @@ class TargetsTabView extends ConsumerWidget {
             style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
           ),
           const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: _TargetMetricItem(
+          Builder(
+            builder: (ctx) {
+              final isNarrow = MediaQuery.sizeOf(ctx).width < 600;
+              final items = [
+                _TargetMetricItem(
                   label: 'CURRENT (2025)',
                   value: '${current.toStringAsFixed(0)}\ntCO₂e',
                 ),
-              ),
-              Expanded(
-                child: _TargetMetricItem(
+                _TargetMetricItem(
                   label: '${targets.targetYear} TARGET',
                   value: '${target.toStringAsFixed(0)}\ntCO₂e',
                 ),
-              ),
-              Expanded(
-                child: _TargetMetricItem(
+                _TargetMetricItem(
                   label: 'REMAINING REDUCTION',
                   value: '${remaining.toStringAsFixed(0)}\ntCO₂e',
                   valueColor: remaining > 0 ? const Color(0xFFDC2626) : const Color(0xFF059669),
                 ),
-              ),
-              Expanded(
-                child: _TargetMetricItem(
+                _TargetMetricItem(
                   label: 'TIME REMAINING',
                   value: '${targets.timeRemainingYears}\nYears',
                 ),
-              ),
-            ],
+              ];
+
+              if (isNarrow) {
+                final itemWidth = (MediaQuery.sizeOf(ctx).width - 64).clamp(140.0, 300.0);
+                return Wrap(
+                  spacing: 12,
+                  runSpacing: 14,
+                  children: items
+                      .map((item) => SizedBox(width: itemWidth, child: item))
+                      .toList(),
+                );
+              }
+
+              return Row(
+                children: items.map((item) => Expanded(child: item)).toList(),
+              );
+            },
           ),
         ],
       ),

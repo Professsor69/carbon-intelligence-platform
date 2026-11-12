@@ -7,6 +7,7 @@
 ///   - [RecommendationsResponse]    → GET /api/v1/ai/recommendations
 ///   - [ApplyRecommendationResult]  → POST /api/v1/ai/recommendations/{key}/apply
 ///   - [AppliedRecommendationItem]  → GET /api/v1/ai/recommendations/applied
+library;
 
 class RecommendationItem {
   final String key;
@@ -54,7 +55,8 @@ class RecommendationItem {
       estimatedCostSavingUsdPerYear: estimatedCostSavingUsdPerYear,
       isApplied: isApplied ?? this.isApplied,
       appliedAt: appliedAt ?? this.appliedAt,
-      userFeedbackIsRelevant: userFeedbackIsRelevant ?? this.userFeedbackIsRelevant,
+      userFeedbackIsRelevant:
+          userFeedbackIsRelevant ?? this.userFeedbackIsRelevant,
       userRating: userRating ?? this.userRating,
     );
   }
@@ -75,8 +77,11 @@ class RecommendationItem {
       appliedAt: json['applied_at'] != null
           ? DateTime.tryParse(json['applied_at'] as String)
           : null,
-      userFeedbackIsRelevant: (json['user_feedback_is_relevant'] ?? json['is_relevant']) as bool?,
-      userRating: ((json['user_rating'] ?? json['user_feedback_rating']) as num?)?.toInt(),
+      userFeedbackIsRelevant:
+          (json['user_feedback_is_relevant'] ?? json['is_relevant']) as bool?,
+      userRating:
+          ((json['user_rating'] ?? json['user_feedback_rating']) as num?)
+              ?.toInt(),
     );
   }
 
@@ -107,9 +112,12 @@ class RecommendationsResponse {
       recommendations: list,
       dataDaysAnalyzed: json['data_days_analyzed'] as int? ?? 0,
       isPersonalized: json['is_personalized'] as bool? ?? false,
-      generatedAt: DateTime.tryParse(json['generated_at'] as String? ?? '') ??
+      generatedAt:
+          DateTime.tryParse(json['generated_at'] as String? ?? '') ??
           DateTime.now(),
-      overallRelevanceRatePercentage: (json['overall_relevance_rate_percentage'] as num?)?.toDouble() ?? 85.0,
+      overallRelevanceRatePercentage:
+          (json['overall_relevance_rate_percentage'] as num?)?.toDouble() ??
+          85.0,
     );
   }
 }
@@ -143,10 +151,11 @@ class ApplyRecommendationResult {
       recommendationKey: json['recommendation_key'] as String,
       recommendationTitle: json['recommendation_title'] as String,
       category: json['category'] as String?,
-      estimatedSavingKgCo2e:
-          (json['estimated_saving_kg_co2e'] as num?)?.toDouble(),
+      estimatedSavingKgCo2e: (json['estimated_saving_kg_co2e'] as num?)
+          ?.toDouble(),
       status: json['status'] as String,
-      appliedAt: DateTime.tryParse(json['applied_at'] as String? ?? '') ??
+      appliedAt:
+          DateTime.tryParse(json['applied_at'] as String? ?? '') ??
           DateTime.now(),
       message: json['message'] as String,
       linkedInitiativeId: json['linked_initiative_id'] as String?,
@@ -181,10 +190,11 @@ class AppliedRecommendationItem {
       recommendationKey: json['recommendation_key'] as String,
       recommendationTitle: json['recommendation_title'] as String,
       category: json['category'] as String?,
-      estimatedSavingKgCo2e:
-          (json['estimated_saving_kg_co2e'] as num?)?.toDouble(),
+      estimatedSavingKgCo2e: (json['estimated_saving_kg_co2e'] as num?)
+          ?.toDouble(),
       status: json['status'] as String,
-      appliedAt: DateTime.tryParse(json['applied_at'] as String? ?? '') ??
+      appliedAt:
+          DateTime.tryParse(json['applied_at'] as String? ?? '') ??
           DateTime.now(),
       notes: json['notes'] as String?,
     );

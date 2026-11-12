@@ -43,23 +43,17 @@ class _SettingsTabViewState extends State<SettingsTabView> {
   Widget build(BuildContext context) {
     final isDesktop = context.isDesktop;
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final contentWidth = constraints.maxWidth > 1200
-            ? 1200.0
-            : (constraints.maxWidth - (isDesktop ? 64 : 32)).clamp(300.0, 1200.0);
-
-        return SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-            horizontal: isDesktop ? 32 : 16,
-            vertical: 24,
-          ),
-          child: Center(
-            child: SizedBox(
-              width: contentWidth,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
+    return SingleChildScrollView(
+      padding: EdgeInsets.symmetric(
+        horizontal: isDesktop ? 32 : 16,
+        vertical: 24,
+      ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1200),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
                   // ── Header Row ─────────────────────────────────────────────
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -76,7 +70,10 @@ class _SettingsTabViewState extends State<SettingsTabView> {
                       SizedBox(height: 4),
                       Text(
                         'Configure your organisation and platform preferences',
-                        style: TextStyle(fontSize: 13.5, color: Color(0xFF6B7280)),
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          color: Color(0xFF6B7280),
+                        ),
                       ),
                     ],
                   ),
@@ -89,10 +86,7 @@ class _SettingsTabViewState extends State<SettingsTabView> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // Left Nav Menu
-                        SizedBox(
-                          width: 170,
-                          child: _buildLeftNavMenu(),
-                        ),
+                        SizedBox(width: 170, child: _buildLeftNavMenu()),
                         const SizedBox(width: 24),
                         // Right Main Content Grid
                         Expanded(
@@ -116,8 +110,6 @@ class _SettingsTabViewState extends State<SettingsTabView> {
             ),
           ),
         );
-      },
-    );
   }
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -146,7 +138,9 @@ class _SettingsTabViewState extends State<SettingsTabView> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: isSelected ? const Color(0xFFE5E7EB) : Colors.transparent,
+                color: isSelected
+                    ? const Color(0xFFE5E7EB)
+                    : Colors.transparent,
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
@@ -154,7 +148,9 @@ class _SettingsTabViewState extends State<SettingsTabView> {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected ? const Color(0xFF111827) : const Color(0xFF4B5563),
+                  color: isSelected
+                      ? const Color(0xFF111827)
+                      : const Color(0xFF4B5563),
                 ),
               ),
             ),
@@ -195,7 +191,9 @@ class _SettingsTabViewState extends State<SettingsTabView> {
                 style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected ? const Color(0xFF111827) : const Color(0xFF4B5563),
+                  color: isSelected
+                      ? const Color(0xFF111827)
+                      : const Color(0xFF4B5563),
                 ),
               ),
             ),
@@ -280,14 +278,20 @@ class _SettingsTabViewState extends State<SettingsTabView> {
         children: [
           const Text(
             'Organisation Details',
-            style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
+            style: TextStyle(
+              fontSize: 14.5,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF111827),
+            ),
           ),
           const SizedBox(height: 16),
 
           // Row 1: Org Name & Industry
           Row(
             children: [
-              Expanded(child: _buildFormField('Organisation Name', _orgNameController)),
+              Expanded(
+                child: _buildFormField('Organisation Name', _orgNameController),
+              ),
               const SizedBox(width: 12),
               Expanded(child: _buildFormField('Industry', _industryController)),
             ],
@@ -297,9 +301,16 @@ class _SettingsTabViewState extends State<SettingsTabView> {
           // Row 2: Reporting Year & Base Currency
           Row(
             children: [
-              Expanded(child: _buildFormField('Reporting Year', _reportingYearController)),
+              Expanded(
+                child: _buildFormField(
+                  'Reporting Year',
+                  _reportingYearController,
+                ),
+              ),
               const SizedBox(width: 12),
-              Expanded(child: _buildFormField('Base Currency', _currencyController)),
+              Expanded(
+                child: _buildFormField('Base Currency', _currencyController),
+              ),
             ],
           ),
           const SizedBox(height: 14),
@@ -313,7 +324,9 @@ class _SettingsTabViewState extends State<SettingsTabView> {
           ElevatedButton(
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Organisation preferences updated.')),
+                const SnackBar(
+                  content: Text('Organisation preferences updated.'),
+                ),
               );
             },
             style: ElevatedButton.styleFrom(
@@ -321,9 +334,14 @@ class _SettingsTabViewState extends State<SettingsTabView> {
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
               elevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(6),
+              ),
             ),
-            child: const Text('Save Changes', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+            child: const Text(
+              'Save Changes',
+              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+            ),
           ),
         ],
       ),
@@ -336,7 +354,11 @@ class _SettingsTabViewState extends State<SettingsTabView> {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500, color: Color(0xFF4B5563)),
+          style: const TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w500,
+            color: Color(0xFF4B5563),
+          ),
         ),
         const SizedBox(height: 5),
         SizedBox(
@@ -345,7 +367,10 @@ class _SettingsTabViewState extends State<SettingsTabView> {
             controller: controller,
             style: const TextStyle(fontSize: 13, color: Color(0xFF111827)),
             decoration: InputDecoration(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 0,
+              ),
               filled: true,
               fillColor: const Color(0xFFF9FAFB),
               border: OutlineInputBorder(
@@ -371,7 +396,11 @@ class _SettingsTabViewState extends State<SettingsTabView> {
   // 2. REPORTING BOUNDARIES CARD
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildReportingBoundariesCard() {
-    final options = ['Operational Control', 'Financial Control', 'Equity Share'];
+    final options = [
+      'Operational Control',
+      'Financial Control',
+      'Equity Share',
+    ];
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -385,7 +414,11 @@ class _SettingsTabViewState extends State<SettingsTabView> {
         children: [
           const Text(
             'Reporting Boundaries',
-            style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
+            style: TextStyle(
+              fontSize: 14.5,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF111827),
+            ),
           ),
           const SizedBox(height: 16),
           ...options.map((opt) {
@@ -396,9 +429,14 @@ class _SettingsTabViewState extends State<SettingsTabView> {
                 onTap: () => setState(() => _reportingBoundary = opt),
                 borderRadius: BorderRadius.circular(6),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
-                    color: isSelected ? const Color(0xFFF3F4F6) : Colors.transparent,
+                    color: isSelected
+                        ? const Color(0xFFF3F4F6)
+                        : Colors.transparent,
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Row(
@@ -409,7 +447,9 @@ class _SettingsTabViewState extends State<SettingsTabView> {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: isSelected ? const Color(0xFF132A1C) : const Color(0xFF9CA3AF),
+                            color: isSelected
+                                ? const Color(0xFF132A1C)
+                                : const Color(0xFF9CA3AF),
                             width: 1.5,
                           ),
                         ),
@@ -430,7 +470,9 @@ class _SettingsTabViewState extends State<SettingsTabView> {
                         opt,
                         style: TextStyle(
                           fontSize: 12.5,
-                          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                          fontWeight: isSelected
+                              ? FontWeight.w600
+                              : FontWeight.w400,
                           color: const Color(0xFF111827),
                         ),
                       ),
@@ -524,22 +566,36 @@ class _SettingsTabViewState extends State<SettingsTabView> {
               children: [
                 const Text(
                   'Users & Roles',
-                  style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
+                  style: TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF111827),
+                  ),
                 ),
                 ElevatedButton(
                   onPressed: () {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Opening user invitation modal...')),
+                      const SnackBar(
+                        content: Text('Opening user invitation modal...'),
+                      ),
                     );
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF132A1C),
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
                     elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(6),
+                    ),
                   ),
-                  child: const Text('Invite User', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                  child: const Text(
+                    'Invite User',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                  ),
                 ),
               ],
             ),
@@ -547,95 +603,177 @@ class _SettingsTabViewState extends State<SettingsTabView> {
           const Divider(height: 1, color: Color(0xFFE5E7EB)),
 
           // Table
-          Table(
-            columnWidths: const {
-              0: FlexColumnWidth(2.5),
-              1: FlexColumnWidth(3.0),
-              2: FlexColumnWidth(1.6),
-              3: FlexColumnWidth(2.0),
-              4: FlexColumnWidth(1.6),
-            },
-            children: [
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: SizedBox(
+              width: 550,
+              child: Table(
+                columnWidths: const {
+                  0: FlexColumnWidth(2.5),
+                  1: FlexColumnWidth(3.0),
+                  2: FlexColumnWidth(1.6),
+                  3: FlexColumnWidth(2.0),
+                  4: FlexColumnWidth(1.6),
+                },
+                children: [
               TableRow(
                 decoration: const BoxDecoration(color: Color(0xFFF9FAFB)),
                 children: const [
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                    child: Text('Name', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF6B7280))),
+                    child: Text(
+                      'Name',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF6B7280),
+                      ),
+                    ),
                   ),
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                    child: Text('Email', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF6B7280))),
+                    child: Text(
+                      'Email',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF6B7280),
+                      ),
+                    ),
                   ),
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                    child: Text('Role', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF6B7280))),
+                    child: Text(
+                      'Role',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF6B7280),
+                      ),
+                    ),
                   ),
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                    child: Text('Last Active', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF6B7280))),
+                    child: Text(
+                      'Last Active',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF6B7280),
+                      ),
+                    ),
                   ),
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                    child: Text('Status', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF6B7280))),
+                    child: Text(
+                      'Status',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF6B7280),
+                      ),
+                    ),
                   ),
                 ],
               ),
               ...users.map((u) {
                 return TableRow(
-                  decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xFFF3F4F6)))),
+                  decoration: const BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(color: Color(0xFFF3F4F6)),
+                    ),
+                  ),
                   children: [
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
                       child: Text(
                         u['name'] as String,
-                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF111827)),
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF111827),
+                        ),
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
                       child: Text(
                         u['email'] as String,
-                        style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF6B7280),
+                        ),
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
                       child: Align(
                         alignment: Alignment.centerLeft,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: u['roleBg'] as Color,
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
                             u['role'] as String,
-                            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: u['roleColor'] as Color),
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                              color: u['roleColor'] as Color,
+                            ),
                           ),
                         ),
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
                       child: Text(
                         u['lastActive'] as String,
-                        style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF6B7280),
+                        ),
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
                       child: Align(
                         alignment: Alignment.centerLeft,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: u['statusBg'] as Color,
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
                             u['status'] as String,
-                            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: u['statusColor'] as Color),
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                              color: u['statusColor'] as Color,
+                            ),
                           ),
                         ),
                       ),
@@ -645,9 +783,11 @@ class _SettingsTabViewState extends State<SettingsTabView> {
               }),
             ],
           ),
-        ],
+        ),
       ),
-    );
+    ],
+  ),
+);
   }
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -666,7 +806,11 @@ class _SettingsTabViewState extends State<SettingsTabView> {
         children: [
           const Text(
             'Integrations',
-            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
+            style: TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF111827),
+            ),
           ),
           const SizedBox(height: 14),
           Row(
@@ -675,12 +819,26 @@ class _SettingsTabViewState extends State<SettingsTabView> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: const [
-                  Text('Xero Accounting', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF111827))),
+                  Text(
+                    'Xero Accounting',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF111827),
+                    ),
+                  ),
                   SizedBox(height: 2),
-                  Text('Connected • Last synced 2h ago', style: TextStyle(fontSize: 11, color: Color(0xFF6B7280))),
+                  Text(
+                    'Connected • Last synced 2h ago',
+                    style: TextStyle(fontSize: 11, color: Color(0xFF6B7280)),
+                  ),
                 ],
               ),
-              const Icon(Icons.check_circle, size: 18, color: Color(0xFF10B981)),
+              const Icon(
+                Icons.check_circle,
+                size: 18,
+                color: Color(0xFF10B981),
+              ),
             ],
           ),
         ],
@@ -701,16 +859,23 @@ class _SettingsTabViewState extends State<SettingsTabView> {
         children: [
           const Text(
             'Notifications',
-            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
+            style: TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF111827),
+            ),
           ),
           const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Email Alerts', style: TextStyle(fontSize: 12, color: Color(0xFF374151))),
+              const Text(
+                'Email Alerts',
+                style: TextStyle(fontSize: 12, color: Color(0xFF374151)),
+              ),
               Switch(
                 value: _emailAlerts,
-                activeColor: const Color(0xFF132A1C),
+                activeThumbColor: const Color(0xFF132A1C),
                 onChanged: (v) => setState(() => _emailAlerts = v),
               ),
             ],
@@ -718,10 +883,13 @@ class _SettingsTabViewState extends State<SettingsTabView> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Weekly Summaries', style: TextStyle(fontSize: 12, color: Color(0xFF374151))),
+              const Text(
+                'Weekly Summaries',
+                style: TextStyle(fontSize: 12, color: Color(0xFF374151)),
+              ),
               Switch(
                 value: _weeklySummaries,
-                activeColor: const Color(0xFF132A1C),
+                activeThumbColor: const Color(0xFF132A1C),
                 onChanged: (v) => setState(() => _weeklySummaries = v),
               ),
             ],
@@ -744,16 +912,23 @@ class _SettingsTabViewState extends State<SettingsTabView> {
         children: [
           const Text(
             'Security',
-            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
+            style: TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF111827),
+            ),
           ),
           const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Two-Factor Auth (2FA)', style: TextStyle(fontSize: 12, color: Color(0xFF374151))),
+              const Text(
+                'Two-Factor Auth (2FA)',
+                style: TextStyle(fontSize: 12, color: Color(0xFF374151)),
+              ),
               Switch(
                 value: _twoFactorAuth,
-                activeColor: const Color(0xFF132A1C),
+                activeThumbColor: const Color(0xFF132A1C),
                 onChanged: (v) => setState(() => _twoFactorAuth = v),
               ),
             ],
@@ -761,8 +936,18 @@ class _SettingsTabViewState extends State<SettingsTabView> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: const [
-              Text('Session Timeout', style: TextStyle(fontSize: 12, color: Color(0xFF374151))),
-              Text('30 Minutes', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFF6B7280))),
+              Text(
+                'Session Timeout',
+                style: TextStyle(fontSize: 12, color: Color(0xFF374151)),
+              ),
+              Text(
+                '30 Minutes',
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF6B7280),
+                ),
+              ),
             ],
           ),
         ],

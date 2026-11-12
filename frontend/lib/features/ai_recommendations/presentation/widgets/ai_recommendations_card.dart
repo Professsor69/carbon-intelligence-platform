@@ -15,6 +15,7 @@
 ///   ✔ ≥ 2 cards shown when user has ≥ 1 week of data
 ///   ✔ Clicking "Apply" calls the controller which persists the intent
 ///   ✔ Applied cards show a confirmed state immediately (optimistic update)
+library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -106,8 +107,9 @@ class AiRecommendationsCard extends ConsumerWidget {
         else if (state.errorMessage != null)
           _ErrorBanner(
             message: state.errorMessage!,
-            onRetry: () =>
-                ref.read(recommendationsProvider.notifier).loadRecommendations(),
+            onRetry: () => ref
+                .read(recommendationsProvider.notifier)
+                .loadRecommendations(),
           )
         else if (!state.hasData)
           _EmptyState()
@@ -121,14 +123,19 @@ class AiRecommendationsCard extends ConsumerWidget {
                   .read(recommendationsProvider.notifier)
                   .applyRecommendation(key);
               if (success) {
-                ref.read(personalInitiativesControllerProvider.notifier).fetchInitiatives();
+                ref
+                    .read(personalInitiativesControllerProvider.notifier)
+                    .fetchInitiatives();
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: const Row(
                         children: [
-                          Icon(Icons.check_circle_rounded,
-                              color: Colors.white, size: 18),
+                          Icon(
+                            Icons.check_circle_rounded,
+                            color: Colors.white,
+                            size: 18,
+                          ),
                           SizedBox(width: 10),
                           Expanded(
                             child: Text(
@@ -142,7 +149,8 @@ class AiRecommendationsCard extends ConsumerWidget {
                       duration: const Duration(seconds: 3),
                       behavior: SnackBarBehavior.floating,
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8)),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                       margin: const EdgeInsets.all(16),
                     ),
                   );
@@ -150,7 +158,9 @@ class AiRecommendationsCard extends ConsumerWidget {
               }
             },
             onRate: (key, isRelevant) async {
-              await ref.read(recommendationsProvider.notifier).rateRelevance(
+              await ref
+                  .read(recommendationsProvider.notifier)
+                  .rateRelevance(
                     key,
                     isRelevant: isRelevant,
                     ratingScore: isRelevant ? 5 : 1,
@@ -167,7 +177,8 @@ class AiRecommendationsCard extends ConsumerWidget {
                     duration: const Duration(seconds: 2),
                     behavior: SnackBarBehavior.floating,
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8)),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                     margin: const EdgeInsets.all(16),
                   ),
                 );
@@ -190,8 +201,7 @@ class _SectionHeader extends StatelessWidget {
     final badge = !isPersonalized
         ? Container(
             constraints: const BoxConstraints(maxWidth: 320),
-            padding:
-                const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
               color: const Color(0xFFFEF3C7),
               borderRadius: BorderRadius.circular(20),
@@ -200,8 +210,11 @@ class _SectionHeader extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: const [
-                Icon(Icons.info_outline_rounded,
-                    size: 11, color: Color(0xFFD97706)),
+                Icon(
+                  Icons.info_outline_rounded,
+                  size: 11,
+                  color: Color(0xFFD97706),
+                ),
                 SizedBox(width: 4),
                 Flexible(
                   child: Text(
@@ -220,8 +233,7 @@ class _SectionHeader extends StatelessWidget {
           )
         : Container(
             constraints: const BoxConstraints(maxWidth: 320),
-            padding:
-                const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
               color: const Color(0xFFDCFCE7),
               borderRadius: BorderRadius.circular(20),
@@ -230,8 +242,11 @@ class _SectionHeader extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: const [
-                Icon(Icons.verified_rounded,
-                    size: 10, color: Color(0xFF16A34A)),
+                Icon(
+                  Icons.verified_rounded,
+                  size: 10,
+                  color: Color(0xFF16A34A),
+                ),
                 SizedBox(width: 3),
                 Flexible(
                   child: Text(
@@ -277,8 +292,11 @@ class _SectionHeader extends StatelessWidget {
                     ),
                   ],
                 ),
-                child: const Icon(Icons.auto_awesome_rounded,
-                    color: Colors.white, size: 16),
+                child: const Icon(
+                  Icons.auto_awesome_rounded,
+                  color: Colors.white,
+                  size: 16,
+                ),
               ),
               const SizedBox(width: 10),
               Flexible(
@@ -338,7 +356,7 @@ class _RecommendationsList extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         clipBehavior: Clip.none,
         itemCount: items.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 14),
+        separatorBuilder: (_, _) => const SizedBox(width: 14),
         itemBuilder: (context, i) {
           final item = items[i];
           return _RecommendationCard(
@@ -375,8 +393,7 @@ class _RecommendationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final accent = _categoryAccent(item.category);
     final icon = _categoryIcon(item.category, item.icon);
-    final effortColor =
-        _effortColors[item.effortLevel] ?? CIColors.forest600;
+    final effortColor = _effortColors[item.effortLevel] ?? CIColors.forest600;
     final effortBg =
         _effortBgColors[item.effortLevel] ?? const Color(0xFFDCFCE7);
 
@@ -387,19 +404,19 @@ class _RecommendationCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(CISpacing.radiusLg),
         border: Border.all(
           color: isApplied
-              ? CIColors.forest400.withOpacity(0.6)
+              ? CIColors.forest400.withValues(alpha: 0.6)
               : const Color(0xFFE5E7EB),
           width: isApplied ? 1.5 : 1.0,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
           if (isApplied)
             BoxShadow(
-              color: CIColors.forest400.withOpacity(0.15),
+              color: CIColors.forest400.withValues(alpha: 0.15),
               blurRadius: 12,
               offset: const Offset(0, 2),
             ),
@@ -412,7 +429,7 @@ class _RecommendationCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
             decoration: BoxDecoration(
-              color: accent.withOpacity(0.07),
+              color: accent.withValues(alpha: 0.07),
               borderRadius: const BorderRadius.only(
                 topLeft: Radius.circular(CISpacing.radiusLg),
                 topRight: Radius.circular(CISpacing.radiusLg),
@@ -423,7 +440,7 @@ class _RecommendationCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(7),
                   decoration: BoxDecoration(
-                    color: accent.withOpacity(0.12),
+                    color: accent.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(icon, color: accent, size: 16),
@@ -445,8 +462,11 @@ class _RecommendationCard extends StatelessWidget {
                 if (isApplied)
                   const Padding(
                     padding: EdgeInsets.only(left: 4),
-                    child: Icon(Icons.check_circle_rounded,
-                        color: Color(0xFF16A34A), size: 16),
+                    child: Icon(
+                      Icons.check_circle_rounded,
+                      color: Color(0xFF16A34A),
+                      size: 16,
+                    ),
                   ),
               ],
             ),
@@ -476,8 +496,10 @@ class _RecommendationCard extends StatelessWidget {
               children: [
                 // CO₂e saving badge
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFF0FDF4),
                     borderRadius: BorderRadius.circular(20),
@@ -486,8 +508,11 @@ class _RecommendationCard extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.co2_rounded,
-                          size: 11, color: Color(0xFF16A34A)),
+                      const Icon(
+                        Icons.co2_rounded,
+                        size: 11,
+                        color: Color(0xFF16A34A),
+                      ),
                       const SizedBox(width: 3),
                       Text(
                         '−${item.estimatedSavingKgCo2ePerYear.toStringAsFixed(0)} kg/yr',
@@ -503,12 +528,16 @@ class _RecommendationCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 // Effort chip
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: effortBg,
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: effortColor.withOpacity(0.3)),
+                    border: Border.all(
+                      color: effortColor.withValues(alpha: 0.3),
+                    ),
                   ),
                   child: Text(
                     '${item.effortLevel} effort',
@@ -545,14 +574,21 @@ class _RecommendationCard extends StatelessWidget {
                       onTap: () => onRate(true),
                       borderRadius: BorderRadius.circular(4),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
-                          color: item.userFeedbackRating != null && item.userFeedbackRating! >= 4
+                          color:
+                              item.userFeedbackRating != null &&
+                                  item.userFeedbackRating! >= 4
                               ? const Color(0xFFDCFCE7)
                               : const Color(0xFFF9FAFB),
                           borderRadius: BorderRadius.circular(4),
                           border: Border.all(
-                            color: item.userFeedbackRating != null && item.userFeedbackRating! >= 4
+                            color:
+                                item.userFeedbackRating != null &&
+                                    item.userFeedbackRating! >= 4
                                 ? const Color(0xFF86EFAC)
                                 : const Color(0xFFE5E7EB),
                           ),
@@ -563,7 +599,9 @@ class _RecommendationCard extends StatelessWidget {
                             Icon(
                               Icons.thumb_up_alt_outlined,
                               size: 11,
-                              color: item.userFeedbackRating != null && item.userFeedbackRating! >= 4
+                              color:
+                                  item.userFeedbackRating != null &&
+                                      item.userFeedbackRating! >= 4
                                   ? const Color(0xFF16A34A)
                                   : CIColors.textSecondary,
                             ),
@@ -573,7 +611,9 @@ class _RecommendationCard extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w600,
-                                color: item.userFeedbackRating != null && item.userFeedbackRating! >= 4
+                                color:
+                                    item.userFeedbackRating != null &&
+                                        item.userFeedbackRating! >= 4
                                     ? const Color(0xFF16A34A)
                                     : CIColors.textSecondary,
                               ),
@@ -587,14 +627,21 @@ class _RecommendationCard extends StatelessWidget {
                       onTap: () => onRate(false),
                       borderRadius: BorderRadius.circular(4),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
-                          color: item.userFeedbackRating != null && item.userFeedbackRating! < 3
+                          color:
+                              item.userFeedbackRating != null &&
+                                  item.userFeedbackRating! < 3
                               ? const Color(0xFFFEE2E2)
                               : const Color(0xFFF9FAFB),
                           borderRadius: BorderRadius.circular(4),
                           border: Border.all(
-                            color: item.userFeedbackRating != null && item.userFeedbackRating! < 3
+                            color:
+                                item.userFeedbackRating != null &&
+                                    item.userFeedbackRating! < 3
                                 ? const Color(0xFFFCA5A5)
                                 : const Color(0xFFE5E7EB),
                           ),
@@ -605,7 +652,9 @@ class _RecommendationCard extends StatelessWidget {
                             Icon(
                               Icons.thumb_down_alt_outlined,
                               size: 11,
-                              color: item.userFeedbackRating != null && item.userFeedbackRating! < 3
+                              color:
+                                  item.userFeedbackRating != null &&
+                                      item.userFeedbackRating! < 3
                                   ? const Color(0xFFDC2626)
                                   : CIColors.textSecondary,
                             ),
@@ -615,7 +664,9 @@ class _RecommendationCard extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w600,
-                                color: item.userFeedbackRating != null && item.userFeedbackRating! < 3
+                                color:
+                                    item.userFeedbackRating != null &&
+                                        item.userFeedbackRating! < 3
                                     ? const Color(0xFFDC2626)
                                     : CIColors.textSecondary,
                               ),
@@ -641,8 +692,11 @@ class _RecommendationCard extends StatelessWidget {
               child: isApplied
                   ? OutlinedButton.icon(
                       onPressed: null,
-                      icon: const Icon(Icons.check_rounded,
-                          size: 14, color: Color(0xFF16A34A)),
+                      icon: const Icon(
+                        Icons.check_rounded,
+                        size: 14,
+                        color: Color(0xFF16A34A),
+                      ),
                       label: const Text(
                         'Applied — Tracking Impact',
                         style: TextStyle(
@@ -653,11 +707,14 @@ class _RecommendationCard extends StatelessWidget {
                       ),
                       style: OutlinedButton.styleFrom(
                         side: const BorderSide(
-                            color: Color(0xFF86EFAC), width: 1.5),
+                          color: Color(0xFF86EFAC),
+                          width: 1.5,
+                        ),
                         backgroundColor: const Color(0xFFF0FDF4),
                         shape: RoundedRectangleBorder(
-                          borderRadius:
-                              BorderRadius.circular(CISpacing.radiusMd),
+                          borderRadius: BorderRadius.circular(
+                            CISpacing.radiusMd,
+                          ),
                         ),
                         padding: EdgeInsets.zero,
                       ),
@@ -667,12 +724,14 @@ class _RecommendationCard extends StatelessWidget {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: CIColors.forest700,
                         foregroundColor: Colors.white,
-                        disabledBackgroundColor:
-                            CIColors.forest700.withOpacity(0.6),
+                        disabledBackgroundColor: CIColors.forest700.withValues(
+                          alpha: 0.6,
+                        ),
                         elevation: 0,
                         shape: RoundedRectangleBorder(
-                          borderRadius:
-                              BorderRadius.circular(CISpacing.radiusMd),
+                          borderRadius: BorderRadius.circular(
+                            CISpacing.radiusMd,
+                          ),
                         ),
                         padding: EdgeInsets.zero,
                       ),
@@ -712,8 +771,8 @@ class _LoadingShimmer extends StatelessWidget {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: 3,
-        separatorBuilder: (_, __) => const SizedBox(width: 14),
-        itemBuilder: (_, __) => Container(
+        separatorBuilder: (_, _) => const SizedBox(width: 14),
+        itemBuilder: (_, _) => Container(
           width: 272,
           decoration: BoxDecoration(
             color: Colors.white,
@@ -741,14 +800,16 @@ class _LoadingShimmer extends StatelessWidget {
                     Container(height: 10, color: const Color(0xFFF3F4F6)),
                     const SizedBox(height: 6),
                     Container(
-                        height: 10,
-                        width: 180,
-                        color: const Color(0xFFF3F4F6)),
+                      height: 10,
+                      width: 180,
+                      color: const Color(0xFFF3F4F6),
+                    ),
                     const SizedBox(height: 6),
                     Container(
-                        height: 10,
-                        width: 140,
-                        color: const Color(0xFFF3F4F6)),
+                      height: 10,
+                      width: 140,
+                      color: const Color(0xFFF3F4F6),
+                    ),
                   ],
                 ),
               ),
@@ -772,8 +833,11 @@ class _EmptyState extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.auto_awesome_rounded,
-              color: Color(0xFFD1D5DB), size: 32),
+          const Icon(
+            Icons.auto_awesome_rounded,
+            color: Color(0xFFD1D5DB),
+            size: 32,
+          ),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
@@ -782,13 +846,17 @@ class _EmptyState extends StatelessWidget {
                 Text(
                   'Log at least 7 days of activity',
                   style: CITypography.bodyMedium.copyWith(
-                      fontSize: 13, fontWeight: FontWeight.w600),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   'Once you have a week of data, the AI will generate personalised recommendations for your biggest emission sources.',
                   style: CITypography.caption.copyWith(
-                      color: CIColors.textSecondary, fontSize: 12),
+                    color: CIColors.textSecondary,
+                    fontSize: 12,
+                  ),
                 ),
               ],
             ),
@@ -816,18 +884,24 @@ class _ErrorBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.warning_amber_rounded,
-              color: CIColors.error, size: 18),
+          const Icon(
+            Icons.warning_amber_rounded,
+            color: CIColors.error,
+            size: 18,
+          ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(message,
-                style: const TextStyle(fontSize: 12, color: Color(0xFF991B1B))),
+            child: Text(
+              message,
+              style: const TextStyle(fontSize: 12, color: Color(0xFF991B1B)),
+            ),
           ),
           TextButton(
             onPressed: onRetry,
-            child: const Text('Retry',
-                style:
-                    TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+            child: const Text(
+              'Retry',
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+            ),
           ),
         ],
       ),

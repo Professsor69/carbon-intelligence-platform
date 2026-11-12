@@ -136,26 +136,23 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
   Widget build(BuildContext context) {
     final isDesktop = context.isDesktop;
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final contentWidth = constraints.maxWidth > 1200
-            ? 1200.0
-            : (constraints.maxWidth - (isDesktop ? 64 : 32)).clamp(300.0, 1200.0);
-
-        return SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-            horizontal: isDesktop ? 32 : 16,
-            vertical: 24,
-          ),
-          child: Center(
-            child: SizedBox(
-              width: contentWidth,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
+    return SingleChildScrollView(
+      padding: EdgeInsets.symmetric(
+        horizontal: isDesktop ? 32 : 16,
+        vertical: 24,
+      ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1200),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
                   // ── Header Row ─────────────────────────────────────────────
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 12,
+                    runSpacing: 10,
                     children: [
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -232,8 +229,6 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
             ),
           ),
         );
-      },
-    );
   }
 
   // ───────────────────────────────────────────────────────────────────────────

@@ -14,7 +14,9 @@ class PersonalInitiativesApi {
     try {
       final response = await _client.dio.get(ApiEndpoints.personalInitiatives);
       final list = (response.data as List<dynamic>)
-          .map((e) => InitiativeSummaryModel.fromJson(e as Map<String, dynamic>))
+          .map(
+            (e) => InitiativeSummaryModel.fromJson(e as Map<String, dynamic>),
+          )
           .toList();
       return list;
     } on DioException catch (e) {
@@ -36,24 +38,33 @@ class PersonalInitiativesApi {
         ApiEndpoints.personalInitiatives,
         data: {
           'title': title,
-          if (description != null) 'description': description,
-          'start_date': "${startDate.year.toString().padLeft(4, '0')}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')}",
+          'description': ?description,
+          'start_date':
+              "${startDate.year.toString().padLeft(4, '0')}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')}",
           'category': category.toLowerCase(),
-          if (recommendationKey != null) 'recommendation_key': recommendationKey,
+          'recommendation_key': ?recommendationKey,
           'target_reduction_percentage': targetReductionPercentage,
         },
       );
-      return InitiativeSummaryModel.fromJson(response.data as Map<String, dynamic>);
+      return InitiativeSummaryModel.fromJson(
+        response.data as Map<String, dynamic>,
+      );
     } on DioException catch (e) {
       throw ApiException.fromDioError(e);
     }
   }
 
   /// GET /personal/initiatives/{id}/attribution (AC-10-02, AC-10-03)
-  Future<InitiativeAttributionReportModel> getAttributionReport(String initiativeId) async {
+  Future<InitiativeAttributionReportModel> getAttributionReport(
+    String initiativeId,
+  ) async {
     try {
-      final response = await _client.dio.get(ApiEndpoints.personalInitiativeAttribution(initiativeId));
-      return InitiativeAttributionReportModel.fromJson(response.data as Map<String, dynamic>);
+      final response = await _client.dio.get(
+        ApiEndpoints.personalInitiativeAttribution(initiativeId),
+      );
+      return InitiativeAttributionReportModel.fromJson(
+        response.data as Map<String, dynamic>,
+      );
     } on DioException catch (e) {
       throw ApiException.fromDioError(e);
     }
@@ -74,7 +85,9 @@ class PersonalInitiativesApi {
   /// DELETE /personal/initiatives/{id}
   Future<void> deleteInitiative(String initiativeId) async {
     try {
-      await _client.dio.delete(ApiEndpoints.personalInitiativeDelete(initiativeId));
+      await _client.dio.delete(
+        ApiEndpoints.personalInitiativeDelete(initiativeId),
+      );
     } on DioException catch (e) {
       throw ApiException.fromDioError(e);
     }

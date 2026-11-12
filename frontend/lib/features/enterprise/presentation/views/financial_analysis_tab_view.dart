@@ -71,64 +71,85 @@ class FinancialAnalysisTabView extends ConsumerWidget {
                 ),
 
               // ── 4 KPI Financial Metric Cards ──────────────────────────────
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildMetricCard(
-                      label: 'TOTAL FINANCIAL LIABILITY',
-                      value: summary != null ? currencyFmt.format(summary.totalFinancialLiability12mUsd) : '...',
-                      subtitle: summary != null ? 'Avg: ${currencyFmt.format(summary.averageMonthlyCostUsd)} / mo' : 'Loading...',
-                      badgeText: summary != null ? '${summary.yoyChangePercent > 0 ? "+" : ""}${summary.yoyChangePercent}% YoY' : null,
-                      badgePositive: summary != null && summary.yoyChangePercent <= 0,
-                      icon: Icons.payments_rounded,
-                      iconColor: const Color(0xFFD97706),
-                      iconBg: const Color(0xFFFEF3C7),
-                    ),
-                  ),
-                  const SizedBox(width: CISpacing.md),
-                  Expanded(
-                    child: _buildMetricCard(
-                      label: 'EFFECTIVE CARBON PRICE',
-                      value: currentPricing != null ? '\$${currentPricing.priceUsd.toStringAsFixed(2)} / t' : '...',
-                      subtitle: currentPricing != null ? '${currentPricing.region} • ${currentPricing.pricingScheme}' : 'Loading...',
-                      badgeText: currentPricing != null ? '${currentPricing.change24hPercent >= 0 ? "+" : ""}${currentPricing.change24hPercent}% 24h' : null,
-                      badgePositive: currentPricing != null && currentPricing.change24hPercent <= 0,
-                      icon: Icons.trending_up_rounded,
-                      iconColor: const Color(0xFF0F766E),
-                      iconBg: const Color(0xFFCCFBF1),
-                    ),
-                  ),
-                  const SizedBox(width: CISpacing.md),
-                  Expanded(
-                    child: _buildMetricCard(
-                      label: 'TOTAL EMISSIONS (${state.selectedMonths} MO)',
-                      value: summary != null
-                          ? (summary.totalEmissions12mTco2e >= 1000
-                              ? '${compactFmt.format(summary.totalEmissions12mTco2e / 1000)} tCO₂e'
-                              : '${summary.totalEmissions12mTco2e.toStringAsFixed(1)} kg CO₂e')
-                          : '...',
-                      subtitle: 'Scopes 1, 2, and 3 aggregate',
-                      badgeText: 'GHG Protocol Certified',
-                      badgePositive: true,
-                      icon: Icons.cloud_outlined,
-                      iconColor: const Color(0xFF2563EB),
-                      iconBg: const Color(0xFFEFF6FF),
-                    ),
-                  ),
-                  const SizedBox(width: CISpacing.md),
-                  Expanded(
-                    child: _buildMetricCard(
-                      label: 'US-06 WHAT-IF SAVINGS (20%)',
-                      value: summary != null ? currencyFmt.format(summary.potentialSavings20pctReduction) : '...',
-                      subtitle: 'Direct annual tax reduction',
-                      badgeText: 'Ready for Sim',
-                      badgePositive: true,
-                      icon: Icons.savings_rounded,
-                      iconColor: const Color(0xFF059669),
-                      iconBg: const Color(0xFFD1FAE5),
-                    ),
-                  ),
-                ],
+              Builder(
+                builder: (context) {
+                  final screenWidth = MediaQuery.sizeOf(context).width;
+                  final availableWidth = (screenWidth > 1248 ? 1200.0 : screenWidth - 48).clamp(280.0, 1200.0);
+                  final isNarrow = availableWidth < 700;
+                  final itemWidth = availableWidth < 500
+                      ? availableWidth
+                      : (availableWidth - 12) / 2;
+
+                  final card1 = _buildMetricCard(
+                    label: 'TOTAL FINANCIAL LIABILITY',
+                    value: summary != null ? currencyFmt.format(summary.totalFinancialLiability12mUsd) : '...',
+                    subtitle: summary != null ? 'Avg: ${currencyFmt.format(summary.averageMonthlyCostUsd)} / mo' : 'Loading...',
+                    badgeText: summary != null ? '${summary.yoyChangePercent > 0 ? "+" : ""}${summary.yoyChangePercent}% YoY' : null,
+                    badgePositive: summary != null && summary.yoyChangePercent <= 0,
+                    icon: Icons.payments_rounded,
+                    iconColor: const Color(0xFFD97706),
+                    iconBg: const Color(0xFFFEF3C7),
+                  );
+                  final card2 = _buildMetricCard(
+                    label: 'EFFECTIVE CARBON PRICE',
+                    value: currentPricing != null ? '\$${currentPricing.priceUsd.toStringAsFixed(2)} / t' : '...',
+                    subtitle: currentPricing != null ? '${currentPricing.region} • ${currentPricing.pricingScheme}' : 'Loading...',
+                    badgeText: currentPricing != null ? '${currentPricing.change24hPercent >= 0 ? "+" : ""}${currentPricing.change24hPercent}% 24h' : null,
+                    badgePositive: currentPricing != null && currentPricing.change24hPercent <= 0,
+                    icon: Icons.trending_up_rounded,
+                    iconColor: const Color(0xFF0F766E),
+                    iconBg: const Color(0xFFCCFBF1),
+                  );
+                  final card3 = _buildMetricCard(
+                    label: 'TOTAL EMISSIONS (${state.selectedMonths} MO)',
+                    value: summary != null
+                        ? (summary.totalEmissions12mTco2e >= 1000
+                            ? '${compactFmt.format(summary.totalEmissions12mTco2e / 1000)} tCO₂e'
+                            : '${summary.totalEmissions12mTco2e.toStringAsFixed(1)} kg CO₂e')
+                        : '...',
+                    subtitle: 'Scopes 1, 2, and 3 aggregate',
+                    badgeText: 'GHG Protocol Certified',
+                    badgePositive: true,
+                    icon: Icons.cloud_outlined,
+                    iconColor: const Color(0xFF2563EB),
+                    iconBg: const Color(0xFFEFF6FF),
+                  );
+                  final card4 = _buildMetricCard(
+                    label: 'US-06 WHAT-IF SAVINGS (20%)',
+                    value: summary != null ? currencyFmt.format(summary.potentialSavings20pctReduction) : '...',
+                    subtitle: 'Direct annual tax reduction',
+                    badgeText: 'Ready for Sim',
+                    badgePositive: true,
+                    icon: Icons.savings_rounded,
+                    iconColor: const Color(0xFF059669),
+                    iconBg: const Color(0xFFD1FAE5),
+                  );
+
+                  if (isNarrow) {
+                    return Wrap(
+                      spacing: 12,
+                      runSpacing: 12,
+                      children: [
+                        SizedBox(width: itemWidth, child: card1),
+                        SizedBox(width: itemWidth, child: card2),
+                        SizedBox(width: itemWidth, child: card3),
+                        SizedBox(width: itemWidth, child: card4),
+                      ],
+                    );
+                  }
+
+                  return Row(
+                    children: [
+                      Expanded(child: card1),
+                      const SizedBox(width: CISpacing.md),
+                      Expanded(child: card2),
+                      const SizedBox(width: CISpacing.md),
+                      Expanded(child: card3),
+                      const SizedBox(width: CISpacing.md),
+                      Expanded(child: card4),
+                    ],
+                  );
+                },
               ),
 
               const SizedBox(height: CISpacing.lg),
@@ -138,22 +159,28 @@ class FinancialAnalysisTabView extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 12,
+                      runSpacing: 10,
                       children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Monthly Carbon Emissions vs. Estimated Operational Costs',
-                              style: CITypography.h3.copyWith(fontSize: 16),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'Correlating historical monthly corporate carbon emissions with regional taxation and energy surcharges.',
-                              style: CITypography.bodyMuted.copyWith(fontSize: 12.5),
-                            ),
-                          ],
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 620),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Monthly Carbon Emissions vs. Estimated Operational Costs',
+                                style: CITypography.h3.copyWith(fontSize: 16),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Correlating historical monthly corporate carbon emissions with regional taxation and energy surcharges.',
+                                style: CITypography.bodyMuted.copyWith(fontSize: 12.5),
+                              ),
+                            ],
+                          ),
                         ),
                         // Refresh status pill
                         Container(
@@ -268,47 +295,58 @@ class FinancialAnalysisTabView extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        'Carbon-to-Financial Cost Correlation',
-                        style: CITypography.h3.copyWith(fontSize: 18),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFDCFCE7),
-                          borderRadius: BorderRadius.circular(4),
-                          border: Border.all(color: const Color(0xFF86EFAC)),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.sizeOf(context).width > 700
+                      ? 500
+                      : (MediaQuery.sizeOf(context).width - 100).clamp(200.0, 500.0),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          'Carbon-to-Financial Cost Correlation',
+                          style: CITypography.h3.copyWith(fontSize: 18),
                         ),
-                        child: const Text(
-                          'US-02 ACTIVE',
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF166534),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFDCFCE7),
+                            borderRadius: BorderRadius.circular(4),
+                            border: Border.all(color: const Color(0xFF86EFAC)),
+                          ),
+                          child: const Text(
+                            'US-02 ACTIVE',
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF166534),
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  const Text(
-                    'Correlate carbon taxation with operational liability under regional pricing frameworks.',
-                    style: TextStyle(fontSize: 12.5, color: Color(0xFF6B7280)),
-                  ),
-                ],
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    const Text(
+                      'Correlate carbon taxation with operational liability under regional pricing frameworks.',
+                      style: TextStyle(fontSize: 12.5, color: Color(0xFF6B7280)),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
 
           // Action controls: Region selector, time horizon, live 24h refresh
-          Row(
-            mainAxisSize: MainAxisSize.min,
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               // Region Dropdown
               Container(
@@ -534,26 +572,34 @@ class FinancialAnalysisTabView extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            runSpacing: 8,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.public, size: 18, color: CIColors.forest800),
-                      const SizedBox(width: 8),
-                      Text('Regional Carbon Pricing Benchmarks (Fluctuation Monitor)',
-                          style: CITypography.h3.copyWith(fontSize: 15)),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  const Text(
-                    'Direct feed from ICE, EEX, and World Bank Carbon Pricing Dashboard. Select any region to re-correlate liability.',
-                    style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
-                  ),
-                ],
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 620),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.public, size: 18, color: CIColors.forest800),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text('Regional Carbon Pricing Benchmarks (Fluctuation Monitor)',
+                              style: CITypography.h3.copyWith(fontSize: 15)),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    const Text(
+                      'Direct feed from ICE, EEX, and World Bank Carbon Pricing Dashboard. Select any region to re-correlate liability.',
+                      style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+                    ),
+                  ],
+                ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -699,10 +745,14 @@ class FinancialAnalysisTabView extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
                     padding: const EdgeInsets.all(8),
@@ -717,11 +767,11 @@ class FinancialAnalysisTabView extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Column(
+                  const Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: const [
+                    children: [
                       Text(
-                        'What-If Scenario Simulation Contract (US-06 Reusable)',
+                        'What-If Scenario Simulation',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
@@ -730,7 +780,7 @@ class FinancialAnalysisTabView extends ConsumerWidget {
                       ),
                       SizedBox(height: 2),
                       Text(
-                        'Direct model reuse for future decarbonization simulations and cost reduction planning.',
+                        'Decarbonization simulation and cost planning.',
                         style: TextStyle(fontSize: 12, color: Color(0xFF9CA3AF)),
                       ),
                     ],
@@ -758,166 +808,178 @@ class FinancialAnalysisTabView extends ConsumerWidget {
           const SizedBox(height: 20),
 
           // Slider & Simulation Output
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // Slider Column
-              Expanded(
-                flex: 5,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          'Target Emission Reduction %',
-                          style: TextStyle(color: Color(0xFFE5E7EB), fontSize: 13, fontWeight: FontWeight.w600),
-                        ),
-                        Text(
-                          '${state.simulationPct.toInt()}% Reduction',
-                          style: const TextStyle(
-                            color: Color(0xFFA3E6BA),
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ],
-                    ),
-                    SliderTheme(
-                      data: SliderTheme.of(context).copyWith(
-                        activeTrackColor: const Color(0xFFA3E6BA),
-                        inactiveTrackColor: Colors.white.withValues(alpha: 0.2),
-                        thumbColor: const Color(0xFFA3E6BA),
-                        overlayColor: const Color(0xFFA3E6BA).withValues(alpha: 0.2),
-                      ),
-                      child: Slider(
-                        value: state.simulationPct,
-                        min: 5,
-                        max: 60,
-                        divisions: 11,
-                        onChanged: (val) => controller.updateSimulationPercentage(val),
-                      ),
-                    ),
-                    // Preset pills
-                    Row(
-                      children: [10.0, 20.0, 30.0, 50.0].map((preset) {
-                        final isSelected = state.simulationPct == preset;
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: InkWell(
-                            onTap: () => controller.updateSimulationPercentage(preset),
-                            borderRadius: BorderRadius.circular(4),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: isSelected
-                                    ? const Color(0xFFA3E6BA)
-                                    : Colors.white.withValues(alpha: 0.1),
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text(
-                                '${preset.toInt()}%',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: isSelected ? const Color(0xFF0F291E) : Colors.white,
-                                ),
-                              ),
-                            ),
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                  ],
-                ),
-              ),
+          Builder(
+            builder: (context) {
+              final screenWidth = MediaQuery.sizeOf(context).width;
+              final isNarrow = screenWidth < 700;
 
-              const SizedBox(width: 24),
-
-              // Output Cards
-              Expanded(
-                flex: 4,
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-                  ),
-                  child: Row(
+              final sliderCol = Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'ANNUAL FINANCIAL SAVINGS',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: Color(0xFF9CA3AF),
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              sim != null ? currencyFmt.format(sim.annualFinancialSavingsUsd) : '...',
-                              style: const TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w800,
-                                color: Color(0xFFA3E6BA),
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              sim != null ? '${currencyFmt.format(sim.monthlyFinancialSavingsUsd)} / month' : '',
-                              style: const TextStyle(fontSize: 11, color: Color(0xFFD1D5DB)),
-                            ),
-                          ],
-                        ),
+                      const Text(
+                        'Target Emission Reduction %',
+                        style: TextStyle(color: Color(0xFFE5E7EB), fontSize: 13, fontWeight: FontWeight.w600),
                       ),
-                      Container(
-                        width: 1,
-                        height: 50,
-                        color: Colors.white.withValues(alpha: 0.15),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'TARGET FOOTPRINT',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: Color(0xFF9CA3AF),
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              sim != null ? '${sim.targetEmissionsTco2e.toInt()} tCO₂e' : '...',
-                              style: const TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w800,
-                                color: Colors.white,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              sim != null
-                                  ? 'Down from ${sim.baselineEmissionsTco2e.toInt()} t'
-                                  : '',
-                              style: const TextStyle(fontSize: 11, color: Color(0xFFD1D5DB)),
-                            ),
-                          ],
+                      Text(
+                        '${state.simulationPct.toInt()}% Reduction',
+                        style: const TextStyle(
+                          color: Color(0xFFA3E6BA),
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
                     ],
                   ),
+                  SliderTheme(
+                    data: SliderTheme.of(context).copyWith(
+                      activeTrackColor: const Color(0xFFA3E6BA),
+                      inactiveTrackColor: Colors.white.withValues(alpha: 0.2),
+                      thumbColor: const Color(0xFFA3E6BA),
+                      overlayColor: const Color(0xFFA3E6BA).withValues(alpha: 0.2),
+                    ),
+                    child: Slider(
+                      value: state.simulationPct,
+                      min: 5,
+                      max: 60,
+                      divisions: 11,
+                      onChanged: (val) => controller.updateSimulationPercentage(val),
+                    ),
+                  ),
+                  // Preset pills
+                  Row(
+                    children: [10.0, 20.0, 30.0, 50.0].map((preset) {
+                      final isSelected = state.simulationPct == preset;
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: InkWell(
+                          onTap: () => controller.updateSimulationPercentage(preset),
+                          borderRadius: BorderRadius.circular(4),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? const Color(0xFFA3E6BA)
+                                  : Colors.white.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Text(
+                              '${preset.toInt()}%',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: isSelected ? const Color(0xFF0F291E) : Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ],
+              );
+
+              final outputCards = Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
                 ),
-              ),
-            ],
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'ANNUAL FINANCIAL SAVINGS',
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF9CA3AF),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            sim != null ? currencyFmt.format(sim.annualFinancialSavingsUsd) : '...',
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFFA3E6BA),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            sim != null ? '${currencyFmt.format(sim.monthlyFinancialSavingsUsd)} / month' : '',
+                            style: const TextStyle(fontSize: 11, color: Color(0xFFD1D5DB)),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      width: 1,
+                      height: 50,
+                      color: Colors.white.withValues(alpha: 0.15),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'TARGET FOOTPRINT',
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF9CA3AF),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            sim != null ? '${sim.targetEmissionsTco2e.toInt()} tCO₂e' : '...',
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            sim != null
+                                ? 'Down from ${sim.baselineEmissionsTco2e.toInt()} t'
+                                : '',
+                            style: const TextStyle(fontSize: 11, color: Color(0xFFD1D5DB)),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              );
+
+              if (isNarrow) {
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    sliderCol,
+                    const SizedBox(height: 16),
+                    outputCards,
+                  ],
+                );
+              }
+
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(flex: 5, child: sliderCol),
+                  const SizedBox(width: 24),
+                  Expanded(flex: 4, child: outputCards),
+                ],
+              );
+            },
           ),
         ],
       ),
@@ -938,8 +1000,11 @@ class FinancialAnalysisTabView extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -950,7 +1015,7 @@ class FinancialAnalysisTabView extends ConsumerWidget {
                   ),
                   const SizedBox(height: 2),
                   const Text(
-                    'Itemized financial liability by Scope 1 (Direct Tax), Scope 2 (Energy Surcharge), and Scope 3 (Value Chain Risk).',
+                    'Itemized financial liability by Scope 1, Scope 2, and Scope 3.',
                     style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
                   ),
                 ],
@@ -983,90 +1048,109 @@ class FinancialAnalysisTabView extends ConsumerWidget {
           const Divider(height: 1, color: Color(0xFFF3F4F6)),
           const SizedBox(height: 10),
 
-          // Table Header
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF9FAFB),
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Row(
-              children: const [
-                Expanded(flex: 2, child: Text('MONTH', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF6B7280)))),
-                Expanded(flex: 2, child: Text('EMISSIONS', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF6B7280)))),
-                Expanded(flex: 2, child: Text('SCOPE 1 (DIRECT TAX)', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF6B7280)))),
-                Expanded(flex: 2, child: Text('SCOPE 2 (SURCHARGE)', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF6B7280)))),
-                Expanded(flex: 2, child: Text('SCOPE 3 (EXPOSURE)', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF6B7280)))),
-                Expanded(flex: 2, child: Text('TOTAL LIABILITY', textAlign: TextAlign.right, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF6B7280)))),
-              ],
-            ),
-          ),
-
-          // Table Rows
-          ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: rows.length,
-            separatorBuilder: (context, index) => const Divider(height: 1, color: Color(0xFFF3F4F6)),
-            itemBuilder: (context, index) {
-              final row = rows[index];
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                child: Row(
+          // Horizontal scroll wrapper for table header and rows on small screens
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 700),
+              child: SizedBox(
+                width: 700,
+                child: Column(
                   children: [
-                    Expanded(
-                      flex: 2,
-                      child: Text(
-                        row.monthLabel,
-                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF111827)),
+                    // Table Header
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF9FAFB),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Row(
+                        children: const [
+                          Expanded(flex: 2, child: Text('MONTH', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF6B7280)))),
+                          Expanded(flex: 2, child: Text('EMISSIONS', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF6B7280)))),
+                          Expanded(flex: 2, child: Text('SCOPE 1 (DIRECT TAX)', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF6B7280)))),
+                          Expanded(flex: 2, child: Text('SCOPE 2 (SURCHARGE)', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF6B7280)))),
+                          Expanded(flex: 2, child: Text('SCOPE 3 (EXPOSURE)', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF6B7280)))),
+                          Expanded(flex: 2, child: Text('TOTAL LIABILITY', textAlign: TextAlign.right, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF6B7280)))),
+                        ],
                       ),
                     ),
-                    Expanded(
-                      flex: 2,
-                      child: Text(
-                        row.totalEmissionsTco2e >= 1000
-                            ? '${(row.totalEmissionsTco2e / 1000).toStringAsFixed(1)} tCO₂e'
-                            : '${row.totalEmissionsTco2e.toStringAsFixed(1)} kg CO₂e',
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF0F766E)),
-                      ),
-                    ),
-                    Expanded(
-                      flex: 2,
-                      child: Text(
-                        currencyFmt.format(row.carbonTaxScope1Usd),
-                        style: const TextStyle(fontSize: 12, color: Color(0xFF4B5563)),
-                      ),
-                    ),
-                    Expanded(
-                      flex: 2,
-                      child: Text(
-                        currencyFmt.format(row.energySurchargeScope2Usd),
-                        style: const TextStyle(fontSize: 12, color: Color(0xFF4B5563)),
-                      ),
-                    ),
-                    Expanded(
-                      flex: 2,
-                      child: Text(
-                        currencyFmt.format(row.supplyChainRiskScope3Usd),
-                        style: const TextStyle(fontSize: 12, color: Color(0xFF4B5563)),
-                      ),
-                    ),
-                    Expanded(
-                      flex: 2,
-                      child: Text(
-                        currencyFmt.format(row.totalFinancialCostUsd),
-                        textAlign: TextAlign.right,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF92400E),
+
+                    // Table Rows
+                    if (rows.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Center(
+                          child: Text(
+                            'No financial ledger records found for this period.',
+                            style: TextStyle(fontSize: 13, color: Color(0xFF6B7280)),
+                          ),
                         ),
-                      ),
-                    ),
+                      )
+                    else
+                      for (int i = 0; i < rows.length; i++) ...[
+                        if (i > 0) const Divider(height: 1, color: Color(0xFFF3F4F6)),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                flex: 2,
+                                child: Text(
+                                  rows[i].monthLabel,
+                                  style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF111827)),
+                                ),
+                              ),
+                              Expanded(
+                                flex: 2,
+                                child: Text(
+                                  rows[i].totalEmissionsTco2e >= 1000
+                                      ? '${(rows[i].totalEmissionsTco2e / 1000).toStringAsFixed(1)} tCO₂e'
+                                      : '${rows[i].totalEmissionsTco2e.toStringAsFixed(1)} kg CO₂e',
+                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF0F766E)),
+                                ),
+                              ),
+                              Expanded(
+                                flex: 2,
+                                child: Text(
+                                  currencyFmt.format(rows[i].carbonTaxScope1Usd),
+                                  style: const TextStyle(fontSize: 12, color: Color(0xFF4B5563)),
+                                ),
+                              ),
+                              Expanded(
+                                flex: 2,
+                                child: Text(
+                                  currencyFmt.format(rows[i].energySurchargeScope2Usd),
+                                  style: const TextStyle(fontSize: 12, color: Color(0xFF4B5563)),
+                                ),
+                              ),
+                              Expanded(
+                                flex: 2,
+                                child: Text(
+                                  currencyFmt.format(rows[i].supplyChainRiskScope3Usd),
+                                  style: const TextStyle(fontSize: 12, color: Color(0xFF4B5563)),
+                                ),
+                              ),
+                              Expanded(
+                                flex: 2,
+                                child: Text(
+                                  currencyFmt.format(rows[i].totalFinancialCostUsd),
+                                  textAlign: TextAlign.right,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w800,
+                                    color: Color(0xFF92400E),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                   ],
                 ),
-              );
-            },
+              ),
+            ),
           ),
         ],
       ),

@@ -8,6 +8,7 @@
 ///   - Provider exported at the bottom of the file
 ///   - API calls delegated to [RecommendationsApi]
 ///   - Typed [ApiException] handling
+library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/recommendations_api.dart';
@@ -20,10 +21,12 @@ import '../../../core/api/api_exceptions.dart';
 
 class RecommendationsState {
   final bool isLoading;
+
   /// Key of the recommendation currently being applied (null if none)
   final String? applyingKey;
   final String? errorMessage;
   final RecommendationsResponse? response;
+
   /// Keys that were applied in this session (for optimistic UI update)
   final Set<String> appliedThisSession;
 
@@ -44,8 +47,7 @@ class RecommendationsState {
 
   bool isApplied(String key) =>
       appliedThisSession.contains(key) ||
-      (recommendations
-          .any((r) => r.key == key && r.isApplied));
+      (recommendations.any((r) => r.key == key && r.isApplied));
 
   RecommendationsState copyWith({
     bool? isLoading,
@@ -70,12 +72,10 @@ class RecommendationsState {
 // Controller
 // ---------------------------------------------------------------------------
 
-class RecommendationsController
-    extends StateNotifier<RecommendationsState> {
+class RecommendationsController extends StateNotifier<RecommendationsState> {
   final RecommendationsApi _api;
 
-  RecommendationsController(this._api)
-      : super(const RecommendationsState()) {
+  RecommendationsController(this._api) : super(const RecommendationsState()) {
     loadRecommendations();
   }
 
@@ -120,10 +120,7 @@ class RecommendationsController
       await loadRecommendations(silent: true);
       return true;
     } on ApiException catch (e) {
-      state = state.copyWith(
-        clearApplyingKey: true,
-        errorMessage: e.message,
-      );
+      state = state.copyWith(clearApplyingKey: true, errorMessage: e.message);
       return false;
     } catch (_) {
       state = state.copyWith(
@@ -163,8 +160,10 @@ final recommendationsApiProvider = Provider<RecommendationsApi>((ref) {
   return RecommendationsApi();
 });
 
-final recommendationsProvider = StateNotifierProvider<
-    RecommendationsController, RecommendationsState>((ref) {
-  final api = ref.watch(recommendationsApiProvider);
-  return RecommendationsController(api);
-});
+final recommendationsProvider =
+    StateNotifierProvider<RecommendationsController, RecommendationsState>((
+      ref,
+    ) {
+      final api = ref.watch(recommendationsApiProvider);
+      return RecommendationsController(api);
+    });

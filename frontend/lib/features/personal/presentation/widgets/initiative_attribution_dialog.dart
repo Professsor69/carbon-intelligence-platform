@@ -11,7 +11,10 @@ class InitiativeAttributionDialog extends StatelessWidget {
 
   const InitiativeAttributionDialog({super.key, required this.report});
 
-  static void show(BuildContext context, InitiativeAttributionReportModel report) {
+  static void show(
+    BuildContext context,
+    InitiativeAttributionReportModel report,
+  ) {
     showDialog(
       context: context,
       builder: (ctx) => InitiativeAttributionDialog(report: report),
@@ -21,7 +24,9 @@ class InitiativeAttributionDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(CISpacing.radiusLg)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(CISpacing.radiusLg),
+      ),
       backgroundColor: Colors.white,
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       child: ConstrainedBox(
@@ -38,10 +43,14 @@ class InitiativeAttributionDialog extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF10B981).withOpacity(0.12),
+                      color: const Color(0xFF10B981).withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Icon(Icons.analytics_outlined, color: Color(0xFF059669), size: 24),
+                    child: const Icon(
+                      Icons.analytics_outlined,
+                      color: Color(0xFF059669),
+                      size: 24,
+                    ),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -50,26 +59,39 @@ class InitiativeAttributionDialog extends StatelessWidget {
                       children: [
                         Text(
                           report.title,
-                          style: CITypography.h3.copyWith(fontSize: 18, fontWeight: FontWeight.w700),
+                          style: CITypography.h3.copyWith(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                         const SizedBox(height: 4),
                         Row(
                           children: [
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
                                 color: const Color(0xFFF3F4F6),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
                                 report.category.toUpperCase(),
-                                style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: Color(0xFF4B5563)),
+                                style: const TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF4B5563),
+                                ),
                               ),
                             ),
                             const SizedBox(width: 8),
                             Text(
                               'Started: ${report.startDate} (${report.daysSinceStart} days ago)',
-                              style: const TextStyle(fontSize: 12, color: CIColors.textSecondary),
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: CIColors.textSecondary,
+                              ),
                             ),
                           ],
                         ),
@@ -104,12 +126,20 @@ class InitiativeAttributionDialog extends StatelessWidget {
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.hourglass_empty_rounded, color: Color(0xFFD97706), size: 20),
+                              const Icon(
+                                Icons.hourglass_empty_rounded,
+                                color: Color(0xFFD97706),
+                                size: 20,
+                              ),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
                                   report.dataSufficiencyMessage,
-                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF92400E)),
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF92400E),
+                                  ),
                                 ),
                               ),
                             ],
@@ -125,12 +155,20 @@ class InitiativeAttributionDialog extends StatelessWidget {
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.verified_rounded, color: Color(0xFF059669), size: 18),
+                              const Icon(
+                                Icons.verified_rounded,
+                                color: Color(0xFF059669),
+                                size: 18,
+                              ),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
                                   report.dataSufficiencyMessage,
-                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF065F46)),
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF065F46),
+                                  ),
                                 ),
                               ),
                             ],
@@ -146,7 +184,8 @@ class InitiativeAttributionDialog extends StatelessWidget {
                             child: _buildMetricTile(
                               label: 'Baseline Emissions',
                               sublabel: report.baselinePeriodLabel,
-                              value: '${report.baselineDailyEmissionsKg.toStringAsFixed(1)} kg',
+                              value:
+                                  '${report.baselineDailyEmissionsKg.toStringAsFixed(1)} kg',
                               unit: 'CO₂e / day',
                               color: const Color(0xFF4B5563),
                             ),
@@ -156,7 +195,8 @@ class InitiativeAttributionDialog extends StatelessWidget {
                             child: _buildMetricTile(
                               label: 'Post-Initiative',
                               sublabel: report.postPeriodLabel,
-                              value: '${report.postDailyEmissionsKg.toStringAsFixed(1)} kg',
+                              value:
+                                  '${report.postDailyEmissionsKg.toStringAsFixed(1)} kg',
                               unit: 'CO₂e / day',
                               color: const Color(0xFF0F291E),
                             ),
@@ -174,7 +214,9 @@ class InitiativeAttributionDialog extends StatelessWidget {
                               unit: report.hasSufficientData
                                   ? '(${report.actualPercentageReduction.toStringAsFixed(1)}%)'
                                   : '',
-                              color: report.hasSufficientData ? const Color(0xFF059669) : const Color(0xFF9CA3AF),
+                              color: report.hasSufficientData
+                                  ? const Color(0xFF059669)
+                                  : const Color(0xFF9CA3AF),
                             ),
                           ),
                         ],
@@ -198,13 +240,23 @@ class InitiativeAttributionDialog extends StatelessWidget {
                               children: [
                                 const Text(
                                   'Before vs After Implementation Trend Chart',
-                                  style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
+                                  style: TextStyle(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF111827),
+                                  ),
                                 ),
                                 Row(
                                   children: [
-                                    _buildLegendChip(const Color(0xFF9CA3AF), 'Pre-Initiative'),
+                                    _buildLegendChip(
+                                      const Color(0xFF9CA3AF),
+                                      'Pre-Initiative',
+                                    ),
                                     const SizedBox(width: 8),
-                                    _buildLegendChip(const Color(0xFF059669), 'Post-Initiative'),
+                                    _buildLegendChip(
+                                      const Color(0xFF059669),
+                                      'Post-Initiative',
+                                    ),
                                   ],
                                 ),
                               ],
@@ -233,26 +285,48 @@ class InitiativeAttributionDialog extends StatelessWidget {
                           children: [
                             const Row(
                               children: [
-                                Icon(Icons.info_outline_rounded, size: 15, color: CIColors.textSecondary),
+                                Icon(
+                                  Icons.info_outline_rounded,
+                                  size: 15,
+                                  color: CIColors.textSecondary,
+                                ),
                                 SizedBox(width: 6),
                                 Text(
                                   'Calculation Methodology & Attribution Confidence',
-                                  style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFF374151)),
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF374151),
+                                  ),
                                 ),
                               ],
                             ),
                             const SizedBox(height: 6),
                             Text(
                               report.methodologyStatement,
-                              style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280), height: 1.4),
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: Color(0xFF6B7280),
+                                height: 1.4,
+                              ),
                             ),
                             const SizedBox(height: 6),
                             Row(
                               children: [
-                                const Text('Attribution Statistical Confidence: ', style: TextStyle(fontSize: 11, color: Color(0xFF4B5563))),
+                                const Text(
+                                  'Attribution Statistical Confidence: ',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: Color(0xFF4B5563),
+                                  ),
+                                ),
                                 Text(
                                   '${report.attributionConfidencePercentage.toStringAsFixed(0)}%',
-                                  style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFF059669)),
+                                  style: const TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF059669),
+                                  ),
                                 ),
                               ],
                             ),
@@ -272,10 +346,21 @@ class InitiativeAttributionDialog extends StatelessWidget {
                   onPressed: () => Navigator.pop(context),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF0F291E),
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 10,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
-                  child: const Text('Close Report', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+                  child: const Text(
+                    'Close Report',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -302,12 +387,33 @@ class InitiativeAttributionDialog extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFF374151))),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF374151),
+            ),
+          ),
           const SizedBox(height: 2),
-          Text(sublabel, style: const TextStyle(fontSize: 10, color: Color(0xFF9CA3AF))),
+          Text(
+            sublabel,
+            style: const TextStyle(fontSize: 10, color: Color(0xFF9CA3AF)),
+          ),
           const SizedBox(height: 8),
-          Text(value, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: color)),
-          if (unit.isNotEmpty) Text(unit, style: const TextStyle(fontSize: 10, color: Color(0xFF6B7280))),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+              color: color,
+            ),
+          ),
+          if (unit.isNotEmpty)
+            Text(
+              unit,
+              style: const TextStyle(fontSize: 10, color: Color(0xFF6B7280)),
+            ),
         ],
       ),
     );
@@ -323,7 +429,10 @@ class InitiativeAttributionDialog extends StatelessWidget {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 4),
-        Text(text, style: const TextStyle(fontSize: 10.5, color: Color(0xFF6B7280))),
+        Text(
+          text,
+          style: const TextStyle(fontSize: 10.5, color: Color(0xFF6B7280)),
+        ),
       ],
     );
   }
@@ -333,25 +442,37 @@ class InitiativeAttributionDialog extends StatelessWidget {
       return const Center(child: Text('No trend data available.'));
     }
 
-    final maxVal = points.fold<double>(1.0, (prev, p) => p.emissionsKg > prev ? p.emissionsKg : prev);
+    final maxVal = points.fold<double>(
+      1.0,
+      (prev, p) => p.emissionsKg > prev ? p.emissionsKg : prev,
+    );
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final barWidth = (constraints.maxWidth / points.length - 3).clamp(3.0, 16.0);
+        final barWidth = (constraints.maxWidth / points.length - 3).clamp(
+          3.0,
+          16.0,
+        );
 
         return Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: points.map((p) {
-            final h = (p.emissionsKg / maxVal * (constraints.maxHeight - 24)).clamp(6.0, constraints.maxHeight - 24);
+            final h = (p.emissionsKg / maxVal * (constraints.maxHeight - 24))
+                .clamp(6.0, constraints.maxHeight - 24);
             return Tooltip(
-              message: '${p.date}: ${p.emissionsKg.toStringAsFixed(1)} kg (${p.isPostImplementation ? 'Post' : 'Pre'})',
+              message:
+                  '${p.date}: ${p.emissionsKg.toStringAsFixed(1)} kg (${p.isPostImplementation ? 'Post' : 'Pre'})',
               child: Container(
                 width: barWidth,
                 height: h,
                 decoration: BoxDecoration(
-                  color: p.isPostImplementation ? const Color(0xFF10B981) : const Color(0xFF9CA3AF),
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(2)),
+                  color: p.isPostImplementation
+                      ? const Color(0xFF10B981)
+                      : const Color(0xFF9CA3AF),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(2),
+                  ),
                 ),
               ),
             );

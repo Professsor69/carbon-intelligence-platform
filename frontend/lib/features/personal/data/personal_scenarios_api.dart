@@ -20,11 +20,13 @@ class PersonalScenariosApi {
         ApiEndpoints.personalScenariosSimulate,
         data: {
           'variables': variables.toJson(),
-          if (baselineOverride != null) 'baseline_emissions_override_kg_day': baselineOverride,
+          'baseline_emissions_override_kg_day': ?baselineOverride,
           'target_region': targetRegion ?? 'GLOBAL',
         },
       );
-      return ScenarioSimulationResult.fromJson(response.data as Map<String, dynamic>);
+      return ScenarioSimulationResult.fromJson(
+        response.data as Map<String, dynamic>,
+      );
     } on DioException catch (e) {
       throw ApiException.fromDioError(e);
     }
@@ -55,7 +57,7 @@ class PersonalScenariosApi {
         ApiEndpoints.personalScenarios,
         data: {
           'name': name,
-          if (description != null) 'description': description,
+          'description': ?description,
           'variables': variables.toJson(),
           'is_favorite': isFavorite,
         },

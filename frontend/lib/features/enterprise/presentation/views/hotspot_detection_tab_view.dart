@@ -310,9 +310,9 @@ class _HotspotDetectionTabViewState
         ? (top3Total / totalEmissions * 100.0)
         : 0.0;
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isNarrow = constraints.maxWidth < 800;
+    return Builder(
+      builder: (context) {
+        final isNarrow = MediaQuery.sizeOf(context).width < 800;
         final cards = [
           _buildKpiCard(
             title: 'TOTAL ENTERPRISE EMISSIONS',
@@ -477,9 +477,9 @@ class _HotspotDetectionTabViewState
           ],
         ),
         const SizedBox(height: 12),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final isNarrow = constraints.maxWidth < 900;
+        Builder(
+          builder: (context) {
+            final isNarrow = MediaQuery.sizeOf(context).width < 900;
             final cards = top3
                 .map((h) => _buildHotspotSpotlightCard(context, h, numFmt))
                 .toList();
@@ -754,8 +754,11 @@ class _HotspotDetectionTabViewState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -780,7 +783,7 @@ class _HotspotDetectionTabViewState
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   SizedBox(
-                    width: 220,
+                    width: 180,
                     height: 36,
                     child: TextField(
                       controller: _searchController,

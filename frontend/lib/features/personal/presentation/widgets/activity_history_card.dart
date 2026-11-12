@@ -115,201 +115,208 @@ class ActivityHistoryCard extends StatelessWidget {
           else if (activities.isEmpty)
             _buildEmptyState()
           else
-            ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: activities.length,
-              separatorBuilder: (context, index) => const Divider(
-                color: CIColors.borderLight,
-                height: 1,
-              ),
-              itemBuilder: (context, index) {
-                final item = activities[index];
-                return LayoutBuilder(
-                  builder: (context, itemConstraints) {
-                    final isNarrow = itemConstraints.maxWidth < 460;
-
-                    if (isNarrow) {
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Container(
-                                  width: 32,
-                                  height: 32,
-                                  decoration: BoxDecoration(
-                                    color: item.category == 'electricity'
-                                        ? const Color(0xFFFFFBEB)
-                                        : const Color(0xFFEFF6FF),
-                                    borderRadius: BorderRadius.circular(CISpacing.radiusSm),
-                                  ),
-                                  child: Icon(
-                                    item.iconData,
-                                    size: 16,
-                                    color: item.category == 'electricity'
-                                        ? const Color(0xFFD97706)
-                                        : const Color(0xFF2563EB),
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        item.displayTitle,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w600,
-                                          color: CIColors.textPrimary,
-                                        ),
-                                      ),
-                                      Text(
-                                        '${DateFormat.yMMMd().format(item.activityDate)} • ${item.displayAmountWithUnit}',
-                                        style: const TextStyle(
-                                          fontSize: 11,
-                                          color: CIColors.textSecondary,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Text(
-                                  item.formattedEmissions,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: CIColors.forest800,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 6),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                TextButton.icon(
-                                  icon: const Icon(Icons.edit_outlined, size: 14, color: CIColors.textSecondary),
-                                  label: const Text('Edit', style: TextStyle(fontSize: 11, color: CIColors.textSecondary)),
-                                  style: TextButton.styleFrom(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                    minimumSize: Size.zero,
-                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                  ),
-                                  onPressed: () => AddActivityDialog.show(context, initialActivity: item),
-                                ),
-                                const SizedBox(width: 8),
-                                TextButton.icon(
-                                  icon: const Icon(Icons.delete_outline, size: 14, color: Color(0xFFEF4444)),
-                                  label: const Text('Delete', style: TextStyle(fontSize: 11, color: Color(0xFFEF4444))),
-                                  style: TextButton.styleFrom(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                    minimumSize: Size.zero,
-                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                  ),
-                                  onPressed: () => _confirmDelete(context, item),
-                                ),
-                              ],
-                            ),
-                          ],
+            Builder(
+              builder: (context) {
+                final isNarrow = MediaQuery.sizeOf(context).width < 500;
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (int i = 0; i < activities.length; i++) ...[
+                      if (i > 0)
+                        const Divider(
+                          color: CIColors.borderLight,
+                          height: 1,
                         ),
-                      );
-                    }
-
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 38,
-                            height: 38,
-                            decoration: BoxDecoration(
-                              color: item.category == 'electricity'
-                                  ? const Color(0xFFFFFBEB)
-                                  : const Color(0xFFEFF6FF),
-                              borderRadius: BorderRadius.circular(CISpacing.radiusSm),
-                            ),
-                            child: Icon(
-                              item.iconData,
-                              size: 18,
-                              color: item.category == 'electricity'
-                                  ? const Color(0xFFD97706)
-                                  : const Color(0xFF2563EB),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  item.displayTitle,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    color: CIColors.textPrimary,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  '${DateFormat.yMMMd().format(item.activityDate)} • ${item.displayAmountWithUnit}',
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: CIColors.textSecondary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Text(
-                                item.formattedEmissions,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                  color: CIColors.forest800,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              const Text(
-                                'authoritative calc',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  color: CIColors.textSecondary,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(width: 10),
-                          IconButton(
-                            icon: const Icon(Icons.edit_outlined, size: 17, color: CIColors.textSecondary),
-                            tooltip: 'Edit Activity',
-                            onPressed: () => AddActivityDialog.show(context, initialActivity: item),
-                            padding: const EdgeInsets.all(4),
-                            constraints: const BoxConstraints(),
-                          ),
-                          const SizedBox(width: 4),
-                          IconButton(
-                            icon: const Icon(Icons.delete_outline, size: 17, color: Color(0xFFEF4444)),
-                            tooltip: 'Delete Activity',
-                            onPressed: () => _confirmDelete(context, item),
-                            padding: const EdgeInsets.all(4),
-                            constraints: const BoxConstraints(),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+                      _buildActivityItem(context, activities[i], isNarrow),
+                    ],
+                  ],
                 );
               },
             ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActivityItem(
+    BuildContext context,
+    PersonalActivityModel item,
+    bool isNarrow,
+  ) {
+    if (isNarrow) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: item.category == 'electricity'
+                        ? const Color(0xFFFFFBEB)
+                        : const Color(0xFFEFF6FF),
+                    borderRadius: BorderRadius.circular(CISpacing.radiusSm),
+                  ),
+                  child: Icon(
+                    item.iconData,
+                    size: 16,
+                    color: item.category == 'electricity'
+                        ? const Color(0xFFD97706)
+                        : const Color(0xFF2563EB),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.displayTitle,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: CIColors.textPrimary,
+                        ),
+                      ),
+                      Text(
+                        '${DateFormat.yMMMd().format(item.activityDate)} • ${item.displayAmountWithUnit}',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: CIColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Text(
+                  item.formattedEmissions,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: CIColors.forest800,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton.icon(
+                  icon: const Icon(Icons.edit_outlined, size: 14, color: CIColors.textSecondary),
+                  label: const Text('Edit', style: TextStyle(fontSize: 11, color: CIColors.textSecondary)),
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  onPressed: () => AddActivityDialog.show(context, initialActivity: item),
+                ),
+                const SizedBox(width: 8),
+                TextButton.icon(
+                  icon: const Icon(Icons.delete_outline, size: 14, color: Color(0xFFEF4444)),
+                  label: const Text('Delete', style: TextStyle(fontSize: 11, color: Color(0xFFEF4444))),
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  onPressed: () => _confirmDelete(context, item),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: item.category == 'electricity'
+                  ? const Color(0xFFFFFBEB)
+                  : const Color(0xFFEFF6FF),
+              borderRadius: BorderRadius.circular(CISpacing.radiusSm),
+            ),
+            child: Icon(
+              item.iconData,
+              size: 18,
+              color: item.category == 'electricity'
+                  ? const Color(0xFFD97706)
+                  : const Color(0xFF2563EB),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.displayTitle,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: CIColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '${DateFormat.yMMMd().format(item.activityDate)} • ${item.displayAmountWithUnit}',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: CIColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                item.formattedEmissions,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: CIColors.forest800,
+                ),
+              ),
+              const SizedBox(height: 2),
+              const Text(
+                'authoritative calc',
+                style: TextStyle(
+                  fontSize: 10,
+                  color: CIColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(width: 10),
+          IconButton(
+            icon: const Icon(Icons.edit_outlined, size: 17, color: CIColors.textSecondary),
+            tooltip: 'Edit Activity',
+            onPressed: () => AddActivityDialog.show(context, initialActivity: item),
+            padding: const EdgeInsets.all(4),
+            constraints: const BoxConstraints(),
+          ),
+          const SizedBox(width: 4),
+          IconButton(
+            icon: const Icon(Icons.delete_outline, size: 17, color: Color(0xFFEF4444)),
+            tooltip: 'Delete Activity',
+            onPressed: () => _confirmDelete(context, item),
+            padding: const EdgeInsets.all(4),
+            constraints: const BoxConstraints(),
+          ),
         ],
       ),
     );

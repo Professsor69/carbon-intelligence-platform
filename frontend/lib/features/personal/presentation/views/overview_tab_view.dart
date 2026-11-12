@@ -35,26 +35,27 @@ class OverviewTabView extends ConsumerWidget {
     final isDesktop = context.isDesktop;
 
     ref.listen(personalDashboardProvider, (previous, next) {
-      ref.read(sustainabilityScoreControllerProvider.notifier).recalculateFromData(
-        activities: next.activities,
-      );
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        ref.read(sustainabilityScoreControllerProvider.notifier).recalculateFromData(
+          activities: next.activities,
+        );
+      });
     });
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final contentWidth = constraints.maxWidth > 1200
-            ? 1200.0
-            : (constraints.maxWidth - (isDesktop ? 64 : 32)).clamp(300.0, 1200.0);
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final contentWidth = screenWidth > 1200
+        ? 1200.0
+        : (screenWidth - (isDesktop ? 64 : 32)).clamp(300.0, 1200.0);
 
-        return SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-            horizontal: isDesktop ? 32 : 16,
-            vertical: 24,
-          ),
-          child: Center(
-            child: SizedBox(
-              width: contentWidth,
-              child: Column(
+    return SingleChildScrollView(
+      padding: EdgeInsets.symmetric(
+        horizontal: isDesktop ? 32 : 16,
+        vertical: 24,
+      ),
+      child: Center(
+        child: SizedBox(
+          width: contentWidth,
+          child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   // ── 1. Hero Banner ─────────────────────────────────────────
@@ -124,8 +125,6 @@ class OverviewTabView extends ConsumerWidget {
             ),
           ),
         );
-      },
-    );
   }
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -324,10 +323,14 @@ class OverviewTabView extends ConsumerWidget {
             ),
           ];
 
-    return LayoutBuilder(
-      builder: (ctx, constraints) {
-        if (constraints.maxWidth < 600) {
+    return Builder(
+      builder: (ctx) {
+        final screenWidth = MediaQuery.sizeOf(ctx).width;
+        final isDesktop = ctx.isDesktop;
+        final availableWidth = (screenWidth > 1200 ? 1200.0 : (screenWidth - (isDesktop ? 64 : 32))).clamp(300.0, 1200.0);
+        if (availableWidth < 600) {
           return Column(
+            mainAxisSize: MainAxisSize.min,
             children: cards
                 .map((c) => Padding(
                       padding: const EdgeInsets.only(bottom: 10),
@@ -337,13 +340,13 @@ class OverviewTabView extends ConsumerWidget {
           );
         }
 
-        if (constraints.maxWidth < 900) {
+        if (availableWidth < 900) {
           return Wrap(
             spacing: 12,
             runSpacing: 12,
             children: cards
                 .map((c) => SizedBox(
-                      width: (constraints.maxWidth - 12) / 2,
+                      width: (availableWidth - 12) / 2,
                       child: _buildSingleKpiCard(c),
                     ))
                 .toList(),
@@ -775,75 +778,84 @@ class OverviewTabView extends ConsumerWidget {
               ),
             )
           else
-            Table(
-              columnWidths: const {
-                0: FlexColumnWidth(4),
-                1: FlexColumnWidth(2.5),
-                2: FlexColumnWidth(1.8),
-              },
-              children: [
-                TableRow(
-                  decoration: const BoxDecoration(color: Color(0xFFF9FAFB)),
-                  children: const [
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      child: Text('Source Name / Category', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFF6B7280))),
-                    ),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      child: Text('Emissions', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFF6B7280))),
-                    ),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      child: Text('% Total', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFF6B7280))),
-                    ),
-                  ],
-                ),
-                ...rows.map((r) => TableRow(
-                      decoration: const BoxDecoration(
-                        border: Border(bottom: BorderSide(color: Color(0xFFF3F4F6))),
-                      ),
-                      children: [
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 460),
+                child: SizedBox(
+                  width: 460,
+                  child: Table(
+                    columnWidths: const {
+                      0: FlexColumnWidth(4),
+                      1: FlexColumnWidth(2.5),
+                      2: FlexColumnWidth(1.8),
+                    },
+                  children: [
+                    TableRow(
+                      decoration: const BoxDecoration(color: Color(0xFFF9FAFB)),
+                      children: const [
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-                          child: Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  r['source']!,
-                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF111827)),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              Flexible(
-                                child: Text(
-                                  r['category']!,
-                                  style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280)),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
+                          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                          child: Text('Source Name / Category', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFF6B7280))),
                         ),
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-                          child: Text(
-                            r['emissions']!,
-                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
-                          ),
+                          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                          child: Text('Emissions', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFF6B7280))),
                         ),
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-                          child: Text(
-                            r['pct']!,
-                            style: const TextStyle(fontSize: 12, color: Color(0xFF4B5563)),
-                          ),
+                          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                          child: Text('% Total', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFF6B7280))),
                         ),
                       ],
-                    )),
-              ],
+                    ),
+                    ...rows.map((r) => TableRow(
+                          decoration: const BoxDecoration(
+                            border: Border(bottom: BorderSide(color: Color(0xFFF3F4F6))),
+                          ),
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+                              child: Row(
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      r['source']!,
+                                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF111827)),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Flexible(
+                                    child: Text(
+                                      r['category']!,
+                                      style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280)),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+                              child: Text(
+                                r['emissions']!,
+                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+                              child: Text(
+                                r['pct']!,
+                                style: const TextStyle(fontSize: 12, color: Color(0xFF4B5563)),
+                              ),
+                            ),
+                          ],
+                        )),
+                  ],
+                ),
+              ),
             ),
+          ),
         ],
       ),
     );

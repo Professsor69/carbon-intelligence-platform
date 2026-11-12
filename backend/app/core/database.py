@@ -12,9 +12,18 @@ db_url = settings.DATABASE_URL
 if db_url.startswith("sqlite"):
     connect_args = {"check_same_thread": False}
     engine_kwargs["poolclass"] = NullPool
-elif db_url.startswith("postgresql://"):
-    # SQLAlchemy 2.0 defaults postgresql:// to psycopg (v3). Ensure psycopg2 binary driver is used.
-    db_url = db_url.replace("postgresql://", "postgresql+psycopg2://", 1)
+else:
+    # Ensure psycopg2 driver is used for PostgreSQL connections
+    if db_url.startswith("postgres://"):
+        db_url = db_url.replace("postgres://", "postgresql+psycopg2://", 1)
+    elif db_url.startswith("postgresql://") and not db_url.startswith("postgresql+"):
+        db_url = db_url.replace("postgresql://", "postgresql+psycopg2://", 1)
+
+    # 10s connect timeout prevents application hang on network/DNS resolution issues
+    connect_args.setdefault("connect_timeout", 10)
+    # Recycle connections periodically to prevent stale connections on Supabase pooler
+    engine_kwargs.setdefault("pool_recycle", 300)
+    engine_kwargs.setdefault("pool_pre_ping", True)
 
 engine = create_engine(
     db_url,

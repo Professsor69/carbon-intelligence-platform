@@ -56,10 +56,12 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
       drawer: isDesktop
           ? null
           : Drawer(
-              child: _buildSidebar(
-                context,
-                user,
-                isDrawer: true,
+              child: SafeArea(
+                child: _buildSidebar(
+                  context,
+                  user,
+                  isDrawer: true,
+                ),
               ),
             ),
       body: Row(
@@ -722,9 +724,11 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
               const SizedBox(height: 20),
 
               // ── 4 KPI Summary Cards (Exactly as in Reference Image) ───────
-              LayoutBuilder(
-                builder: (ctx, constraints) {
-                  final isNarrow = constraints.maxWidth < 900;
+              Builder(
+                builder: (ctx) {
+                  final screenWidth = MediaQuery.sizeOf(ctx).width;
+                  final availableWidth = (screenWidth > 1264 ? 1200.0 : screenWidth - (isDesktop ? 64 : 32)).clamp(280.0, 1200.0);
+                  final isNarrow = availableWidth < 900;
                   final totalDisplay = dashboardState.activities.isNotEmpty
                       ? (totalUserEmissionsKg >= 1000
                           ? '${(totalUserEmissionsKg / 1000).toStringAsFixed(2)} tCO₂e'
@@ -756,11 +760,14 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
                   ];
 
                   if (isNarrow) {
+                    final itemWidth = availableWidth < 600
+                        ? availableWidth
+                        : (availableWidth - 12) / 2;
                     return Wrap(
                       spacing: 12,
                       runSpacing: 12,
                       children: cards
-                          .map((c) => SizedBox(width: (constraints.maxWidth - 12) / 2, child: c))
+                          .map((c) => SizedBox(width: itemWidth, child: c))
                           .toList(),
                     );
                   }
@@ -866,7 +873,13 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
                   border: Border.all(color: const Color(0xFFE5E7EB)),
                 ),
                 clipBehavior: Clip.antiAlias,
-                child: Column(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minWidth: 700),
+                    child: SizedBox(
+                      width: 700,
+                      child: Column(
                   children: [
                     // Table Header
                     Container(
@@ -889,7 +902,7 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
                     if (!hasAnyData)
                       Container(
                         padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 24),
-                        width: double.infinity,
+                        width: 700,
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -1071,6 +1084,9 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
                   ],
                 ),
               ),
+            ),
+          ),
+        ),
             ],
           ),
         ),

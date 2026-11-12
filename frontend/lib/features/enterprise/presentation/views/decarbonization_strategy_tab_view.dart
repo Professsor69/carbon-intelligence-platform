@@ -161,62 +161,67 @@ class _DecarbonizationStrategyTabViewState
   }
 
   Widget _buildSubSectionNav() {
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF3F4F6),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        children: [
-          _buildNavTab(0, Icons.flag_rounded, 'Targets & Measured Progress'),
-          _buildNavTab(1, Icons.auto_graph_rounded, 'What-If Simulation Sandbox'),
-          _buildNavTab(2, Icons.compare_arrows_rounded, 'Scenario Comparison'),
-        ],
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF3F4F6),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _buildNavTab(0, Icons.flag_rounded, 'Targets & Measured Progress'),
+            const SizedBox(width: 4),
+            _buildNavTab(1, Icons.auto_graph_rounded, 'What-If Simulation Sandbox'),
+            const SizedBox(width: 4),
+            _buildNavTab(2, Icons.compare_arrows_rounded, 'Scenario Comparison'),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildNavTab(int index, IconData icon, String title) {
     final isSelected = _activeSubSection == index;
-    return Expanded(
-      child: InkWell(
-        onTap: () => setState(() => _activeSubSection = index),
-        borderRadius: BorderRadius.circular(6),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(
-            color: isSelected ? Colors.white : Colors.transparent,
-            borderRadius: BorderRadius.circular(6),
-            boxShadow: isSelected
-                ? [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
-                    )
-                  ]
-                : null,
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                icon,
-                size: 16,
-                color: isSelected ? CIColors.forest800 : const Color(0xFF6B7280),
+    return InkWell(
+      onTap: () => setState(() => _activeSubSection = index),
+      borderRadius: BorderRadius.circular(6),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+        decoration: BoxDecoration(
+          color: isSelected ? Colors.white : Colors.transparent,
+          borderRadius: BorderRadius.circular(6),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
+                  )
+                ]
+              : null,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              size: 16,
+              color: isSelected ? CIColors.forest800 : const Color(0xFF6B7280),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                color: isSelected ? const Color(0xFF111827) : const Color(0xFF6B7280),
               ),
-              const SizedBox(width: 6),
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected ? const Color(0xFF111827) : const Color(0xFF6B7280),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -261,48 +266,68 @@ class _DecarbonizationStrategyTabViewState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // KPI Summary Cards
-        Row(
-          children: [
-            Expanded(
-              child: _buildKpiCard(
-                'Active Target',
-                selectedTarget?.name ?? 'Target',
-                '${selectedTarget?.baselineYear ?? 2024} -> ${selectedTarget?.targetYear ?? 2030}',
-                Icons.flag_rounded,
-                CIColors.forest800,
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: _buildKpiCard(
-                'Baseline Emissions',
-                '${selectedTarget?.baselineValue.toStringAsFixed(1) ?? '0.0'} tCO2e',
-                '${selectedTarget?.scope2Method ?? 'LOCATION_BASED'} Basis',
-                Icons.analytics_rounded,
-                const Color(0xFF2563EB),
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: _buildKpiCard(
-                'Target Reduction',
-                '-${selectedTarget?.targetReductionPercentage.toStringAsFixed(0) ?? '0'}%',
-                'Target: ${selectedTarget?.targetValue.toStringAsFixed(1) ?? '0.0'} tCO2e',
-                Icons.trending_down_rounded,
-                const Color(0xFF059669),
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: _buildKpiCard(
-                'Progress Status',
-                prog?.status ?? 'ON_TRACK',
-                'Verified Ledger Data Only',
-                Icons.verified_rounded,
-                prog?.status == 'BEHIND' ? const Color(0xFFDC2626) : const Color(0xFF059669),
-              ),
-            ),
-          ],
+        Builder(
+          builder: (context) {
+            final screenWidth = MediaQuery.sizeOf(context).width;
+            final isNarrow = screenWidth < 700;
+            final itemWidth = screenWidth < 500
+                ? (screenWidth - 32).clamp(200.0, 500.0)
+                : (screenWidth - 64).clamp(200.0, 400.0) / 2;
+
+            final card1 = _buildKpiCard(
+              'Active Target',
+              selectedTarget?.name ?? 'Target',
+              '${selectedTarget?.baselineYear ?? 2024} -> ${selectedTarget?.targetYear ?? 2030}',
+              Icons.flag_rounded,
+              CIColors.forest800,
+            );
+            final card2 = _buildKpiCard(
+              'Baseline Emissions',
+              '${selectedTarget?.baselineValue.toStringAsFixed(1) ?? '0.0'} tCO2e',
+              '${selectedTarget?.scope2Method ?? 'LOCATION_BASED'} Basis',
+              Icons.analytics_rounded,
+              const Color(0xFF2563EB),
+            );
+            final card3 = _buildKpiCard(
+              'Target Reduction',
+              '-${selectedTarget?.targetReductionPercentage.toStringAsFixed(0) ?? '0'}%',
+              'Target: ${selectedTarget?.targetValue.toStringAsFixed(1) ?? '0.0'} tCO2e',
+              Icons.trending_down_rounded,
+              const Color(0xFF059669),
+            );
+            final card4 = _buildKpiCard(
+              'Progress Status',
+              prog?.status ?? 'ON_TRACK',
+              'Verified Ledger Data Only',
+              Icons.verified_rounded,
+              prog?.status == 'BEHIND' ? const Color(0xFFDC2626) : const Color(0xFF059669),
+            );
+
+            if (isNarrow) {
+              return Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  SizedBox(width: itemWidth, child: card1),
+                  SizedBox(width: itemWidth, child: card2),
+                  SizedBox(width: itemWidth, child: card3),
+                  SizedBox(width: itemWidth, child: card4),
+                ],
+              );
+            }
+
+            return Row(
+              children: [
+                Expanded(child: card1),
+                const SizedBox(width: 16),
+                Expanded(child: card2),
+                const SizedBox(width: 16),
+                Expanded(child: card3),
+                const SizedBox(width: 16),
+                Expanded(child: card4),
+              ],
+            );
+          },
         ),
         const SizedBox(height: 20),
 

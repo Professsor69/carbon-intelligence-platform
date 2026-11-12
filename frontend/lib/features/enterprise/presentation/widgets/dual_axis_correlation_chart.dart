@@ -16,7 +16,8 @@ class DualAxisCorrelationChart extends StatefulWidget {
   });
 
   @override
-  State<DualAxisCorrelationChart> createState() => _DualAxisCorrelationChartState();
+  State<DualAxisCorrelationChart> createState() =>
+      _DualAxisCorrelationChartState();
 }
 
 class _DualAxisCorrelationChartState extends State<DualAxisCorrelationChart> {
@@ -41,7 +42,8 @@ class _DualAxisCorrelationChartState extends State<DualAxisCorrelationChart> {
     double maxEmissions = 10.0;
     double maxCost = 2.0;
     for (final d in widget.data) {
-      if (d.totalEmissionsTco2e > maxEmissions) maxEmissions = d.totalEmissionsTco2e;
+      if (d.totalEmissionsTco2e > maxEmissions)
+        maxEmissions = d.totalEmissionsTco2e;
       if (d.totalFinancialCostUsd > maxCost) maxCost = d.totalFinancialCostUsd;
     }
     // Round ceilings with 18% breathing room
@@ -60,7 +62,8 @@ class _DualAxisCorrelationChartState extends State<DualAxisCorrelationChart> {
       decimalDigits: isSmallCost ? 2 : 0,
     );
 
-    final hoveredPoint = _hoveredIndex != null && _hoveredIndex! < widget.data.length
+    final hoveredPoint =
+        _hoveredIndex != null && _hoveredIndex! < widget.data.length
         ? widget.data[_hoveredIndex!]
         : widget.data.last;
 
@@ -74,45 +77,56 @@ class _DualAxisCorrelationChartState extends State<DualAxisCorrelationChart> {
           spacing: 12,
           runSpacing: 8,
           children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
+            Wrap(
+              spacing: 12,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                // Emissions Bar Legend
-                Container(
-                  width: 14,
-                  height: 14,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF0F766E),
-                    borderRadius: BorderRadius.circular(3),
-                  ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Emissions Bar Legend
+                    Container(
+                      width: 14,
+                      height: 14,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF0F766E),
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Emissions (${isPersonalScale ? "kg CO₂e" : "tCO₂e"})',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF374151),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 6),
-                Text(
-                  'Monthly Emissions (${isPersonalScale ? "kg CO₂e" : "tCO₂e"}) — Left Axis',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF374151),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                // Cost Line Legend
-                Container(
-                  width: 18,
-                  height: 3,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFD97706),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                const Text(
-                  'Operational Financial Cost (\$ USD) — Right Axis',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF374151),
-                  ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Cost Line Legend
+                    Container(
+                      width: 18,
+                      height: 3,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFD97706),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    const Text(
+                      'Financial Cost (\$ USD)',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF374151),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -120,7 +134,10 @@ class _DualAxisCorrelationChartState extends State<DualAxisCorrelationChart> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFEFF6FF),
                     borderRadius: BorderRadius.circular(6),
@@ -144,7 +161,10 @@ class _DualAxisCorrelationChartState extends State<DualAxisCorrelationChart> {
                 ),
                 const SizedBox(width: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFECFDF5),
                     borderRadius: BorderRadius.circular(6),
@@ -184,7 +204,11 @@ class _DualAxisCorrelationChartState extends State<DualAxisCorrelationChart> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.info_outline_rounded, size: 16, color: Color(0xFF6B7280)),
+                  const Icon(
+                    Icons.info_outline_rounded,
+                    size: 16,
+                    color: Color(0xFF6B7280),
+                  ),
                   const SizedBox(width: 8),
                   Text(
                     'Focus: ${hoveredPoint.monthLabel}',
@@ -244,18 +268,24 @@ class _DualAxisCorrelationChartState extends State<DualAxisCorrelationChart> {
             builder: (context, constraints) {
               return MouseRegion(
                 onHover: (event) {
-                  final chartWidth = constraints.maxWidth - 120; // subtracting axis margins
+                  final chartWidth = (constraints.maxWidth - 120).clamp(
+                    10.0,
+                    5000.0,
+                  );
                   final dx = event.localPosition.dx - 60;
-                  if (dx >= 0 && dx <= chartWidth) {
-                    final index = (dx / (chartWidth / widget.data.length)).floor();
-                    if (index >= 0 && index < widget.data.length && index != _hoveredIndex) {
+                  if (dx >= 0 && dx <= chartWidth && widget.data.isNotEmpty) {
+                    final index = (dx / (chartWidth / widget.data.length))
+                        .floor();
+                    if (index >= 0 &&
+                        index < widget.data.length &&
+                        index != _hoveredIndex) {
                       setState(() => _hoveredIndex = index);
                     }
                   }
                 },
                 onExit: (_) => setState(() => _hoveredIndex = null),
                 child: CustomPaint(
-                  size: Size(constraints.maxWidth, 320),
+                  size: Size(constraints.maxWidth.clamp(100.0, 5000.0), 320),
                   painter: _DualAxisPainter(
                     data: widget.data,
                     maxEmissions: maxEmissions,
@@ -298,8 +328,14 @@ class _DualAxisPainter extends CustomPainter {
     const topMargin = 20.0;
     const bottomMargin = 40.0;
 
-    final chartWidth = size.width - leftMargin - rightMargin;
-    final chartHeight = size.height - topMargin - bottomMargin;
+    final chartWidth = (size.width - leftMargin - rightMargin).clamp(
+      10.0,
+      5000.0,
+    );
+    final chartHeight = (size.height - topMargin - bottomMargin).clamp(
+      10.0,
+      5000.0,
+    );
 
     // ── Gridlines & Axis Labels ─────────────────────────────────────────────
     final gridPaint = Paint()
@@ -347,14 +383,18 @@ class _DualAxisPainter extends CustomPainter {
       )..layout();
       leftTextPainter.paint(
         canvas,
-        Offset(leftMargin - leftTextPainter.width - 8, y - leftTextPainter.height / 2),
+        Offset(
+          leftMargin - leftTextPainter.width - 8,
+          y - leftTextPainter.height / 2,
+        ),
       );
 
       // Right axis label: financial cost ($)
       final costVal = (maxCost / gridSteps) * i;
       final rightTextPainter = TextPainter(
         text: TextSpan(
-          text: '\$${costVal < 10 ? costVal.toStringAsFixed(2) : compactFmt.format(costVal)}',
+          text:
+              '\$${costVal < 10 ? costVal.toStringAsFixed(2) : compactFmt.format(costVal)}',
           style: rightLabelStyle,
         ),
         textDirection: TextDirection.ltr,
@@ -374,12 +414,18 @@ class _DualAxisPainter extends CustomPainter {
     for (int i = 0; i < data.length; i++) {
       final point = data[i];
       final cx = leftMargin + (i * colWidth) + (colWidth / 2);
-      final barHeight = (point.totalEmissionsTco2e / maxEmissions) * chartHeight;
+      final barHeight =
+          (point.totalEmissionsTco2e / maxEmissions) * chartHeight;
       final barTop = topMargin + chartHeight - barHeight;
       final isHovered = (hoveredIndex == i);
 
       // Bar gradient
-      final rect = Rect.fromLTWH(cx - (barWidth / 2), barTop, barWidth, barHeight);
+      final rect = Rect.fromLTWH(
+        cx - (barWidth / 2),
+        barTop,
+        barWidth,
+        barHeight,
+      );
       final rrect = RRect.fromRectAndCorners(
         rect,
         topLeft: const Radius.circular(4),
@@ -402,7 +448,9 @@ class _DualAxisPainter extends CustomPainter {
         text: TextSpan(
           text: point.monthLabel,
           style: bottomLabelStyle.copyWith(
-            color: isHovered ? const Color(0xFF111827) : const Color(0xFF6B7280),
+            color: isHovered
+                ? const Color(0xFF111827)
+                : const Color(0xFF6B7280),
             fontWeight: isHovered ? FontWeight.w800 : FontWeight.w600,
           ),
         ),
@@ -422,7 +470,10 @@ class _DualAxisPainter extends CustomPainter {
     for (int i = 0; i < data.length; i++) {
       final point = data[i];
       final cx = leftMargin + (i * colWidth) + (colWidth / 2);
-      final costY = topMargin + chartHeight - ((point.totalFinancialCostUsd / maxCost) * chartHeight);
+      final costY =
+          topMargin +
+          chartHeight -
+          ((point.totalFinancialCostUsd / maxCost) * chartHeight);
       final pt = Offset(cx, costY);
       points.add(pt);
 
@@ -441,14 +492,17 @@ class _DualAxisPainter extends CustomPainter {
       areaPath.close();
 
       final areaPaint = Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            const Color(0xFFF59E0B).withValues(alpha: 0.25),
-            const Color(0xFFF59E0B).withValues(alpha: 0.0),
-          ],
-        ).createShader(Rect.fromLTWH(leftMargin, topMargin, chartWidth, chartHeight));
+        ..shader =
+            LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                const Color(0xFFF59E0B).withValues(alpha: 0.25),
+                const Color(0xFFF59E0B).withValues(alpha: 0.0),
+              ],
+            ).createShader(
+              Rect.fromLTWH(leftMargin, topMargin, chartWidth, chartHeight),
+            );
 
       canvas.drawPath(areaPath, areaPaint);
     }

@@ -191,31 +191,35 @@ class _GenerateReportDialogState extends ConsumerState<GenerateReportDialog> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFDCFCE7),
-                            borderRadius: BorderRadius.circular(8),
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFDCFCE7),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: const Icon(Icons.picture_as_pdf_rounded, size: 20, color: Color(0xFF15803D)),
                           ),
-                          child: const Icon(Icons.picture_as_pdf_rounded, size: 20, color: Color(0xFF15803D)),
-                        ),
-                        const SizedBox(width: 12),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Generate New Report',
-                              style: CITypography.h3.copyWith(fontSize: 18, fontWeight: FontWeight.w700),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Generate New Report',
+                                  style: CITypography.h3.copyWith(fontSize: 18, fontWeight: FontWeight.w700),
+                                ),
+                                const Text(
+                                  'Create and export an audit-ready sustainability report',
+                                  style: TextStyle(fontSize: 12, color: CIColors.textSecondary),
+                                ),
+                              ],
                             ),
-                            const Text(
-                              'Create and export an audit-ready sustainability report',
-                              style: TextStyle(fontSize: 12, color: CIColors.textSecondary),
-                            ),
-                          ],
-                        ),
-                      ],
+                          ),
+                        ],
+                      ),
                     ),
                     IconButton(
                       icon: const Icon(Icons.close, size: 20, color: CIColors.textSecondary),
@@ -367,15 +371,16 @@ class _GenerateReportDialogState extends ConsumerState<GenerateReportDialog> {
                 const SizedBox(height: 24),
 
                 // Actions
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
+                Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 10,
+                  runSpacing: 10,
                   children: [
                     CIButton(
                       label: 'Cancel',
                       variant: CIButtonVariant.outline,
                       onPressed: () => Navigator.of(context).pop(),
                     ),
-                    const SizedBox(width: 12),
                     CIButton(
                       label: 'Generate & Export Report',
                       onPressed: _submit,

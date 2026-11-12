@@ -90,14 +90,20 @@ class _CsvUploadDialogState extends ConsumerState<CsvUploadDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final dialogWidth = (screenWidth * 0.7).clamp(520.0, 760.0);
+    final mediaQuery = MediaQuery.of(context);
+    final screenWidth = mediaQuery.size.width;
+    final screenHeight = mediaQuery.size.height;
+    final dialogWidth = screenWidth < 600
+        ? screenWidth * 0.94
+        : (screenWidth * 0.7).clamp(520.0, 760.0);
+    final dialogHeight = (screenHeight * 0.85).clamp(420.0, 680.0);
 
     return Dialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: SizedBox(
         width: dialogWidth,
-        height: 680,
+        height: dialogHeight,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

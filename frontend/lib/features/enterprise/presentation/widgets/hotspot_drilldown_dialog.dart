@@ -41,9 +41,13 @@ class HotspotDrillDownDialog extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(24, 20, 20, 20),
               decoration: BoxDecoration(
                 color: hotspot.intensityBgColor,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(16),
+                ),
                 border: Border(
-                  bottom: BorderSide(color: hotspot.intensityColor.withOpacity(0.2)),
+                  bottom: BorderSide(
+                    color: hotspot.intensityColor.withValues(alpha: 0.2),
+                  ),
                 ),
               ),
               child: Row(
@@ -83,7 +87,10 @@ class HotspotDrillDownDialog extends StatelessWidget {
                             ),
                             if (hotspot.hotspotBadge != null)
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
                                 decoration: BoxDecoration(
                                   color: hotspot.intensityColor,
                                   borderRadius: BorderRadius.circular(6),
@@ -102,14 +109,20 @@ class HotspotDrillDownDialog extends StatelessWidget {
                         const SizedBox(height: 4),
                         Text(
                           '${hotspot.facility ?? "Corporate Site"} • Rank #${hotspot.rank} of Enterprise Departments • ${hotspot.activitiesBreakdown.length} Contributing Sources',
-                          style: const TextStyle(fontSize: 12.5, color: Color(0xFF4B5563)),
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            color: Color(0xFF4B5563),
+                          ),
                         ),
                       ],
                     ),
                   ),
                   IconButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close_rounded, color: Color(0xFF6B7280)),
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      color: Color(0xFF6B7280),
+                    ),
                     tooltip: 'Close',
                   ),
                 ],
@@ -126,7 +139,8 @@ class HotspotDrillDownDialog extends StatelessWidget {
                   children: [
                     _buildMetricPill(
                       label: 'TOTAL EMISSIONS',
-                      value: '${numFmt.format(hotspot.totalEmissionsTco2e)} tCO₂e',
+                      value:
+                          '${numFmt.format(hotspot.totalEmissionsTco2e)} tCO₂e',
                       color: hotspot.intensityColor,
                     ),
                     const SizedBox(width: 24),
@@ -164,7 +178,11 @@ class HotspotDrillDownDialog extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
               child: Row(
                 children: const [
-                  Icon(Icons.format_list_bulleted_rounded, size: 18, color: CIColors.forest800),
+                  Icon(
+                    Icons.format_list_bulleted_rounded,
+                    size: 18,
+                    color: CIColors.forest800,
+                  ),
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -217,12 +235,18 @@ class HotspotDrillDownDialog extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               decoration: const BoxDecoration(
                 color: Color(0xFFF9FAFB),
-                borderRadius: BorderRadius.vertical(bottom: Radius.circular(16)),
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(16),
+                ),
                 border: Border(top: BorderSide(color: Color(0xFFE5E7EB))),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.lightbulb_outline_rounded, size: 16, color: Color(0xFFD97706)),
+                  const Icon(
+                    Icons.lightbulb_outline_rounded,
+                    size: 16,
+                    color: Color(0xFFD97706),
+                  ),
                   const SizedBox(width: 8),
                   const Expanded(
                     child: Text(
@@ -238,10 +262,18 @@ class HotspotDrillDownDialog extends StatelessWidget {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: CIColors.forest800,
                       foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 10,
+                      ),
                     ),
-                    child: const Text('Done', style: TextStyle(fontWeight: FontWeight.w600)),
+                    child: const Text(
+                      'Done',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
                   ),
                 ],
               ),
@@ -332,7 +364,7 @@ class HotspotDrillDownDialog extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: scopeBg,
                   borderRadius: BorderRadius.circular(4),
-                  border: Border.all(color: scopeColor.withOpacity(0.3)),
+                  border: Border.all(color: scopeColor.withValues(alpha: 0.3)),
                 ),
                 child: Text(
                   act.scope,

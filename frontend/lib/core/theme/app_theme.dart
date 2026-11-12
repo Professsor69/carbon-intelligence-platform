@@ -82,7 +82,7 @@ class CITheme {
           foregroundColor: CIColors.textOnDark,
           elevation: 0,
           shadowColor: Colors.transparent,
-          minimumSize: const Size(double.infinity, 44),
+          minimumSize: const Size(64, 40),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(CISpacing.radiusMd),
           ),
@@ -97,7 +97,7 @@ class CITheme {
         style: OutlinedButton.styleFrom(
           foregroundColor: CIColors.textPrimary,
           side: const BorderSide(color: CIColors.borderMedium, width: 1.0),
-          minimumSize: const Size(double.infinity, 44),
+          minimumSize: const Size(64, 40),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(CISpacing.radiusMd),
           ),

@@ -13,7 +13,8 @@ import 'package:carbon_intelligence/features/personal/providers/personal_dashboa
 import 'package:carbon_intelligence/features/personal/providers/sustainability_score_controller.dart';
 
 class AddActivityDialog extends ConsumerStatefulWidget {
-  final PersonalActivityModel? initialActivity; // Null for Add, non-null for Edit
+  final PersonalActivityModel?
+  initialActivity; // Null for Add, non-null for Edit
   final String? initialCategory;
 
   const AddActivityDialog({
@@ -22,7 +23,11 @@ class AddActivityDialog extends ConsumerStatefulWidget {
     this.initialCategory,
   });
 
-  static Future<bool?> show(BuildContext context, {PersonalActivityModel? initialActivity, String? initialCategory}) {
+  static Future<bool?> show(
+    BuildContext context, {
+    PersonalActivityModel? initialActivity,
+    String? initialCategory,
+  }) {
     return showDialog<bool>(
       context: context,
       barrierDismissible: false,
@@ -41,19 +46,40 @@ class _AddActivityDialogState extends ConsumerState<AddActivityDialog> {
   final _formKey = GlobalKey<FormState>();
 
   late String _category; // 'transportation' or 'electricity'
-  late String _activityType; // 'car', 'motorcycle', 'bus', 'train', 'metro', 'bicycle', 'walking', 'grid_electricity'
+  late String
+  _activityType; // 'car', 'motorcycle', 'bus', 'train', 'metro', 'bicycle', 'walking', 'grid_electricity'
   late DateTime _selectedDate;
   String _selectedRegion = 'GLOBAL';
   final _amountController = TextEditingController();
 
   final List<Map<String, dynamic>> _transportModes = [
-    {'id': 'car', 'label': 'Car (Gasoline / Diesel)', 'icon': Icons.directions_car_outlined},
-    {'id': 'motorcycle', 'label': 'Motorcycle', 'icon': Icons.two_wheeler_outlined},
+    {
+      'id': 'car',
+      'label': 'Car (Gasoline / Diesel)',
+      'icon': Icons.directions_car_outlined,
+    },
+    {
+      'id': 'motorcycle',
+      'label': 'Motorcycle',
+      'icon': Icons.two_wheeler_outlined,
+    },
     {'id': 'bus', 'label': 'Public Bus', 'icon': Icons.directions_bus_outlined},
-    {'id': 'train', 'label': 'Rail / Train', 'icon': Icons.directions_train_outlined},
+    {
+      'id': 'train',
+      'label': 'Rail / Train',
+      'icon': Icons.directions_train_outlined,
+    },
     {'id': 'metro', 'label': 'Subway / Metro', 'icon': Icons.subway_outlined},
-    {'id': 'bicycle', 'label': 'Bicycle (Zero Emission)', 'icon': Icons.pedal_bike_outlined},
-    {'id': 'walking', 'label': 'Walking (Zero Emission)', 'icon': Icons.directions_walk_outlined},
+    {
+      'id': 'bicycle',
+      'label': 'Bicycle (Zero Emission)',
+      'icon': Icons.pedal_bike_outlined,
+    },
+    {
+      'id': 'walking',
+      'label': 'Walking (Zero Emission)',
+      'icon': Icons.directions_walk_outlined,
+    },
   ];
 
   final List<Map<String, String>> _regions = [
@@ -73,7 +99,8 @@ class _AddActivityDialogState extends ConsumerState<AddActivityDialog> {
       _activityType = act.activityType;
       _selectedDate = act.activityDate;
       _amountController.text = act.amount.toString();
-      if (act.activityMetadata != null && act.activityMetadata!['region'] != null) {
+      if (act.activityMetadata != null &&
+          act.activityMetadata!['region'] != null) {
         _selectedRegion = act.activityMetadata!['region'] as String;
       }
     } else {
@@ -97,7 +124,9 @@ class _AddActivityDialogState extends ConsumerState<AddActivityDialog> {
 
   double get _currentEstimatedEmissions {
     final amount = double.tryParse(_amountController.text.trim()) ?? 0.0;
-    return ref.read(personalDashboardProvider.notifier).calculateLocalEstimate(
+    return ref
+        .read(personalDashboardProvider.notifier)
+        .calculateLocalEstimate(
           _category,
           _activityType,
           amount,
@@ -147,7 +176,9 @@ class _AddActivityDialogState extends ConsumerState<AddActivityDialog> {
     bool success;
 
     if (widget.initialActivity != null) {
-      success = await ref.read(personalDashboardProvider.notifier).editActivity(
+      success = await ref
+          .read(personalDashboardProvider.notifier)
+          .editActivity(
             id: widget.initialActivity!.id,
             activityDate: _selectedDate,
             activityType: _activityType,
@@ -156,7 +187,9 @@ class _AddActivityDialogState extends ConsumerState<AddActivityDialog> {
             region: _selectedRegion,
           );
     } else {
-      success = await ref.read(personalDashboardProvider.notifier).addActivity(
+      success = await ref
+          .read(personalDashboardProvider.notifier)
+          .addActivity(
             activityDate: _selectedDate,
             category: _category,
             activityType: _activityType,
@@ -169,10 +202,12 @@ class _AddActivityDialogState extends ConsumerState<AddActivityDialog> {
     if (mounted) {
       if (success) {
         // Trigger immediate dynamic score recalculation
-        final updatedActivities = ref.read(personalDashboardProvider).activities;
-        ref.read(sustainabilityScoreControllerProvider.notifier).recalculateFromData(
-          activities: updatedActivities,
-        );
+        final updatedActivities = ref
+            .read(personalDashboardProvider)
+            .activities;
+        ref
+            .read(sustainabilityScoreControllerProvider.notifier)
+            .recalculateFromData(activities: updatedActivities);
 
         Navigator.of(context).pop(true);
         ScaffoldMessenger.of(context).showSnackBar(
@@ -189,7 +224,10 @@ class _AddActivityDialogState extends ConsumerState<AddActivityDialog> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(ref.read(personalDashboardProvider).errorMessage ?? 'Could not record activity.'),
+            content: Text(
+              ref.read(personalDashboardProvider).errorMessage ??
+                  'Could not record activity.',
+            ),
             backgroundColor: const Color(0xFFDC2626),
           ),
         );
@@ -227,7 +265,11 @@ class _AddActivityDialogState extends ConsumerState<AddActivityDialog> {
                       style: CITypography.h2.copyWith(fontSize: 20),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close, size: 20, color: CIColors.textSecondary),
+                      icon: const Icon(
+                        Icons.close,
+                        size: 20,
+                        color: CIColors.textSecondary,
+                      ),
                       onPressed: () => Navigator.of(context).pop(),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
@@ -281,7 +323,10 @@ class _AddActivityDialogState extends ConsumerState<AddActivityDialog> {
                   onTap: _pickDate,
                   borderRadius: BorderRadius.circular(CISpacing.radiusMd),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
                     decoration: BoxDecoration(
                       border: Border.all(color: CIColors.borderLight),
                       borderRadius: BorderRadius.circular(CISpacing.radiusMd),
@@ -290,14 +335,20 @@ class _AddActivityDialogState extends ConsumerState<AddActivityDialog> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          DateFormat('EEEE, MMMM d, yyyy').format(_selectedDate),
+                          DateFormat(
+                            'EEEE, MMMM d, yyyy',
+                          ).format(_selectedDate),
                           style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w400,
                             color: CIColors.textPrimary,
                           ),
                         ),
-                        const Icon(Icons.calendar_today_outlined, size: 16, color: CIColors.forest800),
+                        const Icon(
+                          Icons.calendar_today_outlined,
+                          size: 16,
+                          color: CIColors.forest800,
+                        ),
                       ],
                     ),
                   ),
@@ -317,9 +368,16 @@ class _AddActivityDialogState extends ConsumerState<AddActivityDialog> {
                         value: mode['id'] as String,
                         child: Row(
                           children: [
-                            Icon(mode['icon'] as IconData, size: 16, color: CIColors.forest800),
+                            Icon(
+                              mode['icon'] as IconData,
+                              size: 16,
+                              color: CIColors.forest800,
+                            ),
                             const SizedBox(width: 8),
-                            Text(mode['label'] as String, style: const TextStyle(fontSize: 14)),
+                            Text(
+                              mode['label'] as String,
+                              style: const TextStyle(fontSize: 14),
+                            ),
                           ],
                         ),
                       );
@@ -335,12 +393,15 @@ class _AddActivityDialogState extends ConsumerState<AddActivityDialog> {
                 Text('Region / Standards Factor', style: CITypography.label),
                 const SizedBox(height: 6),
                 DropdownButtonFormField<String>(
-                  value: _selectedRegion,
+                  initialValue: _selectedRegion,
                   decoration: const InputDecoration(),
                   items: _regions.map((reg) {
                     return DropdownMenuItem<String>(
                       value: reg['id']!,
-                      child: Text(reg['label']!, style: const TextStyle(fontSize: 13.5)),
+                      child: Text(
+                        reg['label']!,
+                        style: const TextStyle(fontSize: 13.5),
+                      ),
                     );
                   }).toList(),
                   onChanged: (val) {
@@ -351,14 +412,22 @@ class _AddActivityDialogState extends ConsumerState<AddActivityDialog> {
 
                 // Amount input (Distance in km or Electricity in kWh)
                 CITextField(
-                  label: _category == 'transportation' ? 'Distance (Kilometers)' : 'Electricity Consumption (kWh)',
-                  hintText: _category == 'transportation' ? 'e.g. 15.5' : 'e.g. 120.0',
+                  label: _category == 'transportation'
+                      ? 'Distance (Kilometers)'
+                      : 'Electricity Consumption (kWh)',
+                  hintText: _category == 'transportation'
+                      ? 'e.g. 15.5'
+                      : 'e.g. 120.0',
                   controller: _amountController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   validator: (v) {
-                    if (v == null || v.trim().isEmpty) return 'Amount is required';
+                    if (v == null || v.trim().isEmpty)
+                      return 'Amount is required';
                     final parsed = double.tryParse(v.trim());
-                    if (parsed == null || parsed <= 0) return 'Please enter a valid positive number';
+                    if (parsed == null || parsed <= 0)
+                      return 'Please enter a valid positive number';
                     return null;
                   },
                   onChanged: (_) => setState(() {}),
@@ -376,7 +445,11 @@ class _AddActivityDialogState extends ConsumerState<AddActivityDialog> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.eco_outlined, color: CIColors.forest800, size: 22),
+                      const Icon(
+                        Icons.eco_outlined,
+                        color: CIColors.forest800,
+                        size: 22,
+                      ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Column(
@@ -394,11 +467,16 @@ class _AddActivityDialogState extends ConsumerState<AddActivityDialog> {
                                   ),
                                 ),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 2,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: const Color(0xFFDCFCE7),
                                     borderRadius: BorderRadius.circular(4),
-                                    border: Border.all(color: const Color(0xFF86EFAC)),
+                                    border: Border.all(
+                                      color: const Color(0xFF86EFAC),
+                                    ),
                                   ),
                                   child: Text(
                                     _currentScope,

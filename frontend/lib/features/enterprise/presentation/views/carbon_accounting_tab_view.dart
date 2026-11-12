@@ -5,19 +5,21 @@ import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/typography.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../models/emissions_ledger_model.dart';
-import '../../models/activity_record_model.dart';
-import '../../providers/enterprise_activities_controller.dart';
 import '../../providers/enterprise_accounting_controller.dart';
 
 class CarbonAccountingTabView extends ConsumerStatefulWidget {
   const CarbonAccountingTabView({super.key});
 
   @override
-  ConsumerState<CarbonAccountingTabView> createState() => _CarbonAccountingTabViewState();
+  ConsumerState<CarbonAccountingTabView> createState() =>
+      _CarbonAccountingTabViewState();
 }
 
-class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabView> {
-  final TextEditingController _periodController = TextEditingController(text: 'ALL');
+class _CarbonAccountingTabViewState
+    extends ConsumerState<CarbonAccountingTabView> {
+  final TextEditingController _periodController = TextEditingController(
+    text: 'ALL',
+  );
   final TextEditingController _recalcReasonController = TextEditingController();
   String _selectedGwp = 'AR6';
   bool _includeUnverified = false;
@@ -28,23 +30,29 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final user = ref.read(authControllerProvider).user;
-      final orgId = user?.memberships.isNotEmpty ?? false ? user!.memberships.first.organizationId : '';
+      final orgId = user?.memberships.isNotEmpty ?? false
+          ? user!.memberships.first.organizationId
+          : '';
       if (orgId.isNotEmpty) {
-        ref.read(enterpriseAccountingControllerProvider.notifier).loadDashboardData(orgId);
+        ref
+            .read(enterpriseAccountingControllerProvider.notifier)
+            .loadDashboardData(orgId);
       }
     });
   }
 
   @override
   void dispose() {
-    _periodController.dispose() ;
+    _periodController.dispose();
     _recalcReasonController.dispose();
     super.dispose();
   }
 
   String _getOrgId() {
     final user = ref.read(authControllerProvider).user;
-    return user?.memberships.isNotEmpty ?? false ? user!.memberships.first.organizationId : '';
+    return user?.memberships.isNotEmpty ?? false
+        ? user!.memberships.first.organizationId
+        : '';
   }
 
   @override
@@ -69,7 +77,9 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
                 _buildMessageBanner(
                   message: state.errorMessage!,
                   isError: true,
-                  onClose: () => ref.read(enterpriseAccountingControllerProvider.notifier).clearAlerts(),
+                  onClose: () => ref
+                      .read(enterpriseAccountingControllerProvider.notifier)
+                      .clearAlerts(),
                 ),
                 const SizedBox(height: 16),
               ],
@@ -77,11 +87,14 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
                 _buildMessageBanner(
                   message: state.successMessage!,
                   isError: false,
-                  onClose: () => ref.read(enterpriseAccountingControllerProvider.notifier).clearAlerts(),
+                  onClose: () => ref
+                      .read(enterpriseAccountingControllerProvider.notifier)
+                      .clearAlerts(),
                 ),
                 const SizedBox(height: 16),
               ],
-              if (state.ledgerEntries.isEmpty && state.activities.isNotEmpty) ...[
+              if (state.ledgerEntries.isEmpty &&
+                  state.activities.isNotEmpty) ...[
                 _buildInjectedActivitiesPromptBanner(state, orgId),
                 const SizedBox(height: 16),
               ],
@@ -96,8 +109,13 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
                       children: [
                         CircularProgressIndicator(color: CIColors.forest800),
                         SizedBox(height: 12),
-                        Text('Computing GHG Protocol inventory & querying canonical ledger...',
-                            style: TextStyle(color: CIColors.textSecondary, fontSize: 13)),
+                        Text(
+                          'Computing GHG Protocol inventory & querying canonical ledger...',
+                          style: TextStyle(
+                            color: CIColors.textSecondary,
+                            fontSize: 13,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -162,16 +180,26 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
                       color: CIColors.forestBadgeBg,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(Icons.calculate_rounded, color: CIColors.forest800, size: 22),
+                    child: const Icon(
+                      Icons.calculate_rounded,
+                      color: CIColors.forest800,
+                      size: 22,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('GHG Protocol Carbon Accounting Engine', style: CITypography.h2),
+                      Text(
+                        'GHG Protocol Carbon Accounting Engine',
+                        style: CITypography.h2,
+                      ),
                       const Text(
                         'Deterministic accounting • Scope 1, 2 (Dual Method) & 3 • Canonical Ledger',
-                        style: TextStyle(fontSize: 12, color: CIColors.textSecondary),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: CIColors.textSecondary,
+                        ),
                       ),
                     ],
                   ),
@@ -182,32 +210,57 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   OutlinedButton.icon(
-                    onPressed: state.isCalculating ? null : () => _showRecalculationDialog(context, orgId),
-                    icon: const Icon(Icons.history_rounded, size: 16, color: CIColors.forest800),
+                    onPressed: state.isCalculating
+                        ? null
+                        : () => _showRecalculationDialog(context, orgId),
+                    icon: const Icon(
+                      Icons.history_rounded,
+                      size: 16,
+                      color: CIColors.forest800,
+                    ),
                     label: const Text('Recalculate Period'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: CIColors.forest800,
                       side: const BorderSide(color: CIColors.forest800),
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
                   ElevatedButton.icon(
-                    onPressed: state.isCalculating ? null : () => _showCalculationDialog(context, orgId),
+                    onPressed: state.isCalculating
+                        ? null
+                        : () => _showCalculationDialog(context, orgId),
                     icon: state.isCalculating
                         ? const SizedBox(
                             width: 16,
                             height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
                           )
                         : const Icon(Icons.play_arrow_rounded, size: 18),
-                    label: Text(state.isCalculating ? 'Calculating...' : 'Run Inventory Calculation'),
+                    label: Text(
+                      state.isCalculating
+                          ? 'Calculating...'
+                          : 'Run Inventory Calculation',
+                    ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: CIColors.forest800,
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                   ),
                 ],
@@ -228,7 +281,8 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
                 builder: (context) {
                   final Set<String> discoveredPeriods = {'ALL'};
                   for (final a in state.activities) {
-                    if (a.reportingPeriod != null && a.reportingPeriod!.isNotEmpty) {
+                    if (a.reportingPeriod != null &&
+                        a.reportingPeriod!.isNotEmpty) {
                       discoveredPeriods.add(a.reportingPeriod!);
                     }
                   }
@@ -237,14 +291,25 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
                       discoveredPeriods.add(l.reportingPeriod);
                     }
                   }
-                  final otherPeriods = discoveredPeriods.where((p) => p != 'ALL').toList()..sort((a, b) => b.compareTo(a));
+                  final otherPeriods =
+                      discoveredPeriods.where((p) => p != 'ALL').toList()
+                        ..sort((a, b) => b.compareTo(a));
                   final allPeriodsList = ['ALL', ...otherPeriods];
-                  final currentVal = allPeriodsList.contains(state.selectedPeriod) ? state.selectedPeriod : 'ALL';
+                  final currentVal =
+                      allPeriodsList.contains(state.selectedPeriod)
+                      ? state.selectedPeriod
+                      : 'ALL';
 
                   return Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text('Reporting Period:', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                      const Text(
+                        'Reporting Period:',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                       const SizedBox(width: 8),
                       DropdownButton<String>(
                         value: currentVal,
@@ -253,12 +318,19 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
                         items: allPeriodsList.map((p) {
                           return DropdownMenuItem(
                             value: p,
-                            child: Text(p == 'ALL' ? 'All Historical Periods' : p),
+                            child: Text(
+                              p == 'ALL' ? 'All Historical Periods' : p,
+                            ),
                           );
                         }).toList(),
                         onChanged: (val) {
                           if (val != null) {
-                            ref.read(enterpriseAccountingControllerProvider.notifier).setPeriodFilter(orgId, val);
+                            ref
+                                .read(
+                                  enterpriseAccountingControllerProvider
+                                      .notifier,
+                                )
+                                .setPeriodFilter(orgId, val);
                           }
                         },
                       ),
@@ -270,20 +342,39 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text('Consolidation Boundary:', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                  const Text(
+                    'Consolidation Boundary:',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   const SizedBox(width: 8),
                   DropdownButton<String>(
                     value: state.selectedConsolidation,
                     isDense: true,
                     underline: const SizedBox(),
                     items: const [
-                      DropdownMenuItem(value: 'OPERATIONAL_CONTROL', child: Text('Operational Control (100%)')),
-                      DropdownMenuItem(value: 'FINANCIAL_CONTROL', child: Text('Financial Control (100%)')),
-                      DropdownMenuItem(value: 'EQUITY_SHARE', child: Text('Equity Share (Pro-rata %)')),
+                      DropdownMenuItem(
+                        value: 'OPERATIONAL_CONTROL',
+                        child: Text('Operational Control (100%)'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'FINANCIAL_CONTROL',
+                        child: Text('Financial Control (100%)'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'EQUITY_SHARE',
+                        child: Text('Equity Share (Pro-rata %)'),
+                      ),
                     ],
                     onChanged: (val) {
                       if (val != null) {
-                        ref.read(enterpriseAccountingControllerProvider.notifier).setConsolidationMethod(orgId, val);
+                        ref
+                            .read(
+                              enterpriseAccountingControllerProvider.notifier,
+                            )
+                            .setConsolidationMethod(orgId, val);
                       }
                     },
                   ),
@@ -291,8 +382,14 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
               ),
               // Refresh Button
               IconButton(
-                onPressed: () => ref.read(enterpriseAccountingControllerProvider.notifier).loadDashboardData(orgId),
-                icon: const Icon(Icons.refresh_rounded, size: 20, color: CIColors.forest800),
+                onPressed: () => ref
+                    .read(enterpriseAccountingControllerProvider.notifier)
+                    .loadDashboardData(orgId),
+                icon: const Icon(
+                  Icons.refresh_rounded,
+                  size: 20,
+                  color: CIColors.forest800,
+                ),
                 tooltip: 'Refresh Inventory',
               ),
             ],
@@ -327,16 +424,23 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
       if (totalMkt == 0.0) totalMkt = s1 + s2Loc + s3;
     }
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final cardWidth = (constraints.maxWidth - 64) / 5;
+    return Builder(
+      builder: (context) {
+        final screenWidth = MediaQuery.sizeOf(context).width;
+        final availableWidth = (screenWidth > 1248 ? 1200.0 : screenWidth - 48).clamp(280.0, 1200.0);
+        final cardWidth = (availableWidth - 64) / 5;
+        final responsiveWidth = cardWidth > 200
+            ? cardWidth
+            : (availableWidth < 600
+                ? availableWidth
+                : (availableWidth - 16) / 2);
         return Wrap(
           spacing: 16,
           runSpacing: 16,
           children: [
             // Total Location-Based
             _buildMetricCard(
-              width: cardWidth > 200 ? cardWidth : (constraints.maxWidth - 16) / 2,
+              width: responsiveWidth,
               title: 'TOTAL LOCATION-BASED',
               value: '${totalLoc.toStringAsFixed(2)} tCO2e',
               subtitle: 'Official Inventory (Grid Baseline)',
@@ -346,7 +450,7 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
             ),
             // Scope 1 (Direct)
             _buildMetricCard(
-              width: cardWidth > 200 ? cardWidth : (constraints.maxWidth - 16) / 2,
+              width: responsiveWidth,
               title: 'SCOPE 1 (DIRECT)',
               value: '${s1.toStringAsFixed(2)} tCO2e',
               subtitle: 'Combustion, Mobile & Fugitive',
@@ -356,7 +460,7 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
             ),
             // Scope 2 (Purchased Electricity)
             _buildMetricCard(
-              width: cardWidth > 200 ? cardWidth : (constraints.maxWidth - 16) / 2,
+              width: responsiveWidth,
               title: 'SCOPE 2 (ELECTRICITY)',
               value: '${s2Loc.toStringAsFixed(2)} tCO2e',
               subtitle: 'Grid Purchased Electricity & Steam',
@@ -366,7 +470,7 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
             ),
             // Scope 3 (Value Chain)
             _buildMetricCard(
-              width: cardWidth > 200 ? cardWidth : (constraints.maxWidth - 16) / 2,
+              width: responsiveWidth,
               title: 'SCOPE 3 (VALUE CHAIN)',
               value: '${s3.toStringAsFixed(2)} tCO2e',
               subtitle: 'All 15 GHG Protocol Categories',
@@ -376,7 +480,7 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
             ),
             // Total Market-Based
             _buildMetricCard(
-              width: cardWidth > 200 ? cardWidth : constraints.maxWidth,
+              width: responsiveWidth,
               title: 'TOTAL MARKET-BASED',
               value: '${totalMkt.toStringAsFixed(2)} tCO2e',
               subtitle: 'Contractual PPA / REC Net Total',
@@ -452,20 +556,30 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
               Expanded(
                 child: Text(
                   subtitle,
-                  style: const TextStyle(fontSize: 11.5, color: CIColors.textSecondary),
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: CIColors.textSecondary,
+                  ),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
               if (badge != null)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: accentColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
                     badge,
-                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: accentColor),
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      color: accentColor,
+                    ),
                   ),
                 ),
             ],
@@ -509,34 +623,55 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFD1FAE5),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: const Icon(Icons.compare_arrows_rounded, color: Color(0xFF047857), size: 20),
-              ),
-              const SizedBox(width: 10),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Scope 2 Dual-Method Comparison (Location-Based vs Market-Based)',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: CIColors.textPrimary),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFD1FAE5),
+                      borderRadius: BorderRadius.circular(6),
                     ),
-                    Text(
-                      'GHG Protocol Corporate Standard Dual-Reporting Requirement',
-                      style: TextStyle(fontSize: 11.5, color: CIColors.textSecondary),
+                    child: const Icon(
+                      Icons.compare_arrows_rounded,
+                      color: Color(0xFF047857),
+                      size: 20,
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: 10),
+                  const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Scope 2 Dual-Method Comparison',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: CIColors.textPrimary,
+                        ),
+                      ),
+                      Text(
+                        'GHG Protocol Dual-Reporting (Location vs Market)',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: CIColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFECFDF5),
                   border: Border.all(color: const Color(0xFFA7F3D0)),
@@ -545,11 +680,19 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.check_circle_rounded, size: 14, color: Color(0xFF059669)),
+                    const Icon(
+                      Icons.check_circle_rounded,
+                      size: 14,
+                      color: Color(0xFF059669),
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       '${instruments.length} Market Instruments Verified',
-                      style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFF047857)),
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF047857),
+                      ),
                     ),
                   ],
                 ),
@@ -563,11 +706,14 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
             decoration: BoxDecoration(
               color: const Color(0xFFFEF3C7),
               borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: const Color(0xFFFDE68A)),
             ),
             child: const Row(
               children: [
-                Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFFD97706)),
+                Icon(
+                  Icons.info_outline_rounded,
+                  size: 18,
+                  color: Color(0xFFD97706),
+                ),
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -580,82 +726,156 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
           ),
           const SizedBox(height: 16),
           // Comparison Details
-          Row(
-            children: [
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: CIColors.surfaceOffWhite,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: CIColors.borderLight),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('LOCATION-BASED METHOD',
-                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: CIColors.textSecondary)),
-                      const SizedBox(height: 6),
-                      Text('${loc.toStringAsFixed(3)} tCO2e',
-                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: CIColors.textPrimary)),
-                      const SizedBox(height: 4),
-                      const Text('Grid Average Factor (India CEA / Regional Baseline)',
-                          style: TextStyle(fontSize: 11, color: CIColors.textSecondary)),
-                    ],
-                  ),
+          Builder(
+            builder: (context) {
+              final screenWidth = MediaQuery.sizeOf(context).width;
+              final isNarrow = screenWidth < 700;
+
+              final locBox = Container(
+                width: isNarrow ? double.infinity : null,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: CIColors.surfaceOffWhite,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: CIColors.borderLight),
                 ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF0FDF4),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFBBF7D0)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('MARKET-BASED METHOD',
-                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF15803D))),
-                      const SizedBox(height: 6),
-                      Text('${mkt.toStringAsFixed(3)} tCO2e',
-                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Color(0xFF166534))),
-                      const SizedBox(height: 4),
-                      Text(
-                        instruments.isNotEmpty ? 'Contracts: ${instruments.join(", ")}' : 'Residual Grid Factor applied',
-                        style: const TextStyle(fontSize: 11, color: Color(0xFF15803D)),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'LOCATION-BASED METHOD',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: CIColors.textSecondary,
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      '${loc.toStringAsFixed(3)} tCO2e',
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: CIColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Grid Average Factor (India CEA / Regional Baseline)',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: CIColors.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: CIColors.surfaceOffWhite,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: CIColors.borderLight),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('CONTRACTUAL REDUCTION',
-                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: CIColors.textSecondary)),
-                      const SizedBox(height: 6),
-                      Text('${variance.toStringAsFixed(3)} tCO2e (${varPct.toStringAsFixed(1)}%)',
-                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Color(0xFF047857))),
-                      const SizedBox(height: 4),
-                      const Text('Emissions avoided via PPAs, RECs & Green Tariffs',
-                          style: TextStyle(fontSize: 11, color: CIColors.textSecondary)),
-                    ],
-                  ),
+              );
+
+              final mktBox = Container(
+                width: isNarrow ? double.infinity : null,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF0FDF4),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: const Color(0xFFBBF7D0)),
                 ),
-              ),
-            ],
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'MARKET-BASED METHOD',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF15803D),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      '${mkt.toStringAsFixed(3)} tCO2e',
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF166534),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      instruments.isNotEmpty
+                          ? 'Contracts: ${instruments.join(", ")}'
+                          : 'Residual Grid Factor applied',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: Color(0xFF15803D),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+
+              final redBox = Container(
+                width: isNarrow ? double.infinity : null,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: CIColors.surfaceOffWhite,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: CIColors.borderLight),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'CONTRACTUAL REDUCTION',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: CIColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      '${variance.toStringAsFixed(3)} tCO2e (${varPct.toStringAsFixed(1)}%)',
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF047857),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Emissions avoided via PPAs, RECs & Green Tariffs',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: CIColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+
+              if (isNarrow) {
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    locBox,
+                    const SizedBox(height: 12),
+                    mktBox,
+                    const SizedBox(height: 12),
+                    redBox,
+                  ],
+                );
+              }
+
+              return Row(
+                children: [
+                  Expanded(child: locBox),
+                  const SizedBox(width: 16),
+                  Expanded(child: mktBox),
+                  const SizedBox(width: 16),
+                  Expanded(child: redBox),
+                ],
+              );
+            },
           ),
         ],
       ),
@@ -683,40 +903,81 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Scope 1, 2 & 3 Category Breakdown',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: CIColors.textPrimary)),
+        const Text(
+          'Scope 1, 2 & 3 Category Breakdown',
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: CIColors.textPrimary,
+          ),
+        ),
         const SizedBox(height: 12),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Scope 1 Categories Card
-            Expanded(
-              child: _buildBreakdownCard(
-                title: 'Scope 1: Direct Combustion & Processes',
-                color: const Color(0xFF2563EB),
-                items: [
-                  MapEntry('Stationary Combustion', s1Map['STATIONARY_COMBUSTION'] ?? 0.0),
-                  MapEntry('Mobile Combustion', s1Map['MOBILE_COMBUSTION'] ?? 0.0),
-                  MapEntry('Fugitive Emissions', s1Map['FUGITIVE_EMISSIONS'] ?? 0.0),
-                  MapEntry('Process Emissions', s1Map['PROCESS_EMISSIONS'] ?? 0.0),
+        Builder(
+          builder: (context) {
+            final screenWidth = MediaQuery.sizeOf(context).width;
+            final isNarrow = screenWidth < 700;
+            final scope1 = _buildBreakdownCard(
+              title: 'Scope 1: Direct Combustion & Processes',
+              color: const Color(0xFF2563EB),
+              items: [
+                MapEntry(
+                  'Stationary Combustion',
+                  s1Map['STATIONARY_COMBUSTION'] ?? 0.0,
+                ),
+                MapEntry(
+                  'Mobile Combustion',
+                  s1Map['MOBILE_COMBUSTION'] ?? 0.0,
+                ),
+                MapEntry(
+                  'Fugitive Emissions',
+                  s1Map['FUGITIVE_EMISSIONS'] ?? 0.0,
+                ),
+                MapEntry(
+                  'Process Emissions',
+                  s1Map['PROCESS_EMISSIONS'] ?? 0.0,
+                ),
+              ],
+            );
+            final scope2 = _buildBreakdownCard(
+              title: 'Scope 2: Purchased Energy (Location-Based)',
+              color: const Color(0xFFD97706),
+              items: [
+                MapEntry(
+                  'Purchased Electricity',
+                  s2Map['PURCHASED_ELECTRICITY'] ?? 0.0,
+                ),
+                MapEntry('Purchased Steam', s2Map['PURCHASED_STEAM'] ?? 0.0),
+                MapEntry(
+                  'Purchased Heating',
+                  s2Map['PURCHASED_HEATING'] ?? 0.0,
+                ),
+                MapEntry(
+                  'Purchased Cooling',
+                  s2Map['PURCHASED_COOLING'] ?? 0.0,
+                ),
+              ],
+            );
+
+            if (isNarrow) {
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  scope1,
+                  const SizedBox(height: 16),
+                  scope2,
                 ],
-              ),
-            ),
-            const SizedBox(width: 16),
-            // Scope 2 Categories Card
-            Expanded(
-              child: _buildBreakdownCard(
-                title: 'Scope 2: Purchased Energy (Location-Based)',
-                color: const Color(0xFFD97706),
-                items: [
-                  MapEntry('Purchased Electricity', s2Map['PURCHASED_ELECTRICITY'] ?? 0.0),
-                  MapEntry('Purchased Steam', s2Map['PURCHASED_STEAM'] ?? 0.0),
-                  MapEntry('Purchased Heating', s2Map['PURCHASED_HEATING'] ?? 0.0),
-                  MapEntry('Purchased Cooling', s2Map['PURCHASED_COOLING'] ?? 0.0),
-                ],
-              ),
-            ),
-          ],
+              );
+            }
+
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: scope1),
+                const SizedBox(width: 16),
+                Expanded(child: scope2),
+              ],
+            );
+          },
         ),
         const SizedBox(height: 16),
         // Scope 3: All 15 Categories Container
@@ -736,12 +997,20 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
                   const Expanded(
                     child: Row(
                       children: [
-                        Icon(Icons.category_rounded, size: 18, color: Color(0xFF7C3AED)),
+                        Icon(
+                          Icons.category_rounded,
+                          size: 18,
+                          color: Color(0xFF7C3AED),
+                        ),
                         SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             'Scope 3: Complete 15 GHG Protocol Value Chain Categories',
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: CIColors.textPrimary),
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: CIColors.textPrimary,
+                            ),
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
@@ -751,7 +1020,11 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
                   const SizedBox(width: 12),
                   Text(
                     'Total Scope 3: ${(s?.scope3Tco2e ?? 0.0).toStringAsFixed(3)} tCO2e',
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF7C3AED)),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF7C3AED),
+                    ),
                   ),
                 ],
               ),
@@ -770,11 +1043,20 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
                   final catInfo = _scope3DisplayList[idx];
                   final val = s3Map[catInfo.key] ?? 0.0;
                   return Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
-                      color: val > 0 ? const Color(0xFFF5F3FF) : CIColors.surfaceOffWhite,
+                      color: val > 0
+                          ? const Color(0xFFF5F3FF)
+                          : CIColors.surfaceOffWhite,
                       borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: val > 0 ? const Color(0xFFDDD6FE) : CIColors.borderLight),
+                      border: Border.all(
+                        color: val > 0
+                            ? const Color(0xFFDDD6FE)
+                            : CIColors.borderLight,
+                      ),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -784,8 +1066,12 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
                             catInfo.label,
                             style: TextStyle(
                               fontSize: 11,
-                              fontWeight: val > 0 ? FontWeight.w600 : FontWeight.w400,
-                              color: val > 0 ? const Color(0xFF5B21B6) : CIColors.textSecondary,
+                              fontWeight: val > 0
+                                  ? FontWeight.w600
+                                  : FontWeight.w400,
+                              color: val > 0
+                                  ? const Color(0xFF5B21B6)
+                                  : CIColors.textSecondary,
                             ),
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -795,7 +1081,9 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
-                            color: val > 0 ? const Color(0xFF6D28D9) : CIColors.textSecondary,
+                            color: val > 0
+                                ? const Color(0xFF6D28D9)
+                                : CIColors.textSecondary,
                           ),
                         ),
                       ],
@@ -827,31 +1115,59 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
         children: [
           Row(
             children: [
-              Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(title, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: CIColors.textPrimary)),
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    color: CIColors.textPrimary,
+                  ),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          ...items.map((entry) => Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(entry.key, style: const TextStyle(fontSize: 12, color: CIColors.textSecondary)),
-                    Text('${entry.value.toStringAsFixed(3)} tCO2e',
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: CIColors.textPrimary)),
-                  ],
-                ),
-              )),
+          ...items.map(
+            (entry) => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    entry.key,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: CIColors.textSecondary,
+                    ),
+                  ),
+                  Text(
+                    '${entry.value.toStringAsFixed(3)} tCO2e',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: CIColors.textPrimary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildLedgerTableSection(EnterpriseAccountingState state, String orgId) {
+  Widget _buildLedgerTableSection(
+    EnterpriseAccountingState state,
+    String orgId,
+  ) {
     final entries = state.ledgerEntries;
 
     return Container(
@@ -875,17 +1191,22 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
                   children: [
                     const Icon(Icons.receipt_long_rounded, size: 15),
                     const SizedBox(width: 6),
-                    Text('Canonical Emissions Ledger (\)'),
+                    Text('Canonical Emissions Ledger ()'),
                   ],
                 ),
                 selected: _selectedAccountingSubTab == 0,
                 selectedColor: CIColors.forestBadgeBg,
                 labelStyle: TextStyle(
-                  color: _selectedAccountingSubTab == 0 ? CIColors.forest800 : CIColors.textSecondary,
-                  fontWeight: _selectedAccountingSubTab == 0 ? FontWeight.w700 : FontWeight.w500,
+                  color: _selectedAccountingSubTab == 0
+                      ? CIColors.forest800
+                      : CIColors.textSecondary,
+                  fontWeight: _selectedAccountingSubTab == 0
+                      ? FontWeight.w700
+                      : FontWeight.w500,
                   fontSize: 12,
                 ),
-                onSelected: (_) => setState(() => _selectedAccountingSubTab = 0),
+                onSelected: (_) =>
+                    setState(() => _selectedAccountingSubTab = 0),
               ),
               ChoiceChip(
                 label: Row(
@@ -893,17 +1214,22 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
                   children: [
                     const Icon(Icons.cloud_done_rounded, size: 15),
                     const SizedBox(width: 6),
-                    Text('Injected Operational Activities (\)'),
+                    Text('Injected Operational Activities ()'),
                   ],
                 ),
                 selected: _selectedAccountingSubTab == 1,
                 selectedColor: CIColors.forestBadgeBg,
                 labelStyle: TextStyle(
-                  color: _selectedAccountingSubTab == 1 ? CIColors.forest800 : CIColors.textSecondary,
-                  fontWeight: _selectedAccountingSubTab == 1 ? FontWeight.w700 : FontWeight.w500,
+                  color: _selectedAccountingSubTab == 1
+                      ? CIColors.forest800
+                      : CIColors.textSecondary,
+                  fontWeight: _selectedAccountingSubTab == 1
+                      ? FontWeight.w700
+                      : FontWeight.w500,
                   fontSize: 12,
                 ),
-                onSelected: (_) => setState(() => _selectedAccountingSubTab = 1),
+                onSelected: (_) =>
+                    setState(() => _selectedAccountingSubTab = 1),
               ),
             ],
           ),
@@ -913,167 +1239,360 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
           if (_selectedAccountingSubTab == 1)
             _buildInjectedActivitiesTable(state, orgId)
           else ...[
-          // Table Toolbar
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+            // Table Toolbar
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Canonical Emissions Ledger',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: CIColors.textPrimary,
+                        ),
+                      ),
+                      Text(
+                        'Immutable ledger of deterministic calculations • ${entries.length} entries matching criteria',
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          color: CIColors.textSecondary,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                // Filter controls
+                Row(
                   children: [
-                    const Text('Canonical Emissions Ledger',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: CIColors.textPrimary)),
-                    Text(
-                      'Immutable ledger of deterministic calculations • ${entries.length} entries matching criteria',
-                      style: const TextStyle(fontSize: 11.5, color: CIColors.textSecondary),
-                      overflow: TextOverflow.ellipsis,
+                    // Scope Pill Filter
+                    Container(
+                      decoration: BoxDecoration(
+                        color: CIColors.surfaceOffWhite,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: CIColors.borderLight),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 2,
+                      ),
+                      child: DropdownButton<String>(
+                        value: state.selectedScope,
+                        underline: const SizedBox(),
+                        isDense: true,
+                        items: const [
+                          DropdownMenuItem(
+                            value: 'ALL',
+                            child: Text(
+                              'All Scopes',
+                              style: TextStyle(fontSize: 12),
+                            ),
+                          ),
+                          DropdownMenuItem(
+                            value: 'SCOPE_1',
+                            child: Text(
+                              'Scope 1',
+                              style: TextStyle(fontSize: 12),
+                            ),
+                          ),
+                          DropdownMenuItem(
+                            value: 'SCOPE_2_LOCATION',
+                            child: Text(
+                              'Scope 2 (Loc)',
+                              style: TextStyle(fontSize: 12),
+                            ),
+                          ),
+                          DropdownMenuItem(
+                            value: 'SCOPE_2_MARKET',
+                            child: Text(
+                              'Scope 2 (Mkt)',
+                              style: TextStyle(fontSize: 12),
+                            ),
+                          ),
+                          DropdownMenuItem(
+                            value: 'SCOPE_3',
+                            child: Text(
+                              'Scope 3',
+                              style: TextStyle(fontSize: 12),
+                            ),
+                          ),
+                        ],
+                        onChanged: (val) {
+                          if (val != null) {
+                            ref
+                                .read(
+                                  enterpriseAccountingControllerProvider
+                                      .notifier,
+                                )
+                                .setScopeFilter(orgId, val);
+                          }
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    // Active Only Toggle
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text(
+                          'Active Only',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Switch(
+                          value: state.activeOnly,
+                          activeThumbColor: CIColors.forest800,
+                          onChanged: (val) {
+                            ref
+                                .read(
+                                  enterpriseAccountingControllerProvider
+                                      .notifier,
+                                )
+                                .setActiveOnlyFilter(orgId, val);
+                          },
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(width: 12),
-              // Filter controls
-              Row(
-                children: [
-                  // Scope Pill Filter
-                  Container(
-                    decoration: BoxDecoration(
-                      color: CIColors.surfaceOffWhite,
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: CIColors.borderLight),
-                    ),
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                    child: DropdownButton<String>(
-                      value: state.selectedScope,
-                      underline: const SizedBox(),
-                      isDense: true,
-                      items: const [
-                        DropdownMenuItem(value: 'ALL', child: Text('All Scopes', style: TextStyle(fontSize: 12))),
-                        DropdownMenuItem(value: 'SCOPE_1', child: Text('Scope 1', style: TextStyle(fontSize: 12))),
-                        DropdownMenuItem(value: 'SCOPE_2_LOCATION', child: Text('Scope 2 (Loc)', style: TextStyle(fontSize: 12))),
-                        DropdownMenuItem(value: 'SCOPE_2_MARKET', child: Text('Scope 2 (Mkt)', style: TextStyle(fontSize: 12))),
-                        DropdownMenuItem(value: 'SCOPE_3', child: Text('Scope 3', style: TextStyle(fontSize: 12))),
-                      ],
-                      onChanged: (val) {
-                        if (val != null) {
-                          ref.read(enterpriseAccountingControllerProvider.notifier).setScopeFilter(orgId, val);
-                        }
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  // Active Only Toggle
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text('Active Only', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                      Switch(
-                        value: state.activeOnly,
-                        activeThumbColor: CIColors.forest800,
-                        onChanged: (val) {
-                          ref.read(enterpriseAccountingControllerProvider.notifier).setActiveOnlyFilter(orgId, val);
-                        },
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          // Empty State
-          if (entries.isEmpty)
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 40),
-              decoration: BoxDecoration(
-                color: CIColors.surfaceOffWhite,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Column(
-                children: [
-                  const Icon(Icons.receipt_long_rounded, size: 36, color: CIColors.textMuted),
-                  const SizedBox(height: 10),
-                  const Text('No ledger entries recorded for this filter criteria.',
-                      style: TextStyle(fontWeight: FontWeight.w600, color: CIColors.textPrimary)),
-                  const SizedBox(height: 4),
-                  const Text('Run inventory calculation above to generate official ledger records from verified activities.',
-                      style: TextStyle(fontSize: 12, color: CIColors.textSecondary)),
-                  const SizedBox(height: 12),
-                  ElevatedButton(
-                    onPressed: () => _showCalculationDialog(context, orgId),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: CIColors.forest800,
-                      foregroundColor: Colors.white,
-                    ),
-                    child: const Text('Calculate Now'),
-                  ),
-                ],
-              ),
-            )
-          else
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: DataTable(
-                headingRowColor: WidgetStateProperty.all(CIColors.surfaceOffWhite),
-                columnSpacing: 18,
-                horizontalMargin: 12,
-                columns: const [
-                  DataColumn(label: Text('Period / Date', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
-                  DataColumn(label: Text('Scope', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
-                  DataColumn(label: Text('Category', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
-                  DataColumn(label: Text('Raw Activity', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
-                  DataColumn(label: Text('Normalized', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
-                  DataColumn(label: Text('Emission Factor & Source', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
-                  DataColumn(label: Text('tCO2e', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
-                  DataColumn(label: Text('Method', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
-                  DataColumn(label: Text('Status', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
-                  DataColumn(label: Text('Provenance', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
-                ],
-                rows: entries.map((e) {
-                  return DataRow(
-                    cells: [
-                      DataCell(Text(e.reportingPeriod, style: const TextStyle(fontSize: 12))),
-                      DataCell(_buildScopeBadge(e.scope)),
-                      DataCell(Text(e.subcategory ?? e.category, style: const TextStyle(fontSize: 12))),
-                      DataCell(Text('${e.originalQuantity.toStringAsFixed(1)} ${e.originalUnit}', style: const TextStyle(fontSize: 12))),
-                      DataCell(Text('${e.normalizedQuantity.toStringAsFixed(1)} ${e.normalizedUnit}', style: const TextStyle(fontSize: 12))),
-                      DataCell(
-                        Text(
-                          '${e.factorSource} (v${e.emissionFactorVersion})',
-                          style: const TextStyle(fontSize: 11.5),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      DataCell(
-                        Text(
-                          e.emissionsTco2e.toStringAsFixed(4),
-                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
-                        ),
-                      ),
-                      DataCell(Text(e.calculationMethod, style: const TextStyle(fontSize: 11, color: CIColors.textSecondary))),
-                      DataCell(_buildStatusBadge(e)),
-                      DataCell(
-                        IconButton(
-                          icon: const Icon(Icons.remove_red_eye_outlined, size: 18, color: CIColors.forest800),
-                          tooltip: 'View Calculation Provenance',
-                          onPressed: () => _showProvenanceDialog(context, e),
-                        ),
-                      ),
-                    ],
-                  );
-                }).toList(),
-              ),
+              ],
             ),
+            const SizedBox(height: 16),
+            // Empty State
+            if (entries.isEmpty)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 40),
+                decoration: BoxDecoration(
+                  color: CIColors.surfaceOffWhite,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Column(
+                  children: [
+                    const Icon(
+                      Icons.receipt_long_rounded,
+                      size: 36,
+                      color: CIColors.textMuted,
+                    ),
+                    const SizedBox(height: 10),
+                    const Text(
+                      'No ledger entries recorded for this filter criteria.',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: CIColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Run inventory calculation above to generate official ledger records from verified activities.',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: CIColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    ElevatedButton(
+                      onPressed: () => _showCalculationDialog(context, orgId),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: CIColors.forest800,
+                        foregroundColor: Colors.white,
+                      ),
+                      child: const Text('Calculate Now'),
+                    ),
+                  ],
+                ),
+              )
+            else
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: DataTable(
+                  headingRowColor: WidgetStateProperty.all(
+                    CIColors.surfaceOffWhite,
+                  ),
+                  columnSpacing: 18,
+                  horizontalMargin: 12,
+                  columns: const [
+                    DataColumn(
+                      label: Text(
+                        'Period / Date',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 11.5,
+                        ),
+                      ),
+                    ),
+                    DataColumn(
+                      label: Text(
+                        'Scope',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 11.5,
+                        ),
+                      ),
+                    ),
+                    DataColumn(
+                      label: Text(
+                        'Category',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 11.5,
+                        ),
+                      ),
+                    ),
+                    DataColumn(
+                      label: Text(
+                        'Raw Activity',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 11.5,
+                        ),
+                      ),
+                    ),
+                    DataColumn(
+                      label: Text(
+                        'Normalized',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 11.5,
+                        ),
+                      ),
+                    ),
+                    DataColumn(
+                      label: Text(
+                        'Emission Factor & Source',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 11.5,
+                        ),
+                      ),
+                    ),
+                    DataColumn(
+                      label: Text(
+                        'tCO2e',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 11.5,
+                        ),
+                      ),
+                    ),
+                    DataColumn(
+                      label: Text(
+                        'Method',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 11.5,
+                        ),
+                      ),
+                    ),
+                    DataColumn(
+                      label: Text(
+                        'Status',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 11.5,
+                        ),
+                      ),
+                    ),
+                    DataColumn(
+                      label: Text(
+                        'Provenance',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 11.5,
+                        ),
+                      ),
+                    ),
+                  ],
+                  rows: entries.map((e) {
+                    return DataRow(
+                      cells: [
+                        DataCell(
+                          Text(
+                            e.reportingPeriod,
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        ),
+                        DataCell(_buildScopeBadge(e.scope)),
+                        DataCell(
+                          Text(
+                            e.subcategory ?? e.category,
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        ),
+                        DataCell(
+                          Text(
+                            '${e.originalQuantity.toStringAsFixed(1)} ${e.originalUnit}',
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        ),
+                        DataCell(
+                          Text(
+                            '${e.normalizedQuantity.toStringAsFixed(1)} ${e.normalizedUnit}',
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        ),
+                        DataCell(
+                          Text(
+                            '${e.factorSource} (v${e.emissionFactorVersion})',
+                            style: const TextStyle(fontSize: 11.5),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        DataCell(
+                          Text(
+                            e.emissionsTco2e.toStringAsFixed(4),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                        DataCell(
+                          Text(
+                            e.calculationMethod,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: CIColors.textSecondary,
+                            ),
+                          ),
+                        ),
+                        DataCell(_buildStatusBadge(e)),
+                        DataCell(
+                          IconButton(
+                            icon: const Icon(
+                              Icons.remove_red_eye_outlined,
+                              size: 18,
+                              color: CIColors.forest800,
+                            ),
+                            tooltip: 'View Calculation Provenance',
+                            onPressed: () => _showProvenanceDialog(context, e),
+                          ),
+                        ),
+                      ],
+                    );
+                  }).toList(),
+                ),
+              ),
           ],
         ],
       ),
     );
   }
 
-
-  Widget _buildInjectedActivitiesPromptBanner(EnterpriseAccountingState state, String orgId) {
-    final verifiedCount = state.activities.where((a) => a.reviewStatus == 'VERIFIED').length;
+  Widget _buildInjectedActivitiesPromptBanner(
+    EnterpriseAccountingState state,
+    String orgId,
+  ) {
+    final verifiedCount = state.activities
+        .where((a) => a.reviewStatus == 'VERIFIED')
+        .length;
     final totalCount = state.activities.length;
     return Container(
       padding: const EdgeInsets.all(16),
@@ -1084,7 +1603,11 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
       ),
       child: Row(
         children: [
-          const Icon(Icons.insights_rounded, color: Color(0xFF15803D), size: 24),
+          const Icon(
+            Icons.insights_rounded,
+            color: Color(0xFF15803D),
+            size: 24,
+          ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -1092,7 +1615,11 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
               children: [
                 Text(
                   'Injected Operational Activities Ready ( total,  verified)',
-                  style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF15803D), fontSize: 13.5),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF15803D),
+                    fontSize: 13.5,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 const Text(
@@ -1107,7 +1634,9 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
             onPressed: state.isCalculating
                 ? null
                 : () async {
-                    await ref.read(enterpriseAccountingControllerProvider.notifier).triggerCalculation(
+                    await ref
+                        .read(enterpriseAccountingControllerProvider.notifier)
+                        .triggerCalculation(
                           orgId: orgId,
                           reportingPeriod: 'ALL',
                           includeUnverified: true,
@@ -1138,7 +1667,10 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
     }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(4)),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(4),
+      ),
       child: Text(
         status.replaceAll('_', ' '),
         style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: fg),
@@ -1146,7 +1678,10 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
     );
   }
 
-  Widget _buildInjectedActivitiesTable(EnterpriseAccountingState state, String orgId) {
+  Widget _buildInjectedActivitiesTable(
+    EnterpriseAccountingState state,
+    String orgId,
+  ) {
     final acts = state.activities;
     if (acts.isEmpty) {
       return Container(
@@ -1160,11 +1695,18 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
           children: [
             Icon(Icons.inbox_outlined, size: 36, color: CIColors.textMuted),
             SizedBox(height: 10),
-            Text('No injected activity records in database.',
-                style: TextStyle(fontWeight: FontWeight.w600, color: CIColors.textPrimary)),
+            Text(
+              'No injected activity records in database.',
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: CIColors.textPrimary,
+              ),
+            ),
             SizedBox(height: 4),
-            Text('Go to Data Ingestion to record manual consumption or upload CSV batches.',
-                style: TextStyle(fontSize: 12, color: CIColors.textSecondary)),
+            Text(
+              'Go to Data Ingestion to record manual consumption or upload CSV batches.',
+              style: TextStyle(fontSize: 12, color: CIColors.textSecondary),
+            ),
           ],
         ),
       );
@@ -1178,31 +1720,47 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
           decoration: BoxDecoration(
             color: CIColors.forestBadgeBg,
             borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: CIColors.forest800.withValues(alpha: 0.15)),
+            border: Border.all(
+              color: CIColors.forest800.withValues(alpha: 0.15),
+            ),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Showing \ injected activity records stored in database (\ verified)',
-                style: const TextStyle(fontSize: 12, color: CIColors.forest800, fontWeight: FontWeight.w600),
+                'Showing  injected activity records stored in database ( verified)',
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: CIColors.forest800,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               ElevatedButton.icon(
                 onPressed: state.isCalculating
                     ? null
                     : () async {
-                        await ref.read(enterpriseAccountingControllerProvider.notifier).triggerCalculation(
+                        await ref
+                            .read(
+                              enterpriseAccountingControllerProvider.notifier,
+                            )
+                            .triggerCalculation(
                               orgId: orgId,
                               reportingPeriod: 'ALL',
                               includeUnverified: true,
                             );
                       },
                 icon: const Icon(Icons.calculate_rounded, size: 15),
-                label: const Text('Calculate Emissions Now', style: TextStyle(fontSize: 11.5)),
+                label: const Text(
+                  'Calculate Emissions Now',
+                  style: TextStyle(fontSize: 11.5),
+                ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: CIColors.forest800,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
@@ -1218,12 +1776,42 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
             columnSpacing: 18,
             horizontalMargin: 12,
             columns: const [
-              DataColumn(label: Text('Date / Period', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
-              DataColumn(label: Text('Category', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
-              DataColumn(label: Text('Raw Measured', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
-              DataColumn(label: Text('Normalized Canonical', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
-              DataColumn(label: Text('Supplier / Source', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
-              DataColumn(label: Text('Review Status', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
+              DataColumn(
+                label: Text(
+                  'Date / Period',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5),
+                ),
+              ),
+              DataColumn(
+                label: Text(
+                  'Category',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5),
+                ),
+              ),
+              DataColumn(
+                label: Text(
+                  'Raw Measured',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5),
+                ),
+              ),
+              DataColumn(
+                label: Text(
+                  'Normalized Canonical',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5),
+                ),
+              ),
+              DataColumn(
+                label: Text(
+                  'Supplier / Source',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5),
+                ),
+              ),
+              DataColumn(
+                label: Text(
+                  'Review Status',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5),
+                ),
+              ),
             ],
             rows: acts.map((a) {
               return DataRow(
@@ -1233,22 +1821,66 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(a.activityDate, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5)),
+                        Text(
+                          a.activityDate,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12.5,
+                          ),
+                        ),
                         if (a.reportingPeriod != null)
-                          Text(a.reportingPeriod!, style: const TextStyle(fontSize: 10, color: CIColors.textSecondary)),
+                          Text(
+                            a.reportingPeriod!,
+                            style: const TextStyle(
+                              fontSize: 10,
+                              color: CIColors.textSecondary,
+                            ),
+                          ),
                       ],
                     ),
                   ),
                   DataCell(
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      decoration: BoxDecoration(color: CIColors.forestBadgeBg, borderRadius: BorderRadius.circular(4)),
-                      child: Text(a.category, style: const TextStyle(color: CIColors.forest800, fontWeight: FontWeight.w700, fontSize: 11)),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: CIColors.forestBadgeBg,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        a.category,
+                        style: const TextStyle(
+                          color: CIColors.forest800,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 11,
+                        ),
+                      ),
                     ),
                   ),
-                  DataCell(Text('${a.quantity.toStringAsFixed(1)} ${a.unit}', style: const TextStyle(fontSize: 12))),
-                  DataCell(Text('${a.normalizedQuantity.toStringAsFixed(2)} ${a.normalizedUnit}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: CIColors.forest800))),
-                  DataCell(Text(a.sourceSupplier ?? a.activityType ?? '—', style: const TextStyle(fontSize: 12))),
+                  DataCell(
+                    Text(
+                      '${a.quantity.toStringAsFixed(1)} ${a.unit}',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  ),
+                  DataCell(
+                    Text(
+                      '${a.normalizedQuantity.toStringAsFixed(2)} ${a.normalizedUnit}',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: CIColors.forest800,
+                      ),
+                    ),
+                  ),
+                  DataCell(
+                    Text(
+                      a.sourceSupplier ?? a.activityType ?? '—',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  ),
                   DataCell(_buildActivityStatusBadge(a.reviewStatus)),
                 ],
               );
@@ -1272,67 +1904,90 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Calculation Runs & Audit History',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: CIColors.textPrimary)),
-          const Text('Audit trail of execution batches, boundary methods and GWP versions applied.',
-              style: TextStyle(fontSize: 11.5, color: CIColors.textSecondary)),
+          const Text(
+            'Calculation Runs & Audit History',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: CIColors.textPrimary,
+            ),
+          ),
+          const Text(
+            'Audit trail of execution batches, boundary methods and GWP versions applied.',
+            style: TextStyle(fontSize: 11.5, color: CIColors.textSecondary),
+          ),
           const SizedBox(height: 12),
           if (runs.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 16),
-              child: Text('No calculation runs recorded yet.', style: TextStyle(color: CIColors.textSecondary, fontSize: 12)),
+              child: Text(
+                'No calculation runs recorded yet.',
+                style: TextStyle(color: CIColors.textSecondary, fontSize: 12),
+              ),
             )
           else
-            ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: runs.length > 5 ? 5 : runs.length,
-              separatorBuilder: (_, __) => const Divider(height: 1, color: CIColors.borderLight),
-              itemBuilder: (context, idx) {
-                final r = runs[idx];
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Row(
-                          children: [
-                            Icon(
-                              r.status == 'SUCCESS' ? Icons.check_circle_rounded : Icons.warning_amber_rounded,
-                              size: 18,
-                              color: r.status == 'SUCCESS' ? CIColors.success : CIColors.warning,
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Run ${r.id.substring(0, 8)} • Period: ${r.reportingPeriod} • GWP: ${r.gwpVersion}',
-                                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  Text(
-                                    '${r.totalActivitiesProcessed} activities processed • Consolidation: ${r.consolidationMethod} • Notes: ${r.executionNotes ?? "Standard calculation"}',
-                                    style: const TextStyle(fontSize: 11, color: CIColors.textSecondary),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
+            Column(
+              children: [
+                for (int idx = 0; idx < (runs.length > 5 ? 5 : runs.length); idx++) ...[
+                  if (idx > 0) const Divider(height: 1, color: CIColors.borderLight),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Icon(
+                                runs[idx].status == 'SUCCESS'
+                                    ? Icons.check_circle_rounded
+                                    : Icons.warning_amber_rounded,
+                                size: 18,
+                                color: runs[idx].status == 'SUCCESS'
+                                    ? CIColors.success
+                                    : CIColors.warning,
                               ),
-                            ),
-                          ],
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Run ${runs[idx].id.substring(0, 8)} • Period: ${runs[idx].reportingPeriod} • GWP: ${runs[idx].gwpVersion}',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 12.5,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    Text(
+                                      '${runs[idx].totalActivitiesProcessed} activities processed • Consolidation: ${runs[idx].consolidationMethod} • Notes: ${runs[idx].executionNotes ?? "Standard calculation"}',
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        color: CIColors.textSecondary,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      Text(
-                        '${r.totalEmissionsTco2e.toStringAsFixed(3)} tCO2e',
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: CIColors.forest800),
-                      ),
-                    ],
+                        const SizedBox(width: 12),
+                        Text(
+                          '${runs[idx].totalEmissionsTco2e.toStringAsFixed(3)} tCO2e',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                            color: CIColors.forest800,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                );
-              },
+                ],
+              ],
             ),
         ],
       ),
@@ -1373,8 +2028,14 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(4)),
-      child: Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: fg)),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: fg),
+      ),
     );
   }
 
@@ -1382,21 +2043,51 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
     if (e.isSuperseded) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        decoration: BoxDecoration(color: const Color(0xFFFEE2E2), borderRadius: BorderRadius.circular(4)),
-        child: const Text('SUPERSEDED', style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, color: Color(0xFFB91C1C))),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFEE2E2),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: const Text(
+          'SUPERSEDED',
+          style: TextStyle(
+            fontSize: 9.5,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFFB91C1C),
+          ),
+        ),
       );
     }
     if (e.isOfficialInventory) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        decoration: BoxDecoration(color: const Color(0xFFECFDF5), borderRadius: BorderRadius.circular(4)),
-        child: const Text('OFFICIAL', style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, color: Color(0xFF047857))),
+        decoration: BoxDecoration(
+          color: const Color(0xFFECFDF5),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: const Text(
+          'OFFICIAL',
+          style: TextStyle(
+            fontSize: 9.5,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF047857),
+          ),
+        ),
       );
     }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(color: const Color(0xFFFEF3C7), borderRadius: BorderRadius.circular(4)),
-      child: const Text('PENDING', style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, color: Color(0xFFB45309))),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFEF3C7),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: const Text(
+        'PENDING',
+        style: TextStyle(
+          fontSize: 9.5,
+          fontWeight: FontWeight.w700,
+          color: Color(0xFFB45309),
+        ),
+      ),
     );
   }
 
@@ -1408,7 +2099,9 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
     final bg = isError ? const Color(0xFFFEF2F2) : const Color(0xFFF0FDF4);
     final border = isError ? const Color(0xFFFECACA) : const Color(0xFFBBF7D0);
     final textCol = isError ? const Color(0xFF991B1B) : const Color(0xFF166534);
-    final icon = isError ? Icons.error_outline_rounded : Icons.check_circle_outline_rounded;
+    final icon = isError
+        ? Icons.error_outline_rounded
+        : Icons.check_circle_outline_rounded;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -1421,7 +2114,12 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
         children: [
           Icon(icon, size: 20, color: textCol),
           const SizedBox(width: 12),
-          Expanded(child: Text(message, style: TextStyle(color: textCol, fontSize: 13))),
+          Expanded(
+            child: Text(
+              message,
+              style: TextStyle(color: textCol, fontSize: 13),
+            ),
+          ),
           IconButton(
             icon: Icon(Icons.close_rounded, size: 16, color: textCol),
             onPressed: onClose,
@@ -1444,7 +2142,10 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
             return AlertDialog(
               title: const Row(
                 children: [
-                  Icon(Icons.play_circle_filled_rounded, color: CIColors.forest800),
+                  Icon(
+                    Icons.play_circle_filled_rounded,
+                    color: CIColors.forest800,
+                  ),
                   SizedBox(width: 10),
                   Text('Run Inventory Calculation'),
                 ],
@@ -1457,7 +2158,10 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
                   children: [
                     const Text(
                       'Processes all verified activity records and writes canonical, auditable entries into the emissions ledger.',
-                      style: TextStyle(fontSize: 12.5, color: CIColors.textSecondary),
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: CIColors.textSecondary,
+                      ),
                     ),
                     const SizedBox(height: 16),
                     TextField(
@@ -1465,9 +2169,13 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
                       decoration: const InputDecoration(
                         labelText: 'Reporting Period (YYYY-MM or ALL)',
                         hintText: 'e.g. ALL or 2026-11',
-                        helperText: "Enter 'ALL' to calculate across all injected activity periods.",
+                        helperText:
+                            "Enter 'ALL' to calculate across all injected activity periods.",
                         border: OutlineInputBorder(),
-                        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -1476,23 +2184,45 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
                       decoration: const InputDecoration(
                         labelText: 'GWP Version (IPCC)',
                         border: OutlineInputBorder(),
-                        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
                       ),
                       items: const [
-                        DropdownMenuItem(value: 'AR6', child: Text('IPCC AR6 (Sixth Assessment Report, 100-yr)')),
-                        DropdownMenuItem(value: 'AR5', child: Text('IPCC AR5 (Fifth Assessment Report, 100-yr)')),
+                        DropdownMenuItem(
+                          value: 'AR6',
+                          child: Text(
+                            'IPCC AR6 (Sixth Assessment Report, 100-yr)',
+                          ),
+                        ),
+                        DropdownMenuItem(
+                          value: 'AR5',
+                          child: Text(
+                            'IPCC AR5 (Fifth Assessment Report, 100-yr)',
+                          ),
+                        ),
                       ],
                       onChanged: (val) {
-                        if (val != null) setDialogState(() => _selectedGwp = val);
+                        if (val != null)
+                          setDialogState(() => _selectedGwp = val);
                       },
                     ),
                     const SizedBox(height: 12),
                     CheckboxListTile(
                       contentPadding: EdgeInsets.zero,
                       value: _includeUnverified,
-                      title: const Text('Include unverified draft records', style: TextStyle(fontSize: 12.5)),
-                      subtitle: const Text('By default, only VERIFIED activities enter official inventory.',
-                          style: TextStyle(fontSize: 11, color: CIColors.textSecondary)),
+                      title: const Text(
+                        'Include unverified draft records',
+                        style: TextStyle(fontSize: 12.5),
+                      ),
+                      subtitle: const Text(
+                        'By default, only VERIFIED activities enter official inventory.',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: CIColors.textSecondary,
+                        ),
+                      ),
                       onChanged: (val) {
                         setDialogState(() => _includeUnverified = val ?? false);
                       },
@@ -1501,18 +2231,26 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
                 ),
               ),
               actions: [
-                TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text('Cancel'),
+                ),
                 ElevatedButton(
                   onPressed: () async {
                     Navigator.pop(ctx);
-                    await ref.read(enterpriseAccountingControllerProvider.notifier).triggerCalculation(
+                    await ref
+                        .read(enterpriseAccountingControllerProvider.notifier)
+                        .triggerCalculation(
                           orgId: orgId,
                           reportingPeriod: _periodController.text.trim(),
                           gwpVersion: _selectedGwp,
                           includeUnverified: _includeUnverified,
                         );
                   },
-                  style: ElevatedButton.styleFrom(backgroundColor: CIColors.forest800, foregroundColor: Colors.white),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: CIColors.forest800,
+                    foregroundColor: Colors.white,
+                  ),
                   child: const Text('Execute Calculation'),
                 ),
               ],
@@ -1545,7 +2283,10 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
                   children: [
                     const Text(
                       'Recalculation supersedes previous ledger entries without overwriting them. Complete audit lineage and previous values are preserved.',
-                      style: TextStyle(fontSize: 12.5, color: CIColors.textSecondary),
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: CIColors.textSecondary,
+                      ),
                     ),
                     const SizedBox(height: 16),
                     TextField(
@@ -1553,7 +2294,10 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
                       decoration: const InputDecoration(
                         labelText: 'Reporting Period (YYYY-MM)',
                         border: OutlineInputBorder(),
-                        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -1561,8 +2305,10 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
                       controller: _recalcReasonController,
                       maxLines: 2,
                       decoration: const InputDecoration(
-                        labelText: 'Recalculation Reason (Mandatory Audit Prov)',
-                        hintText: 'e.g. Updated emission factor version to DEFRA 2024.1 per annual audit',
+                        labelText:
+                            'Recalculation Reason (Mandatory Audit Prov)',
+                        hintText:
+                            'e.g. Updated emission factor version to DEFRA 2024.1 per annual audit',
                         border: OutlineInputBorder(),
                         contentPadding: EdgeInsets.all(12),
                       ),
@@ -1571,20 +2317,28 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
                 ),
               ),
               actions: [
-                TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text('Cancel'),
+                ),
                 ElevatedButton(
                   onPressed: () async {
                     final reason = _recalcReasonController.text.trim();
                     if (reason.isEmpty) return;
                     Navigator.pop(ctx);
-                    await ref.read(enterpriseAccountingControllerProvider.notifier).triggerRecalculation(
+                    await ref
+                        .read(enterpriseAccountingControllerProvider.notifier)
+                        .triggerRecalculation(
                           orgId: orgId,
                           reportingPeriod: _periodController.text.trim(),
                           recalculationReason: reason,
                           gwpVersion: _selectedGwp,
                         );
                   },
-                  style: ElevatedButton.styleFrom(backgroundColor: CIColors.forest800, foregroundColor: Colors.white),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: CIColors.forest800,
+                    foregroundColor: Colors.white,
+                  ),
                   child: const Text('Confirm Recalculation'),
                 ),
               ],
@@ -1595,11 +2349,16 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
     );
   }
 
-  void _showProvenanceDialog(BuildContext context, EmissionsLedgerEntryModel entry) {
+  void _showProvenanceDialog(
+    BuildContext context,
+    EmissionsLedgerEntryModel entry,
+  ) {
     final prov = entry.calculationProvenance ?? {};
     final factorDetails = prov['factor_details'] as Map<String, dynamic>? ?? {};
-    final originalInputs = prov['original_inputs'] as Map<String, dynamic>? ?? {};
-    final normalizedInputs = prov['normalized_inputs'] as Map<String, dynamic>? ?? {};
+    final originalInputs =
+        prov['original_inputs'] as Map<String, dynamic>? ?? {};
+    final normalizedInputs =
+        prov['normalized_inputs'] as Map<String, dynamic>? ?? {};
     final gases = entry.gasEmissions ?? {};
 
     showDialog(
@@ -1610,11 +2369,16 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
             children: [
               const Icon(Icons.verified_rounded, color: CIColors.forest800),
               const SizedBox(width: 10),
-              Text('Audit Provenance: Entry ${entry.id.substring(0, 8)}'),
+              Expanded(
+                child: Text(
+                  'Audit Provenance: Entry ${entry.id.substring(0, 8)}',
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ],
           ),
-          content: SizedBox(
-            width: 580,
+          content: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 580),
             child: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1630,71 +2394,193 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Formula: ${prov["formula"] ?? "normalized_quantity * factor_val"}',
-                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+                        Text(
+                          'Formula: ${prov["formula"] ?? "normalized_quantity * factor_val"}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12,
+                          ),
+                        ),
                         const SizedBox(height: 4),
-                        Text('GWP Version: ${entry.gwpVersion} • Method: ${entry.calculationMethod}',
-                            style: const TextStyle(fontSize: 11.5, color: CIColors.textSecondary)),
+                        Text(
+                          'GWP Version: ${entry.gwpVersion} • Method: ${entry.calculationMethod}',
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: CIColors.textSecondary,
+                          ),
+                        ),
                       ],
                     ),
                   ),
                   const SizedBox(height: 14),
-                  const Text('1. Activity Input Lineage', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                  const Text(
+                    '1. Activity Input Lineage',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                  ),
                   const SizedBox(height: 4),
-                  Text('Original Raw: ${originalInputs["quantity"]} ${originalInputs["unit"]}',
-                      style: const TextStyle(fontSize: 12)),
-                  Text('Normalized Value: ${normalizedInputs["quantity"]} ${normalizedInputs["unit"]}',
-                      style: const TextStyle(fontSize: 12)),
+                  Text(
+                    'Original Raw: ${originalInputs["quantity"]} ${originalInputs["unit"]}',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  Text(
+                    'Normalized Value: ${normalizedInputs["quantity"]} ${normalizedInputs["unit"]}',
+                    style: const TextStyle(fontSize: 12),
+                  ),
                   const SizedBox(height: 14),
-                  const Text('2. Resolved Emission Factor Provenance',
-                      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                  const Text(
+                    '2. Resolved Emission Factor Provenance',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                  ),
                   const SizedBox(height: 4),
-                  Text('Factor ID: ${factorDetails["id"]} (v${factorDetails["version"]})', style: const TextStyle(fontSize: 12)),
-                  Text('Name: ${factorDetails["name"]}', style: const TextStyle(fontSize: 12)),
-                  Text('Source: ${factorDetails["source"]} (${factorDetails["geography"]})',
-                      style: const TextStyle(fontSize: 12)),
-                  Text('Rate: ${factorDetails["factor_value"]} ${factorDetails["factor_unit"]}',
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                  Text(
+                    'Factor ID: ${factorDetails["id"]} (v${factorDetails["version"]})',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  Text(
+                    'Name: ${factorDetails["name"]}',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  Text(
+                    'Source: ${factorDetails["source"]} (${factorDetails["geography"]})',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  Text(
+                    'Rate: ${factorDetails["factor_value"]} ${factorDetails["factor_unit"]}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   const SizedBox(height: 14),
-                  const Text('3. Individual Greenhouse Gases Breakdown',
-                      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                  const Text(
+                    '3. Individual Greenhouse Gases Breakdown',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                  ),
                   const SizedBox(height: 6),
                   if (gases.isEmpty)
-                    const Text('Direct CO2e conversion (composite factor applied).',
-                        style: TextStyle(fontSize: 11.5, color: CIColors.textSecondary))
+                    const Text(
+                      'Direct CO2e conversion (composite factor applied).',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: CIColors.textSecondary,
+                      ),
+                    )
                   else
-                    Table(
-                      border: TableBorder.all(color: CIColors.borderLight),
-                      children: [
-                        const TableRow(
-                          decoration: BoxDecoration(color: CIColors.surfaceOffWhite),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minWidth: 320),
+                        child: Table(
+                          border: TableBorder.all(color: CIColors.borderLight),
+                          defaultColumnWidth: const IntrinsicColumnWidth(),
                           children: [
-                            Padding(padding: EdgeInsets.all(6), child: Text('Gas', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11))),
-                            Padding(padding: EdgeInsets.all(6), child: Text('Mass (kg)', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11))),
-                            Padding(padding: EdgeInsets.all(6), child: Text('GWP', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11))),
-                            Padding(padding: EdgeInsets.all(6), child: Text('CO2e (kg)', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11))),
+                            const TableRow(
+                              decoration: BoxDecoration(
+                                color: CIColors.surfaceOffWhite,
+                              ),
+                              children: [
+                                Padding(
+                                  padding: EdgeInsets.all(6),
+                                  child: Text(
+                                    'Gas',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: EdgeInsets.all(6),
+                                  child: Text(
+                                    'Mass (kg)',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: EdgeInsets.all(6),
+                                  child: Text(
+                                    'GWP',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: EdgeInsets.all(6),
+                                  child: Text(
+                                    'CO2e (kg)',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            ...gases.entries.map((g) {
+                              final gm = g.value as Map<String, dynamic>? ?? {};
+                              return TableRow(
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.all(6),
+                                    child: Text(
+                                      g.key,
+                                      style: const TextStyle(fontSize: 11),
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.all(6),
+                                    child: Text(
+                                      '${gm["mass_kg"]}',
+                                      style: const TextStyle(fontSize: 11),
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.all(6),
+                                    child: Text(
+                                      '${gm["gwp"]}',
+                                      style: const TextStyle(fontSize: 11),
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.all(6),
+                                    child: Text(
+                                      '${gm["co2e_kg"]}',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              );
+                            }),
                           ],
                         ),
-                        ...gases.entries.map((g) {
-                          final gm = g.value as Map<String, dynamic>? ?? {};
-                          return TableRow(
-                            children: [
-                              Padding(padding: const EdgeInsets.all(6), child: Text(g.key, style: const TextStyle(fontSize: 11))),
-                              Padding(padding: const EdgeInsets.all(6), child: Text('${gm["mass_kg"]}', style: const TextStyle(fontSize: 11))),
-                              Padding(padding: const EdgeInsets.all(6), child: Text('${gm["gwp"]}', style: const TextStyle(fontSize: 11))),
-                              Padding(padding: const EdgeInsets.all(6), child: Text('${gm["co2e_kg"]}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 11))),
-                            ],
-                          );
-                        }),
-                      ],
+                      ),
                     ),
                   const SizedBox(height: 14),
-                  const Text('4. Calculated Outcome', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                  const Text(
+                    '4. Calculated Outcome',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                  ),
                   const SizedBox(height: 4),
-                  Text('Emissions kg CO2e: ${entry.emissionsKgCo2e.toStringAsFixed(4)} kg',
-                      style: const TextStyle(fontSize: 12)),
-                  Text('Emissions tCO2e: ${entry.emissionsTco2e.toStringAsFixed(6)} tCO2e',
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: CIColors.forest800)),
+                  Text(
+                    'Emissions kg CO2e: ${entry.emissionsKgCo2e.toStringAsFixed(4)} kg',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  Text(
+                    'Emissions tCO2e: ${entry.emissionsTco2e.toStringAsFixed(6)} tCO2e',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: CIColors.forest800,
+                    ),
+                  ),
                   if (entry.isSuperseded) ...[
                     const SizedBox(height: 12),
                     Container(
@@ -1707,12 +2593,28 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('AUDIT NOTE: RECORD SUPERSEDED',
-                              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11, color: Color(0xFF991B1B))),
-                          Text('Reason: ${entry.recalculationReason ?? "Period recalculation"}',
-                              style: const TextStyle(fontSize: 11, color: Color(0xFF7F1D1D))),
-                          Text('Superseding ID: ${entry.supersededById ?? "N/A"}',
-                              style: const TextStyle(fontSize: 10.5, color: Color(0xFF7F1D1D))),
+                          const Text(
+                            'AUDIT NOTE: RECORD SUPERSEDED',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 11,
+                              color: Color(0xFF991B1B),
+                            ),
+                          ),
+                          Text(
+                            'Reason: ${entry.recalculationReason ?? "Period recalculation"}',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: Color(0xFF7F1D1D),
+                            ),
+                          ),
+                          Text(
+                            'Superseding ID: ${entry.supersededById ?? "N/A"}',
+                            style: const TextStyle(
+                              fontSize: 10.5,
+                              color: Color(0xFF7F1D1D),
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -1724,7 +2626,10 @@ class _CarbonAccountingTabViewState extends ConsumerState<CarbonAccountingTabVie
           actions: [
             ElevatedButton(
               onPressed: () => Navigator.pop(ctx),
-              style: ElevatedButton.styleFrom(backgroundColor: CIColors.forest800, foregroundColor: Colors.white),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: CIColors.forest800,
+                foregroundColor: Colors.white,
+              ),
               child: const Text('Close'),
             ),
           ],
@@ -1743,17 +2648,26 @@ class _Scope3CategoryItem {
 const List<_Scope3CategoryItem> _scope3DisplayList = [
   _Scope3CategoryItem('PURCHASED_GOODS', '1. Purchased Goods & Services'),
   _Scope3CategoryItem('CAPITAL_GOODS', '2. Capital Goods'),
-  _Scope3CategoryItem('FUEL_AND_ENERGY_ACTIVITIES', '3. Fuel & Energy Activities'),
+  _Scope3CategoryItem(
+    'FUEL_AND_ENERGY_ACTIVITIES',
+    '3. Fuel & Energy Activities',
+  ),
   _Scope3CategoryItem('UPSTREAM_TRANSPORTATION', '4. Upstream Transportation'),
   _Scope3CategoryItem('WASTE_GENERATED', '5. Waste in Operations'),
   _Scope3CategoryItem('BUSINESS_TRAVEL', '6. Business Travel'),
   _Scope3CategoryItem('EMPLOYEE_COMMUTING', '7. Employee Commuting'),
   _Scope3CategoryItem('UPSTREAM_LEASED_ASSETS', '8. Upstream Leased Assets'),
   _Scope3CategoryItem('DOWNSTREAM_TRANSPORTATION', '9. Downstream Transport'),
-  _Scope3CategoryItem('PROCESSING_OF_SOLD_PRODUCTS', '10. Processing Sold Products'),
+  _Scope3CategoryItem(
+    'PROCESSING_OF_SOLD_PRODUCTS',
+    '10. Processing Sold Products',
+  ),
   _Scope3CategoryItem('USE_OF_SOLD_PRODUCTS', '11. Use of Sold Products'),
   _Scope3CategoryItem('END_OF_LIFE_TREATMENT', '12. End-of-Life of Products'),
-  _Scope3CategoryItem('DOWNSTREAM_LEASED_ASSETS', '13. Downstream Leased Assets'),
+  _Scope3CategoryItem(
+    'DOWNSTREAM_LEASED_ASSETS',
+    '13. Downstream Leased Assets',
+  ),
   _Scope3CategoryItem('FRANCHISES', '14. Franchises'),
   _Scope3CategoryItem('INVESTMENTS', '15. Investments'),
 ];

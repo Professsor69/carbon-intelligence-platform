@@ -25,8 +25,9 @@ class KpiSummaryCards extends StatelessWidget {
     final transportEmissions = breakdown?.transportation ?? 0.0;
     final electricityEmissions = breakdown?.electricity ?? 0.0;
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
+    return Builder(
+      builder: (context) {
+        final screenWidth = MediaQuery.sizeOf(context).width;
         final cards = [
           _buildKpiCard(
             title: "Today's Emissions",
@@ -72,9 +73,10 @@ class KpiSummaryCards extends StatelessWidget {
           ),
         ];
 
-        if (constraints.maxWidth < 640) {
+        if (screenWidth < 640) {
           // Mobile: Vertical stack
           return Column(
+            mainAxisSize: MainAxisSize.min,
             children: cards
                 .map(
                   (c) => Padding(
@@ -86,7 +88,7 @@ class KpiSummaryCards extends StatelessWidget {
           );
         }
 
-        if (constraints.maxWidth < 1100) {
+        if (screenWidth < 1100) {
           // Tablet: 2x2 Grid
           return Column(
             children: [

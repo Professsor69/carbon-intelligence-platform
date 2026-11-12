@@ -33,9 +33,9 @@ class HeatmapGridWidget extends StatelessWidget {
 
     final numFmt = NumberFormat('#,##0.1');
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
+    return Builder(
+      builder: (context) {
+        final width = MediaQuery.sizeOf(context).width;
         // Desktop: 3 to 4 columns; Tablet: 2 columns; Mobile: 1 column
         final crossAxisCount = width > 1100 ? 4 : (width > 700 ? 3 : (width > 480 ? 2 : 1));
         final childAspectRatio = width > 700 ? 1.65 : 1.45;

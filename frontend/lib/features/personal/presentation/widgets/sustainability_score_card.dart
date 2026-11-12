@@ -12,10 +12,12 @@ class SustainabilityScoreCard extends ConsumerStatefulWidget {
   const SustainabilityScoreCard({super.key});
 
   @override
-  ConsumerState<SustainabilityScoreCard> createState() => _SustainabilityScoreCardState();
+  ConsumerState<SustainabilityScoreCard> createState() =>
+      _SustainabilityScoreCardState();
 }
 
-class _SustainabilityScoreCardState extends ConsumerState<SustainabilityScoreCard> {
+class _SustainabilityScoreCardState
+    extends ConsumerState<SustainabilityScoreCard> {
   bool _showFactors = false;
 
   @override
@@ -37,12 +39,14 @@ class _SustainabilityScoreCardState extends ConsumerState<SustainabilityScoreCar
         color: Colors.white,
         borderRadius: BorderRadius.circular(CISpacing.radiusLg),
         border: Border.all(
-          color: scoreData.isProvisional ? const Color(0xFFFDE68A) : const Color(0xFFE5E7EB),
+          color: scoreData.isProvisional
+              ? const Color(0xFFFDE68A)
+              : const Color(0xFFE5E7EB),
           width: 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 14,
             offset: const Offset(0, 4),
           ),
@@ -60,20 +64,27 @@ class _SustainabilityScoreCardState extends ConsumerState<SustainabilityScoreCar
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [scoreData.gradeColor, scoreData.gradeColor.withOpacity(0.8)],
+                      colors: [
+                        scoreData.gradeColor,
+                        scoreData.gradeColor.withValues(alpha: 0.8),
+                      ],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
                     borderRadius: BorderRadius.circular(10),
                     boxShadow: [
                       BoxShadow(
-                        color: scoreData.gradeColor.withOpacity(0.3),
+                        color: scoreData.gradeColor.withValues(alpha: 0.3),
                         blurRadius: 8,
                         offset: const Offset(0, 2),
                       ),
                     ],
                   ),
-                  child: const Icon(Icons.shield_outlined, color: Colors.white, size: 20),
+                  child: const Icon(
+                    Icons.shield_outlined,
+                    color: Colors.white,
+                    size: 20,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -87,15 +98,23 @@ class _SustainabilityScoreCardState extends ConsumerState<SustainabilityScoreCar
                         children: [
                           Text(
                             'Personal Sustainability Score',
-                            style: CITypography.h3.copyWith(fontSize: 16, fontWeight: FontWeight.w700),
+                            style: CITypography.h3.copyWith(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                           if (scoreData.isProvisional)
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
                                 color: const Color(0xFFFEF3C7),
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: const Color(0xFFFDE68A)),
+                                border: Border.all(
+                                  color: const Color(0xFFFDE68A),
+                                ),
                               ),
                               child: const Text(
                                 'Provisional (<7 days)',
@@ -108,11 +127,16 @@ class _SustainabilityScoreCardState extends ConsumerState<SustainabilityScoreCar
                             )
                           else
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
                                 color: const Color(0xFFECFDF5),
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: const Color(0xFFA7F3D0)),
+                                border: Border.all(
+                                  color: const Color(0xFFA7F3D0),
+                                ),
                               ),
                               child: const Text(
                                 'Verified Score',
@@ -133,10 +157,16 @@ class _SustainabilityScoreCardState extends ConsumerState<SustainabilityScoreCar
                         children: [
                           Text(
                             'Normalized 0–100 index • ',
-                            style: CITypography.caption.copyWith(color: CIColors.textSecondary, fontSize: 11.5),
+                            style: CITypography.caption.copyWith(
+                              color: CIColors.textSecondary,
+                              fontSize: 11.5,
+                            ),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 1.5,
+                            ),
                             decoration: BoxDecoration(
                               color: const Color(0xFFF3F4F6),
                               borderRadius: BorderRadius.circular(4),
@@ -157,12 +187,18 @@ class _SustainabilityScoreCardState extends ConsumerState<SustainabilityScoreCar
                 ),
                 IconButton(
                   tooltip: 'Recalculate Dynamic Score',
-                  icon: const Icon(Icons.refresh_rounded, size: 20, color: CIColors.forest700),
+                  icon: const Icon(
+                    Icons.refresh_rounded,
+                    size: 20,
+                    color: CIColors.forest700,
+                  ),
                   onPressed: () {
-                    final activities = ref.read(personalDashboardProvider).activities;
-                    ref.read(sustainabilityScoreControllerProvider.notifier).recalculateFromData(
-                      activities: activities,
-                    );
+                    final activities = ref
+                        .read(personalDashboardProvider)
+                        .activities;
+                    ref
+                        .read(sustainabilityScoreControllerProvider.notifier)
+                        .recalculateFromData(activities: activities);
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
@@ -183,63 +219,74 @@ class _SustainabilityScoreCardState extends ConsumerState<SustainabilityScoreCar
           // ── Main Hero Section (Score Gauge + Insights) ───────────────
           Padding(
             padding: const EdgeInsets.all(20),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final isWide = constraints.maxWidth > 650;
-                return Flex(
-                  direction: isWide ? Axis.horizontal : Axis.vertical,
-                  crossAxisAlignment: CrossAxisAlignment.center,
+            child: Builder(
+              builder: (context) {
+                final isWide = MediaQuery.sizeOf(context).width > 650;
+                final detailsCol = Column(
+                  crossAxisAlignment: isWide ? CrossAxisAlignment.start : CrossAxisAlignment.center,
                   children: [
-                    // Circular Radial Gauge
-                    _buildRadialGauge(scoreData),
-                    SizedBox(width: isWide ? 28 : 0, height: isWide ? 0 : 20),
-                    // Summary Details
-                    Expanded(
-                      flex: isWide ? 1 : 0,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            scoreData.headline,
-                            style: CITypography.body.copyWith(
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w700,
-                              color: CIColors.textPrimary,
-                              height: 1.35,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            scoreData.explanation,
-                            style: CITypography.caption.copyWith(
-                              fontSize: 12.5,
-                              color: CIColors.textSecondary,
-                              height: 1.45,
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          // Highlight Chips
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              _buildPill(
-                                icon: Icons.eco_rounded,
-                                label: 'Strength: ${scoreData.primaryStrength}',
-                                color: const Color(0xFF059669),
-                                bgColor: const Color(0xFFECFDF5),
-                              ),
-                              _buildPill(
-                                icon: Icons.tips_and_updates_rounded,
-                                label: 'Focus: ${scoreData.primaryImprovementArea}',
-                                color: const Color(0xFF2563EB),
-                                bgColor: const Color(0xFFEFF6FF),
-                              ),
-                            ],
-                          ),
-                        ],
+                    Text(
+                      scoreData.headline,
+                      textAlign: isWide ? TextAlign.left : TextAlign.center,
+                      style: CITypography.body.copyWith(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                        color: CIColors.textPrimary,
+                        height: 1.35,
                       ),
                     ),
+                    const SizedBox(height: 8),
+                    Text(
+                      scoreData.explanation,
+                      textAlign: isWide ? TextAlign.left : TextAlign.center,
+                      style: CITypography.caption.copyWith(
+                        fontSize: 12.5,
+                        color: CIColors.textSecondary,
+                        height: 1.45,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    // Highlight Chips
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      alignment: isWide ? WrapAlignment.start : WrapAlignment.center,
+                      children: [
+                        _buildPill(
+                          icon: Icons.eco_rounded,
+                          label: 'Strength: ${scoreData.primaryStrength}',
+                          color: const Color(0xFF059669),
+                          bgColor: const Color(0xFFECFDF5),
+                        ),
+                        _buildPill(
+                          icon: Icons.tips_and_updates_rounded,
+                          label:
+                              'Focus: ${scoreData.primaryImprovementArea}',
+                          color: const Color(0xFF2563EB),
+                          bgColor: const Color(0xFFEFF6FF),
+                        ),
+                      ],
+                    ),
+                  ],
+                );
+
+                if (!isWide) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      _buildRadialGauge(scoreData),
+                      const SizedBox(height: 20),
+                      detailsCol,
+                    ],
+                  );
+                }
+
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    _buildRadialGauge(scoreData),
+                    const SizedBox(width: 28),
+                    Expanded(child: detailsCol),
                   ],
                 );
               },
@@ -276,7 +323,9 @@ class _SustainabilityScoreCardState extends ConsumerState<SustainabilityScoreCar
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
-                              _showFactors ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                              _showFactors
+                                  ? Icons.expand_less_rounded
+                                  : Icons.expand_more_rounded,
                               size: 20,
                               color: CIColors.forest700,
                             ),
@@ -330,12 +379,20 @@ class _SustainabilityScoreCardState extends ConsumerState<SustainabilityScoreCar
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.info_outline_rounded, size: 15, color: CIColors.textSecondary),
+                        const Icon(
+                          Icons.info_outline_rounded,
+                          size: 15,
+                          color: CIColors.textSecondary,
+                        ),
                         const SizedBox(width: 8),
                         const Expanded(
                           child: Text(
                             'Methodology Note: The score uses a multi-factor formula evaluating baseline intensity, rate of reduction, clean travel ratio, and tracking consistency. Users with complete tracking are rewarded with higher confidence, ensuring diligent loggers are never penalized.',
-                            style: TextStyle(fontSize: 11, color: CIColors.textSecondary, height: 1.35),
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: CIColors.textSecondary,
+                              height: 1.35,
+                            ),
                           ),
                         ),
                       ],
@@ -357,8 +414,11 @@ class _SustainabilityScoreCardState extends ConsumerState<SustainabilityScoreCar
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: scoreData.gradeColor.withOpacity(0.06),
-        border: Border.all(color: scoreData.gradeColor.withOpacity(0.2), width: 2),
+        color: scoreData.gradeColor.withValues(alpha: 0.06),
+        border: Border.all(
+          color: scoreData.gradeColor.withValues(alpha: 0.2),
+          width: 2,
+        ),
       ),
       child: Stack(
         alignment: Alignment.center,
@@ -405,7 +465,11 @@ class _SustainabilityScoreCardState extends ConsumerState<SustainabilityScoreCar
               const SizedBox(height: 2),
               const Text(
                 'out of 100',
-                style: TextStyle(fontSize: 9.5, color: CIColors.textSecondary, fontWeight: FontWeight.w500),
+                style: TextStyle(
+                  fontSize: 9.5,
+                  color: CIColors.textSecondary,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ],
           ),
@@ -438,7 +502,11 @@ class _SustainabilityScoreCardState extends ConsumerState<SustainabilityScoreCar
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: color),
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: color,
+              ),
             ),
           ),
         ],
@@ -459,18 +527,26 @@ class _SustainabilityScoreCardState extends ConsumerState<SustainabilityScoreCar
               Expanded(
                 child: Text(
                   factor.factorName,
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: CIColors.textPrimary),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: CIColors.textPrimary,
+                  ),
                 ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
-                  color: factor.ratingColor.withOpacity(0.12),
+                  color: factor.ratingColor.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
                   '${factor.rating} (${factor.achievedScore.toStringAsFixed(1)} / ${factor.maxScore.toStringAsFixed(0)} pts)',
-                  style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: factor.ratingColor),
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    color: factor.ratingColor,
+                  ),
                 ),
               ),
             ],
@@ -503,7 +579,11 @@ class _SustainabilityScoreCardState extends ConsumerState<SustainabilityScoreCar
       children: [
         const Text(
           'Historical Score Trend Across Reporting Periods (AC-09-02)',
-          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: CIColors.textPrimary),
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: CIColors.textPrimary,
+          ),
         ),
         const SizedBox(height: 10),
         SizedBox(
@@ -518,7 +598,11 @@ class _SustainabilityScoreCardState extends ConsumerState<SustainabilityScoreCar
                 children: [
                   Text(
                     '${pt.score}',
-                    style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: CIColors.textPrimary),
+                    style: const TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      color: CIColors.textPrimary,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Container(
@@ -536,7 +620,10 @@ class _SustainabilityScoreCardState extends ConsumerState<SustainabilityScoreCar
                   const SizedBox(height: 4),
                   Text(
                     pt.period,
-                    style: const TextStyle(fontSize: 10, color: CIColors.textSecondary),
+                    style: const TextStyle(
+                      fontSize: 10,
+                      color: CIColors.textSecondary,
+                    ),
                   ),
                 ],
               );
@@ -557,9 +644,7 @@ class _SustainabilityScoreCardState extends ConsumerState<SustainabilityScoreCar
         borderRadius: BorderRadius.circular(CISpacing.radiusLg),
         border: Border.all(color: const Color(0xFFE5E7EB)),
       ),
-      child: const Center(
-        child: CircularProgressIndicator(),
-      ),
+      child: const Center(child: CircularProgressIndicator()),
     );
   }
 }

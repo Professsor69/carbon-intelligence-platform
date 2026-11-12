@@ -39,29 +39,28 @@ class _HistoricalChartCardState extends State<HistoricalChartCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Header with Title & Range Switcher
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.start,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            runSpacing: 10,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Emissions Trend',
-                      style: CITypography.h3.copyWith(fontSize: 16),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      widget.selectedDays == 365
-                          ? 'Total ${totalKg.toStringAsFixed(2)} kg CO₂e over past 12 months'
-                          : 'Total ${totalKg.toStringAsFixed(2)} kg CO₂e in past ${widget.selectedDays} days',
-                      style: CITypography.subtitle.copyWith(fontSize: 12),
-                    ),
-                  ],
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Emissions Trend',
+                    style: CITypography.h3.copyWith(fontSize: 16),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    widget.selectedDays == 365
+                        ? 'Total ${totalKg.toStringAsFixed(2)} kg CO₂e over past 12 months'
+                        : 'Total ${totalKg.toStringAsFixed(2)} kg CO₂e in past ${widget.selectedDays} days',
+                    style: CITypography.subtitle.copyWith(fontSize: 12),
+                  ),
+                ],
               ),
-              const SizedBox(width: 12),
               // 7D / 30D / 12M Toggle Pill (compact)
               Container(
                 decoration: BoxDecoration(

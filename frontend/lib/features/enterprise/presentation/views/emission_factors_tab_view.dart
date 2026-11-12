@@ -11,10 +11,12 @@ class EmissionFactorsTabView extends ConsumerStatefulWidget {
   const EmissionFactorsTabView({super.key});
 
   @override
-  ConsumerState<EmissionFactorsTabView> createState() => _EmissionFactorsTabViewState();
+  ConsumerState<EmissionFactorsTabView> createState() =>
+      _EmissionFactorsTabViewState();
 }
 
-class _EmissionFactorsTabViewState extends ConsumerState<EmissionFactorsTabView> {
+class _EmissionFactorsTabViewState
+    extends ConsumerState<EmissionFactorsTabView> {
   final TextEditingController _searchCtrl = TextEditingController();
 
   @override
@@ -59,9 +61,15 @@ class _EmissionFactorsTabViewState extends ConsumerState<EmissionFactorsTabView>
                         spacing: 10,
                         runSpacing: 4,
                         children: [
-                          Text('Authoritative Emission Factor Registry', style: CITypography.h2),
+                          Text(
+                            'Authoritative Emission Factor Registry',
+                            style: CITypography.h2,
+                          ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: CIColors.forestBadgeBg,
                               borderRadius: BorderRadius.circular(4),
@@ -89,7 +97,10 @@ class _EmissionFactorsTabViewState extends ConsumerState<EmissionFactorsTabView>
                     style: ElevatedButton.styleFrom(
                       backgroundColor: CIColors.forest800,
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 10,
+                      ),
                     ),
                   ),
                 ],
@@ -108,16 +119,27 @@ class _EmissionFactorsTabViewState extends ConsumerState<EmissionFactorsTabView>
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.error_outline, color: Colors.red, size: 20),
+                      const Icon(
+                        Icons.error_outline,
+                        color: Colors.red,
+                        size: 20,
+                      ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           state.errorMessage!,
-                          style: const TextStyle(color: Colors.red, fontSize: 13),
+                          style: const TextStyle(
+                            color: Colors.red,
+                            fontSize: 13,
+                          ),
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.close, size: 16, color: Colors.red),
+                        icon: const Icon(
+                          Icons.close,
+                          size: 16,
+                          color: Colors.red,
+                        ),
                         onPressed: controller.clearAlerts,
                       ),
                     ],
@@ -134,16 +156,28 @@ class _EmissionFactorsTabViewState extends ConsumerState<EmissionFactorsTabView>
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.check_circle_outline, color: CIColors.forest800, size: 20),
+                      const Icon(
+                        Icons.check_circle_outline,
+                        color: CIColors.forest800,
+                        size: 20,
+                      ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           state.successMessage!,
-                          style: const TextStyle(color: CIColors.forest800, fontSize: 13, fontWeight: FontWeight.w600),
+                          style: const TextStyle(
+                            color: CIColors.forest800,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.close, size: 16, color: CIColors.forest800),
+                        icon: const Icon(
+                          Icons.close,
+                          size: 16,
+                          color: CIColors.forest800,
+                        ),
                         onPressed: controller.clearAlerts,
                       ),
                     ],
@@ -151,54 +185,80 @@ class _EmissionFactorsTabViewState extends ConsumerState<EmissionFactorsTabView>
                 ),
 
               // ── Summary KPI Cards ───────────────────────────────────────
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildMetricCard(
-                      title: 'Active Registry Factors',
-                      value: '${state.factors.length}',
-                      subtitle: 'Version-controlled factors',
-                      icon: Icons.hub_rounded,
-                      color: CIColors.forest800,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: _buildMetricCard(
-                      title: 'India CEA Electricity',
-                      value: '${state.factors.where((f) => f.geography == 'IN' || f.sourceOrganization.contains('CEA')).length}',
-                      subtitle: 'CO2 baseline database v19',
-                      icon: Icons.electric_bolt_rounded,
-                      color: const Color(0xFFD97706),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: _buildMetricCard(
-                      title: 'UK DEFRA Factors',
-                      value: '${state.factors.where((f) => f.geography == 'GB' || f.sourceOrganization.contains('DEFRA')).length}',
-                      subtitle: '2024 Conversion factors',
-                      icon: Icons.public_rounded,
-                      color: const Color(0xFF059669),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: _buildMetricCard(
-                      title: 'US EPA eGRID',
-                      value: '${state.factors.where((f) => f.geography == 'US' || f.sourceOrganization.contains('EPA')).length}',
-                      subtitle: 'Subregion emission factors',
-                      icon: Icons.eco_rounded,
-                      color: const Color(0xFF2563EB),
-                    ),
-                  ),
-                ],
+              Builder(
+                builder: (context) {
+                  final screenWidth = MediaQuery.sizeOf(context).width;
+                  final isNarrow = screenWidth < 700;
+                  final itemWidth = screenWidth < 500
+                      ? (screenWidth - 32).clamp(200.0, 500.0)
+                      : (screenWidth - 64).clamp(200.0, 400.0) / 2;
+
+                  final card1 = _buildMetricCard(
+                    title: 'Active Registry Factors',
+                    value: '${state.factors.length}',
+                    subtitle: 'Version-controlled factors',
+                    icon: Icons.hub_rounded,
+                    color: CIColors.forest800,
+                  );
+                  final card2 = _buildMetricCard(
+                    title: 'India CEA Electricity',
+                    value:
+                        '${state.factors.where((f) => f.geography == 'IN' || f.sourceOrganization.contains('CEA')).length}',
+                    subtitle: 'CO2 baseline database v19',
+                    icon: Icons.electric_bolt_rounded,
+                    color: const Color(0xFFD97706),
+                  );
+                  final card3 = _buildMetricCard(
+                    title: 'UK DEFRA Factors',
+                    value:
+                        '${state.factors.where((f) => f.geography == 'GB' || f.sourceOrganization.contains('DEFRA')).length}',
+                    subtitle: '2024 Conversion factors',
+                    icon: Icons.public_rounded,
+                    color: const Color(0xFF059669),
+                  );
+                  final card4 = _buildMetricCard(
+                    title: 'US EPA eGRID',
+                    value:
+                        '${state.factors.where((f) => f.geography == 'US' || f.sourceOrganization.contains('EPA')).length}',
+                    subtitle: 'Subregion emission factors',
+                    icon: Icons.eco_rounded,
+                    color: const Color(0xFF2563EB),
+                  );
+
+                  if (isNarrow) {
+                    return Wrap(
+                      spacing: 12,
+                      runSpacing: 12,
+                      children: [
+                        SizedBox(width: itemWidth, child: card1),
+                        SizedBox(width: itemWidth, child: card2),
+                        SizedBox(width: itemWidth, child: card3),
+                        SizedBox(width: itemWidth, child: card4),
+                      ],
+                    );
+                  }
+
+                  return Row(
+                    children: [
+                      Expanded(child: card1),
+                      const SizedBox(width: 16),
+                      Expanded(child: card2),
+                      const SizedBox(width: 16),
+                      Expanded(child: card3),
+                      const SizedBox(width: 16),
+                      Expanded(child: card4),
+                    ],
+                  );
+                },
               ),
               const SizedBox(height: 24),
 
               // ── Search & Filter Controls ────────────────────────────────
               CICard(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -206,7 +266,8 @@ class _EmissionFactorsTabViewState extends ConsumerState<EmissionFactorsTabView>
                     TextField(
                       controller: _searchCtrl,
                       decoration: InputDecoration(
-                        hintText: 'Search factor name, activity or geography (e.g. CEA, DEFRA, Diesel, Grid)...',
+                        hintText:
+                            'Search factor name, activity or geography (e.g. CEA, DEFRA, Diesel, Grid)...',
                         prefixIcon: const Icon(Icons.search, size: 20),
                         suffixIcon: _searchCtrl.text.isNotEmpty
                             ? IconButton(
@@ -218,7 +279,9 @@ class _EmissionFactorsTabViewState extends ConsumerState<EmissionFactorsTabView>
                               )
                             : null,
                         isDense: true,
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
                       onChanged: (val) => controller.setSearchQuery(val),
                     ),
@@ -229,11 +292,36 @@ class _EmissionFactorsTabViewState extends ConsumerState<EmissionFactorsTabView>
                       scrollDirection: Axis.horizontal,
                       child: Row(
                         children: [
-                          _buildFilterChip('ALL', 'All Geographies', state.selectedGeography, controller.setGeography),
-                          _buildFilterChip('IN', 'India (CEA)', state.selectedGeography, controller.setGeography),
-                          _buildFilterChip('GB', 'United Kingdom (DEFRA)', state.selectedGeography, controller.setGeography),
-                          _buildFilterChip('US', 'United States (EPA eGRID)', state.selectedGeography, controller.setGeography),
-                          _buildFilterChip('GLOBAL', 'Global / International', state.selectedGeography, controller.setGeography),
+                          _buildFilterChip(
+                            'ALL',
+                            'All Geographies',
+                            state.selectedGeography,
+                            controller.setGeography,
+                          ),
+                          _buildFilterChip(
+                            'IN',
+                            'India (CEA)',
+                            state.selectedGeography,
+                            controller.setGeography,
+                          ),
+                          _buildFilterChip(
+                            'GB',
+                            'United Kingdom (DEFRA)',
+                            state.selectedGeography,
+                            controller.setGeography,
+                          ),
+                          _buildFilterChip(
+                            'US',
+                            'United States (EPA eGRID)',
+                            state.selectedGeography,
+                            controller.setGeography,
+                          ),
+                          _buildFilterChip(
+                            'GLOBAL',
+                            'Global / International',
+                            state.selectedGeography,
+                            controller.setGeography,
+                          ),
                         ],
                       ),
                     ),
@@ -244,13 +332,48 @@ class _EmissionFactorsTabViewState extends ConsumerState<EmissionFactorsTabView>
                       scrollDirection: Axis.horizontal,
                       child: Row(
                         children: [
-                          _buildFilterChip('ALL', 'All Categories', state.selectedCategory, controller.setCategory),
-                          _buildFilterChip('ELECTRICITY', 'Electricity', state.selectedCategory, controller.setCategory),
-                          _buildFilterChip('STATIONARY_FUEL', 'Stationary Fuel', state.selectedCategory, controller.setCategory),
-                          _buildFilterChip('COMPANY_VEHICLES', 'Vehicles', state.selectedCategory, controller.setCategory),
-                          _buildFilterChip('REFRIGERANTS', 'Refrigerants', state.selectedCategory, controller.setCategory),
-                          _buildFilterChip('BUSINESS_TRAVEL', 'Business Travel', state.selectedCategory, controller.setCategory),
-                          _buildFilterChip('FREIGHT_TRANSPORTATION', 'Freight', state.selectedCategory, controller.setCategory),
+                          _buildFilterChip(
+                            'ALL',
+                            'All Categories',
+                            state.selectedCategory,
+                            controller.setCategory,
+                          ),
+                          _buildFilterChip(
+                            'ELECTRICITY',
+                            'Electricity',
+                            state.selectedCategory,
+                            controller.setCategory,
+                          ),
+                          _buildFilterChip(
+                            'STATIONARY_FUEL',
+                            'Stationary Fuel',
+                            state.selectedCategory,
+                            controller.setCategory,
+                          ),
+                          _buildFilterChip(
+                            'COMPANY_VEHICLES',
+                            'Vehicles',
+                            state.selectedCategory,
+                            controller.setCategory,
+                          ),
+                          _buildFilterChip(
+                            'REFRIGERANTS',
+                            'Refrigerants',
+                            state.selectedCategory,
+                            controller.setCategory,
+                          ),
+                          _buildFilterChip(
+                            'BUSINESS_TRAVEL',
+                            'Business Travel',
+                            state.selectedCategory,
+                            controller.setCategory,
+                          ),
+                          _buildFilterChip(
+                            'FREIGHT_TRANSPORTATION',
+                            'Freight',
+                            state.selectedCategory,
+                            controller.setCategory,
+                          ),
                         ],
                       ),
                     ),
@@ -266,24 +389,38 @@ class _EmissionFactorsTabViewState extends ConsumerState<EmissionFactorsTabView>
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 16,
+                      ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('Authoritative Emission Factors', style: CITypography.h3),
+                          Text(
+                            'Authoritative Emission Factors',
+                            style: CITypography.h3,
+                          ),
                           Text(
                             'Showing ${state.factors.length} registry entries',
-                            style: CITypography.caption.copyWith(color: CIColors.textSecondary),
+                            style: CITypography.caption.copyWith(
+                              color: CIColors.textSecondary,
+                            ),
                           ),
                         ],
                       ),
                     ),
-                    const Divider(height: 1, thickness: 1, color: CIColors.borderLight),
+                    const Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: CIColors.borderLight,
+                    ),
                     if (state.isLoading)
                       const Padding(
                         padding: EdgeInsets.all(48),
                         child: Center(
-                          child: CircularProgressIndicator(color: CIColors.forest800),
+                          child: CircularProgressIndicator(
+                            color: CIColors.forest800,
+                          ),
                         ),
                       )
                     else if (state.factors.isEmpty)
@@ -291,9 +428,16 @@ class _EmissionFactorsTabViewState extends ConsumerState<EmissionFactorsTabView>
                         padding: const EdgeInsets.all(48),
                         child: Column(
                           children: [
-                            Icon(Icons.policy_outlined, size: 48, color: Colors.grey.shade400),
+                            Icon(
+                              Icons.policy_outlined,
+                              size: 48,
+                              color: Colors.grey.shade400,
+                            ),
                             const SizedBox(height: 12),
-                            Text('No emission factors found', style: CITypography.h3),
+                            Text(
+                              'No emission factors found',
+                              style: CITypography.h3,
+                            ),
                             const SizedBox(height: 6),
                             Text(
                               'Try adjusting your search criteria or register a custom emission factor.',
@@ -306,53 +450,154 @@ class _EmissionFactorsTabViewState extends ConsumerState<EmissionFactorsTabView>
                       SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
                         child: DataTable(
-                          headingRowColor: WidgetStateProperty.all(const Color(0xFFF9FAFB)),
+                          headingRowColor: WidgetStateProperty.all(
+                            const Color(0xFFF9FAFB),
+                          ),
                           dataRowMaxHeight: 64,
                           columnSpacing: 20,
                           columns: const [
-                            DataColumn(label: Text('FACTOR NAME / CATEGORY', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
-                            DataColumn(label: Text('GEOGRAPHY', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
-                            DataColumn(label: Text('ACTIVITY / UNIT', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
-                            DataColumn(label: Text('EMISSION FACTOR', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
-                            DataColumn(label: Text('GAS COVERAGE', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
-                            DataColumn(label: Text('SOURCE / PUB YEAR', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
-                            DataColumn(label: Text('VERSION', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
-                            DataColumn(label: Text('STATUS', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
-                            DataColumn(label: Text('ACTIONS', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5))),
+                            DataColumn(
+                              label: Text(
+                                'FACTOR NAME / CATEGORY',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 11.5,
+                                ),
+                              ),
+                            ),
+                            DataColumn(
+                              label: Text(
+                                'GEOGRAPHY',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 11.5,
+                                ),
+                              ),
+                            ),
+                            DataColumn(
+                              label: Text(
+                                'ACTIVITY / UNIT',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 11.5,
+                                ),
+                              ),
+                            ),
+                            DataColumn(
+                              label: Text(
+                                'EMISSION FACTOR',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 11.5,
+                                ),
+                              ),
+                            ),
+                            DataColumn(
+                              label: Text(
+                                'GAS COVERAGE',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 11.5,
+                                ),
+                              ),
+                            ),
+                            DataColumn(
+                              label: Text(
+                                'SOURCE / PUB YEAR',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 11.5,
+                                ),
+                              ),
+                            ),
+                            DataColumn(
+                              label: Text(
+                                'VERSION',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 11.5,
+                                ),
+                              ),
+                            ),
+                            DataColumn(
+                              label: Text(
+                                'STATUS',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 11.5,
+                                ),
+                              ),
+                            ),
+                            DataColumn(
+                              label: Text(
+                                'ACTIONS',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 11.5,
+                                ),
+                              ),
+                            ),
                           ],
                           rows: state.factors.map((f) {
                             return DataRow(
                               cells: [
                                 DataCell(
                                   Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
-                                      Text(f.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-                                      Text(f.category, style: const TextStyle(fontSize: 10.5, color: CIColors.forest800)),
+                                      Text(
+                                        f.name,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                      Text(
+                                        f.category,
+                                        style: const TextStyle(
+                                          fontSize: 10.5,
+                                          color: CIColors.forest800,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
                                 DataCell(
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 7,
+                                      vertical: 2,
+                                    ),
                                     decoration: BoxDecoration(
                                       color: Colors.blue.shade50,
                                       borderRadius: BorderRadius.circular(4),
                                     ),
                                     child: Text(
                                       f.geography,
-                                      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11, color: Colors.blue.shade800),
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 11,
+                                        color: Colors.blue.shade800,
+                                      ),
                                     ),
                                   ),
                                 ),
                                 DataCell(
-                                  Text('${f.applicableActivity} (${f.unit})', style: const TextStyle(fontSize: 12.5)),
+                                  Text(
+                                    '${f.applicableActivity} (${f.unit})',
+                                    style: const TextStyle(fontSize: 12.5),
+                                  ),
                                 ),
                                 DataCell(
                                   Text(
                                     '${f.co2eFactor.toStringAsFixed(4)} ${f.factorUnit}',
-                                    style: const TextStyle(fontWeight: FontWeight.w700, color: CIColors.forest800, fontSize: 13),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      color: CIColors.forest800,
+                                      fontSize: 13,
+                                    ),
                                   ),
                                 ),
                                 DataCell(
@@ -360,37 +605,70 @@ class _EmissionFactorsTabViewState extends ConsumerState<EmissionFactorsTabView>
                                     spacing: 4,
                                     children: f.gasCoverage.keys.map((g) {
                                       return Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 4,
+                                          vertical: 1,
+                                        ),
                                         decoration: BoxDecoration(
                                           color: Colors.grey.shade100,
-                                          borderRadius: BorderRadius.circular(3),
+                                          borderRadius: BorderRadius.circular(
+                                            3,
+                                          ),
                                         ),
-                                        child: Text(g, style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w600)),
+                                        child: Text(
+                                          g,
+                                          style: const TextStyle(
+                                            fontSize: 9.5,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
                                       );
                                     }).toList(),
                                   ),
                                 ),
                                 DataCell(
                                   Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
-                                      Text(f.sourceOrganization, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-                                      Text('${f.publicationYear}', style: const TextStyle(fontSize: 10.5, color: CIColors.textSecondary)),
+                                      Text(
+                                        f.sourceOrganization,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                      Text(
+                                        '${f.publicationYear}',
+                                        style: const TextStyle(
+                                          fontSize: 10.5,
+                                          color: CIColors.textSecondary,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
                                 DataCell(
-                                  Text('v${f.version}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5)),
+                                  Text(
+                                    'v${f.version}',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 11.5,
+                                    ),
+                                  ),
                                 ),
-                                DataCell(
-                                  _buildApprovalBadge(f.approvalStatus),
-                                ),
+                                DataCell(_buildApprovalBadge(f.approvalStatus)),
                                 DataCell(
                                   IconButton(
-                                    icon: const Icon(Icons.edit_calendar_rounded, size: 18, color: CIColors.forest800),
+                                    icon: const Icon(
+                                      Icons.edit_calendar_rounded,
+                                      size: 18,
+                                      color: CIColors.forest800,
+                                    ),
                                     tooltip: 'Publish New Version',
-                                    onPressed: () => _showVersionFactorDialog(context, f),
+                                    onPressed: () =>
+                                        _showVersionFactorDialog(context, f),
                                   ),
                                 ),
                               ],
@@ -432,11 +710,22 @@ class _EmissionFactorsTabViewState extends ConsumerState<EmissionFactorsTabView>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: CITypography.caption.copyWith(color: CIColors.textSecondary)),
+                Text(
+                  title,
+                  style: CITypography.caption.copyWith(
+                    color: CIColors.textSecondary,
+                  ),
+                ),
                 const SizedBox(height: 2),
                 Text(value, style: CITypography.h2.copyWith(color: color)),
                 const SizedBox(height: 2),
-                Text(subtitle, style: const TextStyle(fontSize: 10.5, color: Color(0xFF6B7280))),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    fontSize: 10.5,
+                    color: Color(0xFF6B7280),
+                  ),
+                ),
               ],
             ),
           ),
@@ -445,7 +734,12 @@ class _EmissionFactorsTabViewState extends ConsumerState<EmissionFactorsTabView>
     );
   }
 
-  Widget _buildFilterChip(String key, String label, String selected, ValueChanged<String> onSelect) {
+  Widget _buildFilterChip(
+    String key,
+    String label,
+    String selected,
+    ValueChanged<String> onSelect,
+  ) {
     final isSelected = selected == key;
     return Padding(
       padding: const EdgeInsets.only(right: 6),
@@ -462,7 +756,9 @@ class _EmissionFactorsTabViewState extends ConsumerState<EmissionFactorsTabView>
         ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(6),
-          side: BorderSide(color: isSelected ? CIColors.forest800 : CIColors.borderMedium),
+          side: BorderSide(
+            color: isSelected ? CIColors.forest800 : CIColors.borderMedium,
+          ),
         ),
       ),
     );
@@ -477,10 +773,17 @@ class _EmissionFactorsTabViewState extends ConsumerState<EmissionFactorsTabView>
     }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(4)),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(4),
+      ),
       child: Text(
         status,
-        style: TextStyle(color: fg, fontWeight: FontWeight.w700, fontSize: 10.5),
+        style: TextStyle(
+          color: fg,
+          fontWeight: FontWeight.w700,
+          fontSize: 10.5,
+        ),
       ),
     );
   }
@@ -503,15 +806,22 @@ class _EmissionFactorsTabViewState extends ConsumerState<EmissionFactorsTabView>
       builder: (dialogCtx) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
-            final isSubmitting = ref.watch(enterpriseFactorsControllerProvider).isSubmitting;
+            final isSubmitting = ref
+                .watch(enterpriseFactorsControllerProvider)
+                .isSubmitting;
 
             return AlertDialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
               title: Row(
                 children: [
                   const Icon(Icons.add_box_outlined, color: CIColors.forest800),
                   const SizedBox(width: 8),
-                  Text('Register Authoritative Emission Factor', style: CITypography.h3),
+                  Text(
+                    'Register Authoritative Emission Factor',
+                    style: CITypography.h3,
+                  ),
                 ],
               ),
               content: SizedBox(
@@ -524,8 +834,13 @@ class _EmissionFactorsTabViewState extends ConsumerState<EmissionFactorsTabView>
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         TextFormField(
-                          decoration: const InputDecoration(labelText: 'Factor Name (e.g. State Grid Factor)', border: OutlineInputBorder()),
-                          validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+                          decoration: const InputDecoration(
+                            labelText: 'Factor Name (e.g. State Grid Factor)',
+                            border: OutlineInputBorder(),
+                          ),
+                          validator: (v) => (v == null || v.trim().isEmpty)
+                              ? 'Required'
+                              : null,
                           onSaved: (v) => name = v?.trim() ?? '',
                         ),
                         const SizedBox(height: 12),
@@ -533,34 +848,70 @@ class _EmissionFactorsTabViewState extends ConsumerState<EmissionFactorsTabView>
                           children: [
                             Expanded(
                               child: DropdownButtonFormField<String>(
-                                value: category,
-                                decoration: const InputDecoration(labelText: 'Category', border: OutlineInputBorder()),
+                                initialValue: category,
+                                decoration: const InputDecoration(
+                                  labelText: 'Category',
+                                  border: OutlineInputBorder(),
+                                ),
                                 items: const [
-                                  DropdownMenuItem(value: 'ELECTRICITY', child: Text('Electricity')),
-                                  DropdownMenuItem(value: 'STATIONARY_FUEL', child: Text('Stationary Fuel')),
-                                  DropdownMenuItem(value: 'COMPANY_VEHICLES', child: Text('Vehicles')),
-                                  DropdownMenuItem(value: 'REFRIGERANTS', child: Text('Refrigerants')),
-                                  DropdownMenuItem(value: 'BUSINESS_TRAVEL', child: Text('Travel')),
-                                  DropdownMenuItem(value: 'FREIGHT_TRANSPORTATION', child: Text('Freight')),
+                                  DropdownMenuItem(
+                                    value: 'ELECTRICITY',
+                                    child: Text('Electricity'),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 'STATIONARY_FUEL',
+                                    child: Text('Stationary Fuel'),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 'COMPANY_VEHICLES',
+                                    child: Text('Vehicles'),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 'REFRIGERANTS',
+                                    child: Text('Refrigerants'),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 'BUSINESS_TRAVEL',
+                                    child: Text('Travel'),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 'FREIGHT_TRANSPORTATION',
+                                    child: Text('Freight'),
+                                  ),
                                 ],
-                                onChanged: (v) => setDialogState(() => category = v ?? 'ELECTRICITY'),
+                                onChanged: (v) => setDialogState(
+                                  () => category = v ?? 'ELECTRICITY',
+                                ),
                               ),
                             ),
                             const SizedBox(width: 8),
                             Expanded(
                               child: TextFormField(
                                 initialValue: geography,
-                                decoration: const InputDecoration(labelText: 'Geography (e.g. IN, GB, US)', border: OutlineInputBorder()),
-                                validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
-                                onSaved: (v) => geography = v?.trim().toUpperCase() ?? 'IN',
+                                decoration: const InputDecoration(
+                                  labelText: 'Geography (e.g. IN, GB, US)',
+                                  border: OutlineInputBorder(),
+                                ),
+                                validator: (v) =>
+                                    (v == null || v.trim().isEmpty)
+                                    ? 'Required'
+                                    : null,
+                                onSaved: (v) =>
+                                    geography = v?.trim().toUpperCase() ?? 'IN',
                               ),
                             ),
                           ],
                         ),
                         const SizedBox(height: 12),
                         TextFormField(
-                          decoration: const InputDecoration(labelText: 'Applicable Activity (e.g. Grid Electricity)', border: OutlineInputBorder()),
-                          validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+                          decoration: const InputDecoration(
+                            labelText:
+                                'Applicable Activity (e.g. Grid Electricity)',
+                            border: OutlineInputBorder(),
+                          ),
+                          validator: (v) => (v == null || v.trim().isEmpty)
+                              ? 'Required'
+                              : null,
                           onSaved: (v) => applicableActivity = v?.trim() ?? '',
                         ),
                         const SizedBox(height: 12),
@@ -569,15 +920,23 @@ class _EmissionFactorsTabViewState extends ConsumerState<EmissionFactorsTabView>
                             Expanded(
                               flex: 3,
                               child: TextFormField(
-                                decoration: const InputDecoration(labelText: 'Factor Value (kg CO2e)', border: OutlineInputBorder()),
-                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                decoration: const InputDecoration(
+                                  labelText: 'Factor Value (kg CO2e)',
+                                  border: OutlineInputBorder(),
+                                ),
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    ),
                                 validator: (v) {
-                                  if (v == null || v.trim().isEmpty) return 'Required';
+                                  if (v == null || v.trim().isEmpty)
+                                    return 'Required';
                                   final n = double.tryParse(v);
                                   if (n == null || n <= 0) return 'Must be > 0';
                                   return null;
                                 },
-                                onSaved: (v) => factorValueStr = v?.trim() ?? '',
+                                onSaved: (v) =>
+                                    factorValueStr = v?.trim() ?? '',
                               ),
                             ),
                             const SizedBox(width: 8),
@@ -585,8 +944,14 @@ class _EmissionFactorsTabViewState extends ConsumerState<EmissionFactorsTabView>
                               flex: 2,
                               child: TextFormField(
                                 initialValue: unit,
-                                decoration: const InputDecoration(labelText: 'Activity Unit', border: OutlineInputBorder()),
-                                validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+                                decoration: const InputDecoration(
+                                  labelText: 'Activity Unit',
+                                  border: OutlineInputBorder(),
+                                ),
+                                validator: (v) =>
+                                    (v == null || v.trim().isEmpty)
+                                    ? 'Required'
+                                    : null,
                                 onSaved: (v) => unit = v?.trim() ?? '',
                               ),
                             ),
@@ -594,21 +959,35 @@ class _EmissionFactorsTabViewState extends ConsumerState<EmissionFactorsTabView>
                         ),
                         const SizedBox(height: 12),
                         TextFormField(
-                          decoration: const InputDecoration(labelText: 'Source Organization (e.g. India CEA, DEFRA)', border: OutlineInputBorder()),
-                          validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+                          decoration: const InputDecoration(
+                            labelText:
+                                'Source Organization (e.g. India CEA, DEFRA)',
+                            border: OutlineInputBorder(),
+                          ),
+                          validator: (v) => (v == null || v.trim().isEmpty)
+                              ? 'Required'
+                              : null,
                           onSaved: (v) => sourceOrg = v?.trim() ?? '',
                         ),
                         const SizedBox(height: 12),
                         TextFormField(
-                          decoration: const InputDecoration(labelText: 'Source Reference / Publication Document', border: OutlineInputBorder()),
+                          decoration: const InputDecoration(
+                            labelText:
+                                'Source Reference / Publication Document',
+                            border: OutlineInputBorder(),
+                          ),
                           onSaved: (v) => sourceRef = v?.trim() ?? '',
                         ),
                         const SizedBox(height: 12),
                         TextFormField(
                           initialValue: '$pubYear',
-                          decoration: const InputDecoration(labelText: 'Publication Year', border: OutlineInputBorder()),
+                          decoration: const InputDecoration(
+                            labelText: 'Publication Year',
+                            border: OutlineInputBorder(),
+                          ),
                           keyboardType: TextInputType.number,
-                          onSaved: (v) => pubYear = int.tryParse(v ?? '') ?? 2024,
+                          onSaved: (v) =>
+                              pubYear = int.tryParse(v ?? '') ?? 2024,
                         ),
                       ],
                     ),
@@ -617,7 +996,9 @@ class _EmissionFactorsTabViewState extends ConsumerState<EmissionFactorsTabView>
               ),
               actions: [
                 TextButton(
-                  onPressed: isSubmitting ? null : () => Navigator.of(dialogCtx).pop(),
+                  onPressed: isSubmitting
+                      ? null
+                      : () => Navigator.of(dialogCtx).pop(),
                   child: const Text('Cancel'),
                 ),
                 ElevatedButton(
@@ -627,7 +1008,9 @@ class _EmissionFactorsTabViewState extends ConsumerState<EmissionFactorsTabView>
                           if (formKey.currentState?.validate() == true) {
                             formKey.currentState?.save();
                             final success = await ref
-                                .read(enterpriseFactorsControllerProvider.notifier)
+                                .read(
+                                  enterpriseFactorsControllerProvider.notifier,
+                                )
                                 .createCustomFactor({
                                   'name': name,
                                   'category': category,
@@ -635,20 +1018,36 @@ class _EmissionFactorsTabViewState extends ConsumerState<EmissionFactorsTabView>
                                   'applicable_activity': applicableActivity,
                                   'unit': unit,
                                   'co2e_factor': double.parse(factorValueStr),
-                                  'factor_unit': 'kg_co2e_per_${unit.toLowerCase()}',
+                                  'factor_unit':
+                                      'kg_co2e_per_${unit.toLowerCase()}',
                                   'source_organization': sourceOrg,
-                                  if (sourceRef.isNotEmpty) 'source_reference': sourceRef,
+                                  if (sourceRef.isNotEmpty)
+                                    'source_reference': sourceRef,
                                   'publication_year': pubYear,
-                                  'gas_coverage': {'CO2': true, 'CH4': false, 'N2O': false},
+                                  'gas_coverage': {
+                                    'CO2': true,
+                                    'CH4': false,
+                                    'N2O': false,
+                                  },
                                 });
                             if (success && dialogCtx.mounted) {
                               Navigator.of(dialogCtx).pop();
                             }
                           }
                         },
-                  style: ElevatedButton.styleFrom(backgroundColor: CIColors.forest800, foregroundColor: Colors.white),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: CIColors.forest800,
+                    foregroundColor: Colors.white,
+                  ),
                   child: isSubmitting
-                      ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
                       : const Text('Publish Factor'),
                 ),
               ],
@@ -660,7 +1059,10 @@ class _EmissionFactorsTabViewState extends ConsumerState<EmissionFactorsTabView>
   }
 
   // ── Version Factor Dialog ─────────────────────────────────────────────────
-  void _showVersionFactorDialog(BuildContext context, EmissionFactorModel factor) {
+  void _showVersionFactorDialog(
+    BuildContext context,
+    EmissionFactorModel factor,
+  ) {
     final formKey = GlobalKey<FormState>();
     String newVersion = '1.1';
     try {
@@ -679,15 +1081,25 @@ class _EmissionFactorsTabViewState extends ConsumerState<EmissionFactorsTabView>
       builder: (dialogCtx) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
-            final isSubmitting = ref.watch(enterpriseFactorsControllerProvider).isSubmitting;
+            final isSubmitting = ref
+                .watch(enterpriseFactorsControllerProvider)
+                .isSubmitting;
 
             return AlertDialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
               title: Row(
                 children: [
-                  const Icon(Icons.history_edu_rounded, color: CIColors.forest800),
+                  const Icon(
+                    Icons.history_edu_rounded,
+                    color: CIColors.forest800,
+                  ),
                   const SizedBox(width: 8),
-                  Text('Publish New Version for ${factor.name}', style: CITypography.h3),
+                  Text(
+                    'Publish New Version for ${factor.name}',
+                    style: CITypography.h3,
+                  ),
                 ],
               ),
               content: SizedBox(
@@ -705,15 +1117,24 @@ class _EmissionFactorsTabViewState extends ConsumerState<EmissionFactorsTabView>
                       const SizedBox(height: 14),
                       TextFormField(
                         initialValue: newVersion,
-                        decoration: const InputDecoration(labelText: 'New Version Label (e.g. 1.1 or 2.0)', border: OutlineInputBorder()),
-                        validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+                        decoration: const InputDecoration(
+                          labelText: 'New Version Label (e.g. 1.1 or 2.0)',
+                          border: OutlineInputBorder(),
+                        ),
+                        validator: (v) =>
+                            (v == null || v.trim().isEmpty) ? 'Required' : null,
                         onSaved: (v) => newVersion = v?.trim() ?? '',
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         initialValue: newFactorValue,
-                        decoration: InputDecoration(labelText: 'New CO2e Factor (${factor.factorUnit})', border: const OutlineInputBorder()),
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        decoration: InputDecoration(
+                          labelText: 'New CO2e Factor (${factor.factorUnit})',
+                          border: const OutlineInputBorder(),
+                        ),
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
                         validator: (v) {
                           if (v == null || v.trim().isEmpty) return 'Required';
                           final n = double.tryParse(v);
@@ -725,13 +1146,19 @@ class _EmissionFactorsTabViewState extends ConsumerState<EmissionFactorsTabView>
                       const SizedBox(height: 12),
                       TextFormField(
                         initialValue: sourceRef,
-                        decoration: const InputDecoration(labelText: 'Updated Source Reference / Document', border: OutlineInputBorder()),
+                        decoration: const InputDecoration(
+                          labelText: 'Updated Source Reference / Document',
+                          border: OutlineInputBorder(),
+                        ),
                         onSaved: (v) => sourceRef = v?.trim() ?? '',
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         initialValue: '$pubYear',
-                        decoration: const InputDecoration(labelText: 'Publication Year', border: OutlineInputBorder()),
+                        decoration: const InputDecoration(
+                          labelText: 'Publication Year',
+                          border: OutlineInputBorder(),
+                        ),
                         keyboardType: TextInputType.number,
                         onSaved: (v) => pubYear = int.tryParse(v ?? '') ?? 2024,
                       ),
@@ -741,7 +1168,9 @@ class _EmissionFactorsTabViewState extends ConsumerState<EmissionFactorsTabView>
               ),
               actions: [
                 TextButton(
-                  onPressed: isSubmitting ? null : () => Navigator.of(dialogCtx).pop(),
+                  onPressed: isSubmitting
+                      ? null
+                      : () => Navigator.of(dialogCtx).pop(),
                   child: const Text('Cancel'),
                 ),
                 ElevatedButton(
@@ -751,24 +1180,34 @@ class _EmissionFactorsTabViewState extends ConsumerState<EmissionFactorsTabView>
                           if (formKey.currentState?.validate() == true) {
                             formKey.currentState?.save();
                             final success = await ref
-                                .read(enterpriseFactorsControllerProvider.notifier)
-                                .versionFactor(
-                                  factor.id,
-                                  {
-                                    'version': newVersion,
-                                    'co2e_factor': double.parse(newFactorValue),
-                                    'publication_year': pubYear,
-                                    if (sourceRef.isNotEmpty) 'source_reference': sourceRef,
-                                  },
-                                );
+                                .read(
+                                  enterpriseFactorsControllerProvider.notifier,
+                                )
+                                .versionFactor(factor.id, {
+                                  'version': newVersion,
+                                  'co2e_factor': double.parse(newFactorValue),
+                                  'publication_year': pubYear,
+                                  if (sourceRef.isNotEmpty)
+                                    'source_reference': sourceRef,
+                                });
                             if (success && dialogCtx.mounted) {
                               Navigator.of(dialogCtx).pop();
                             }
                           }
                         },
-                  style: ElevatedButton.styleFrom(backgroundColor: CIColors.forest800, foregroundColor: Colors.white),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: CIColors.forest800,
+                    foregroundColor: Colors.white,
+                  ),
                   child: isSubmitting
-                      ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
                       : const Text('Publish Version'),
                 ),
               ],

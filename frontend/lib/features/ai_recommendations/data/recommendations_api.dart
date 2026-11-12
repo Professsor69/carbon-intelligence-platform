@@ -6,6 +6,7 @@
 ///   - Uses [ApiClient] singleton (injected or default)
 ///   - Throws typed [ApiException] on DioException
 ///   - No parsing logic outside of model factories
+library;
 
 import 'package:dio/dio.dart';
 import '../../../core/api/api_client.dart';
@@ -28,7 +29,8 @@ class RecommendationsApi {
         queryParameters: {'top_n': topN},
       );
       return RecommendationsResponse.fromJson(
-          response.data as Map<String, dynamic>);
+        response.data as Map<String, dynamic>,
+      );
     } on DioException catch (e) {
       throw ApiException.fromDioError(e);
     }
@@ -48,7 +50,8 @@ class RecommendationsApi {
         data: notes != null ? {'notes': notes} : {},
       );
       return ApplyRecommendationResult.fromJson(
-          response.data as Map<String, dynamic>);
+        response.data as Map<String, dynamic>,
+      );
     } on DioException catch (e) {
       throw ApiException.fromDioError(e);
     }
@@ -60,11 +63,12 @@ class RecommendationsApi {
   /// ordered most-recent first.
   Future<List<AppliedRecommendationItem>> getAppliedRecommendations() async {
     try {
-      final response =
-          await _client.dio.get('/ai/recommendations/applied');
+      final response = await _client.dio.get('/ai/recommendations/applied');
       final list = (response.data as List<dynamic>)
-          .map((e) =>
-              AppliedRecommendationItem.fromJson(e as Map<String, dynamic>))
+          .map(
+            (e) =>
+                AppliedRecommendationItem.fromJson(e as Map<String, dynamic>),
+          )
           .toList();
       return list;
     } on DioException catch (e) {
@@ -84,8 +88,8 @@ class RecommendationsApi {
         '/ai/recommendations/$recommendationKey/feedback',
         data: {
           'is_relevant': isRelevant,
-          if (ratingScore != null) 'rating_score': ratingScore,
-          if (feedbackText != null) 'feedback_text': feedbackText,
+          'rating_score': ?ratingScore,
+          'feedback_text': ?feedbackText,
         },
       );
       return response.data as Map<String, dynamic>;
@@ -94,4 +98,3 @@ class RecommendationsApi {
     }
   }
 }
-
