@@ -55,6 +55,11 @@ from app.models.strategy import (
     ScenarioStatus,
     InterventionType,
 )
+from app.models.software_footprint import (
+    SoftwareResource,
+    SoftwareFootprintMeasurement,
+    SoftwareFootprintSyncLog,
+)
 from app.models.compliance import (
     ComplianceFramework,
     FrameworkVersion,
@@ -134,6 +139,9 @@ __all__ = [
     "TargetIntensityMetric",
     "ScenarioStatus",
     "InterventionType",
+    "SoftwareResource",
+    "SoftwareFootprintMeasurement",
+    "SoftwareFootprintSyncLog",
     "ComplianceFramework",
     "FrameworkVersion",
     "DisclosureTemplate",

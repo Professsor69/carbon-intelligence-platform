@@ -1,4 +1,6 @@
 import sys
+import asyncio
+import logging
 from pathlib import Path
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
@@ -13,18 +15,43 @@ from app.core.config import settings
 from app.core.database import Base, engine
 import app.models  # Ensure all SQLAlchemy models are registered
 from app.api.v1.router import api_v1_router
+from app.services.software_footprint_service import SoftwareFootprintService
+
+logger = logging.getLogger("uvicorn.error")
+
+
+async def run_daily_software_footprint_scheduler():
+    """Daily scheduled background job that recalculates emissions from latest saved measurements."""
+    logger.info("Software Footprint daily background recalculation scheduler started.")
+    while True:
+        try:
+            from app.core.database import SessionLocal
+            db = SessionLocal()
+            try:
+                count = SoftwareFootprintService.recalculate_all_resources(db)
+                logger.info(f"Daily software footprint sync executed successfully: {count} resources updated.")
+            finally:
+                db.close()
+        except asyncio.CancelledError:
+            logger.info("Software Footprint scheduler cancelled.")
+            break
+        except Exception as e:
+            logger.warning(f"Error during scheduled software footprint recalculation: {e}")
+
+        # Sleep for 24 hours (86400 seconds)
+        try:
+            await asyncio.sleep(86400)
+        except asyncio.CancelledError:
+            break
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Avoid creating database tables automatically at startup when migrations manage schema.
-    # For SQLite local dev only, initialize tables if needed.
-    if settings.DATABASE_URL.startswith("sqlite"):
-        try:
-            Base.metadata.create_all(bind=engine)
-        except Exception as e:
-            import logging
-            logging.getLogger("uvicorn.error").warning(f"SQLite table initialization notice: {e}")
+    # Ensure all tables (including software footprint) exist
+    try:
+        Base.metadata.create_all(bind=engine)
+    except Exception as e:
+        logger.warning(f"Table initialization notice: {e}")
 
     # Initialize baseline registry and benchmarks if connected
     from app.core.database import SessionLocal
@@ -41,10 +68,19 @@ async def lifespan(app: FastAPI):
         finally:
             db.close()
     except Exception as e:
-        import logging
-        logging.getLogger("uvicorn.error").warning(f"Database baseline initialization notice: {e}")
+        logger.warning(f"Database baseline initialization notice: {e}")
+
+    # Start scheduled daily background job for software footprint
+    scheduler_task = asyncio.create_task(run_daily_software_footprint_scheduler())
 
     yield
+
+    # Cleanup background scheduler on app shutdown
+    scheduler_task.cancel()
+    try:
+        await scheduler_task
+    except asyncio.CancelledError:
+        pass
 
 
 app = FastAPI(

@@ -14,6 +14,7 @@ import '../views/emission_factors_tab_view.dart';
 import '../views/carbon_accounting_tab_view.dart';
 import '../views/carbon_intelligence_tab_view.dart';
 import '../views/decarbonization_strategy_tab_view.dart';
+import '../views/software_footprint_tab_view.dart';
 
 enum EnterpriseTab {
   overview,
@@ -23,7 +24,7 @@ enum EnterpriseTab {
   emissionFactors,
   hotspotDetection,
   financialAnalysis,
-  compliance,
+  softwareFootprint,
 }
 
 class EnterpriseDashboardPage extends ConsumerStatefulWidget {
@@ -337,9 +338,10 @@ class _EnterpriseDashboardPageState extends ConsumerState<EnterpriseDashboardPag
         ),
         const SizedBox(width: 6),
         _buildTabPill(
-          tab: EnterpriseTab.compliance,
-          icon: Icons.verified_outlined,
-          label: 'Compliance',
+          tab: EnterpriseTab.softwareFootprint,
+          icon: Icons.dns_rounded,
+          label: 'Software Footprint',
+          badge: 'US-04',
         ),
       ],
     );
@@ -464,9 +466,10 @@ class _EnterpriseDashboardPageState extends ConsumerState<EnterpriseDashboardPag
                   ),
                   const SizedBox(height: 4),
                   _buildDrawerNavItem(
-                    tab: EnterpriseTab.compliance,
-                    icon: Icons.verified_outlined,
-                    label: 'Compliance',
+                    tab: EnterpriseTab.softwareFootprint,
+                    icon: Icons.dns_rounded,
+                    label: 'Software Footprint',
+                    badge: 'US-04',
                   ),
                   const SizedBox(height: 12),
                   const Divider(color: Color(0xFF1B3B2B), height: 1),
@@ -708,46 +711,8 @@ class _EnterpriseDashboardPageState extends ConsumerState<EnterpriseDashboardPag
         return const FinancialAnalysisTabView();
       case EnterpriseTab.overview:
         return const CarbonAccountingTabView();
-      case EnterpriseTab.compliance:
-        return SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1080),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  CICard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${primaryMembership?.organizationName ?? "Acme Enterprise"} Overview',
-                          style: CITypography.h2,
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'Role: ${primaryMembership?.role ?? "ADMIN"} • Single-tenant isolation with multi-region carbon tax compliance.',
-                          style: CITypography.bodyMuted,
-                        ),
-                        const SizedBox(height: 16),
-                        ElevatedButton.icon(
-                          onPressed: () => setState(() => _currentTab = EnterpriseTab.financialAnalysis),
-                          icon: const Icon(Icons.price_change_rounded, size: 16),
-                          label: const Text('Open US-02 Financial Analysis Tab'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: CIColors.forest800,
-                            foregroundColor: Colors.white,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
+      case EnterpriseTab.softwareFootprint:
+        return const SoftwareFootprintTabView();
     }
   }
 }

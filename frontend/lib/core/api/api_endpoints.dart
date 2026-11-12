@@ -124,5 +124,12 @@ class ApiEndpoints {
   static String orgStrategyScenarioVersions(String orgId, String scenarioId) => '/organizations/$orgId/strategy/scenarios/$scenarioId/versions';
   static String orgStrategyScenariosCompare(String orgId) => '/organizations/$orgId/strategy/scenarios/compare';
   static String orgStrategyInterventionLibrary(String orgId) => '/organizations/$orgId/strategy/interventions/library';
+
+  // Software Footprint Measurement (US-04)
+  static String orgSoftwareFootprintSummary(String orgId) => '/organizations/$orgId/software-footprint/summary';
+  static String orgSoftwareFootprintResources(String orgId) => '/organizations/$orgId/software-footprint/resources';
+  static String orgSoftwareFootprintResourceDetail(String orgId, String resourceId) => '/organizations/$orgId/software-footprint/resources/$resourceId';
+  static String orgSoftwareFootprintHistory(String orgId) => '/organizations/$orgId/software-footprint/history';
+  static String orgSoftwareFootprintRecalculateAll(String orgId) => '/organizations/$orgId/software-footprint/recalculate-all';
 }
 

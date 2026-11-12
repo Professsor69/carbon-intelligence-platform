@@ -10,7 +10,7 @@ from app.api.v1.ai import router as ai_router
 from app.api.v1.accounting import router as accounting_router
 from app.api.v1.intelligence import router as intelligence_router
 from app.api.v1.strategy import router as strategy_router
-from app.api.v1.compliance import router as compliance_router
+from app.api.v1.software_footprint import router as software_footprint_router
 from app.api.v1.financial import router as financial_router
 from app.api.v1.hotspots import router as hotspots_router
 from app.api.v1.personal_scenarios import router as personal_scenarios_router
@@ -27,7 +27,7 @@ api_v1_router.include_router(ingestion_router, prefix="/organizations", tags=["D
 api_v1_router.include_router(accounting_router, prefix="/organizations", tags=["Carbon Accounting Engine"])
 api_v1_router.include_router(intelligence_router, prefix="/organizations", tags=["Carbon Intelligence & Analytics"])
 api_v1_router.include_router(strategy_router, prefix="/organizations", tags=["Decarbonization Strategy & What-If"])
-api_v1_router.include_router(compliance_router, prefix="/organizations", tags=["Enterprise Sustainability & Compliance"])
+api_v1_router.include_router(software_footprint_router, prefix="/organizations", tags=["Software Footprint Measurement (US-04)"])
 api_v1_router.include_router(factors_router, prefix="/factors", tags=["Emission Factors"])
 api_v1_router.include_router(factors_router, prefix="/emission-factors", tags=["Emission Factors"])
 api_v1_router.include_router(personal_router, prefix="/personal", tags=["Personal Carbon"])
