@@ -31,149 +31,184 @@ class TargetsTabView extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-                  // ── Header Row (Title & Action Buttons) ────────────────────
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 16,
-                    runSpacing: 12,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
-                          Text(
-                            'Targets',
-                            style: TextStyle(
-                              fontSize: 26,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF111827),
-                              letterSpacing: -0.5,
-                            ),
-                          ),
-                          SizedBox(height: 4),
-                          Text(
-                            'Set and track your decarbonisation goals',
-                            style: TextStyle(fontSize: 13.5, color: Color(0xFF6B7280)),
-                          ),
-                        ],
+              // ── Header Row (Title & Action Buttons) ────────────────────
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 16,
+                runSpacing: 12,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: const [
+                      Text(
+                        'Targets',
+                        style: TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF111827),
+                          letterSpacing: -0.5,
+                        ),
                       ),
-                      Wrap(
-                        spacing: 10,
-                        runSpacing: 8,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          OutlinedButton(
-                            onPressed: () => EditTargetsDialog.show(context),
-                            style: OutlinedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                              side: const BorderSide(color: Color(0xFFD1D5DB)),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                            ),
-                            child: const Text(
-                              'Edit Targets',
-                              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF111827)),
-                            ),
-                          ),
-                          ElevatedButton(
-                            onPressed: () {
-                              final targets = ref.read(targetsProvider);
-                              final dashboardState = ref.read(personalDashboardProvider);
-                              final totalKg = dashboardState.activities.fold<double>(0.0, (s, a) => s + a.calculatedEmissionsKg);
-                              final displayFootprint = dashboardState.activities.isNotEmpty
-                                  ? (totalKg >= 1000 ? '${(totalKg / 1000).toStringAsFixed(2)} tCO₂e' : '${totalKg.toStringAsFixed(1)} kg CO₂e')
-                                  : '${targets.targetEmissions.toStringAsFixed(0)} tCO₂e';
-
-                              ReportPdfService.downloadReport(
-                                context: context,
-                                title: '${targets.targetYear} Decarbonisation Target Alignment Report',
-                                category: 'Targets & Pathway',
-                                totalFootprint: displayFootprint,
-                                yoyChange: '${targets.overallReductionPct.toStringAsFixed(1)}% Goal',
-                                scope1Pct: targets.scope1TargetPct.abs(),
-                                scope2Pct: targets.scope2TargetPct.abs(),
-                                scope3Pct: targets.scope3TargetPct.abs(),
-                                framework: targets.framework,
-                                findings: [
-                                  {
-                                    'type': 'success',
-                                    'text': 'Science-based target of ${targets.overallReductionPct.toStringAsFixed(1)}% by ${targets.targetYear} established against ${targets.baselineYear} baseline (${targets.baselineEmissions.toStringAsFixed(0)} tCO₂e).',
-                                  },
-                                  {
-                                    'type': 'success',
-                                    'text': 'Framework alignment: ${targets.framework} with annual reduction rate of ${(targets.overallReductionPct.abs() / (targets.targetYear - 2026).clamp(1, 30)).toStringAsFixed(1)}% per year.',
-                                  },
-                                  {
-                                    'type': 'warning',
-                                    'text': 'Scope 3 supplier decarbonisation compact scheduled for rollout before ${targets.targetYear - 2}.',
-                                  },
-                                ],
-                              );
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF132A1C),
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                              elevation: 0,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                            ),
-                            child: const Text(
-                              'Download Target Report',
-                              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
-                            ),
-                          ),
-                        ],
+                      SizedBox(height: 4),
+                      Text(
+                        'Set and track your decarbonisation goals',
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          color: Color(0xFF6B7280),
+                        ),
                       ),
                     ],
                   ),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      OutlinedButton(
+                        onPressed: () => EditTargetsDialog.show(context),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
+                          side: const BorderSide(color: Color(0xFFD1D5DB)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                        ),
+                        child: const Text(
+                          'Edit Targets',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF111827),
+                          ),
+                        ),
+                      ),
+                      ElevatedButton(
+                        onPressed: () {
+                          final targets = ref.read(targetsProvider);
+                          final dashboardState = ref.read(
+                            personalDashboardProvider,
+                          );
+                          final totalKg = dashboardState.activities
+                              .fold<double>(
+                                0.0,
+                                (s, a) => s + a.calculatedEmissionsKg,
+                              );
+                          final displayFootprint =
+                              dashboardState.activities.isNotEmpty
+                              ? (totalKg >= 1000
+                                    ? '${(totalKg / 1000).toStringAsFixed(2)} tCO₂e'
+                                    : '${totalKg.toStringAsFixed(1)} kg CO₂e')
+                              : '${targets.targetEmissions.toStringAsFixed(0)} tCO₂e';
 
-                  const SizedBox(height: 20),
-
-                  // ── Top 2 Configuration & Progress Cards ───────────────────────
-                  if (isDesktop)
-                    Row(
-                      children: [
-                        Expanded(child: _buildBaselineConfigCard(context, ref)),
-                        const SizedBox(width: 16),
-                        Expanded(child: _buildCurrentVsTargetCard(ref)),
-                      ],
-                    )
-                  else
-                    Column(
-                      children: [
-                        _buildBaselineConfigCard(context, ref),
-                        const SizedBox(height: 16),
-                        _buildCurrentVsTargetCard(ref),
-                      ],
-                    ),
-
-                  const SizedBox(height: 20),
-
-                  // ── Main Content Grid (Trajectory & Roadmap) ───────────────────
-                  if (isDesktop)
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(flex: 6, child: _buildTrajectoryCard(context, ref)),
-                        const SizedBox(width: 20),
-                        Expanded(flex: 4, child: _buildRoadmapCard(ref)),
-                      ],
-                    )
-                  else
-                    Column(
-                      children: [
-                        _buildTrajectoryCard(context, ref),
-                        const SizedBox(height: 20),
-                        _buildRoadmapCard(ref),
-                      ],
-                    ),
+                          ReportPdfService.downloadReport(
+                            context: context,
+                            title:
+                                '${targets.targetYear} Decarbonisation Target Alignment Report',
+                            category: 'Targets & Pathway',
+                            totalFootprint: displayFootprint,
+                            yoyChange:
+                                '${targets.overallReductionPct.toStringAsFixed(1)}% Goal',
+                            scope1Pct: targets.scope1TargetPct.abs(),
+                            scope2Pct: targets.scope2TargetPct.abs(),
+                            scope3Pct: targets.scope3TargetPct.abs(),
+                            framework: targets.framework,
+                            findings: [
+                              {
+                                'type': 'success',
+                                'text':
+                                    'Science-based target of ${targets.overallReductionPct.toStringAsFixed(1)}% by ${targets.targetYear} established against ${targets.baselineYear} baseline (${targets.baselineEmissions.toStringAsFixed(0)} tCO₂e).',
+                              },
+                              {
+                                'type': 'success',
+                                'text':
+                                    'Framework alignment: ${targets.framework} with annual reduction rate of ${(targets.overallReductionPct.abs() / (targets.targetYear - 2026).clamp(1, 30)).toStringAsFixed(1)}% per year.',
+                              },
+                              {
+                                'type': 'warning',
+                                'text':
+                                    'Scope 3 supplier decarbonisation compact scheduled for rollout before ${targets.targetYear - 2}.',
+                              },
+                            ],
+                          );
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF132A1C),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 10,
+                          ),
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                        ),
+                        child: const Text(
+                          'Download Target Report',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
-            ),
+
+              const SizedBox(height: 20),
+
+              // ── Top 2 Configuration & Progress Cards ───────────────────────
+              if (isDesktop)
+                Row(
+                  children: [
+                    Expanded(child: _buildBaselineConfigCard(context, ref)),
+                    const SizedBox(width: 16),
+                    Expanded(child: _buildCurrentVsTargetCard(ref)),
+                  ],
+                )
+              else
+                Column(
+                  children: [
+                    _buildBaselineConfigCard(context, ref),
+                    const SizedBox(height: 16),
+                    _buildCurrentVsTargetCard(ref),
+                  ],
+                ),
+
+              const SizedBox(height: 20),
+
+              // ── Main Content Grid (Trajectory & Roadmap) ───────────────────
+              if (isDesktop)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 6,
+                      child: _buildTrajectoryCard(context, ref),
+                    ),
+                    const SizedBox(width: 20),
+                    Expanded(flex: 4, child: _buildRoadmapCard(ref)),
+                  ],
+                )
+              else
+                Column(
+                  children: [
+                    _buildTrajectoryCard(context, ref),
+                    const SizedBox(height: 20),
+                    _buildRoadmapCard(ref),
+                  ],
+                ),
+            ],
           ),
-        );
+        ),
+      ),
+    );
   }
-
-
 
   // ───────────────────────────────────────────────────────────────────────────
   // BASELINE CONFIGURATION CARD (DYNAMIC VIA TARGETS PROVIDER)
@@ -199,24 +234,41 @@ class TargetsTabView extends ConsumerWidget {
             children: [
               const Text(
                 'Baseline Configuration',
-                style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
+                style: TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF111827),
+                ),
               ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   InkWell(
                     onTap: () => EditTargetsDialog.show(context),
                     borderRadius: BorderRadius.circular(4),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: const [
-                          Icon(Icons.edit_outlined, size: 14, color: Color(0xFF15803D)),
+                          Icon(
+                            Icons.edit_outlined,
+                            size: 14,
+                            color: Color(0xFF15803D),
+                          ),
                           SizedBox(width: 4),
                           Text(
                             'Edit Targets',
-                            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFF15803D)),
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF15803D),
+                            ),
                           ),
                         ],
                       ),
@@ -224,17 +276,26 @@ class TargetsTabView extends ConsumerWidget {
                   ),
                   const SizedBox(width: 8),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
-                      color: targets.isConfigured ? const Color(0xFFD1FAE5) : const Color(0xFFF3F4F6),
+                      color: targets.isConfigured
+                          ? const Color(0xFFD1FAE5)
+                          : const Color(0xFFF3F4F6),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
-                      targets.isConfigured ? targets.framework : 'Not Configured',
+                      targets.isConfigured
+                          ? targets.framework
+                          : 'Not Configured',
                       style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w700,
-                        color: targets.isConfigured ? const Color(0xFF065F46) : const Color(0xFF6B7280),
+                        color: targets.isConfigured
+                            ? const Color(0xFF065F46)
+                            : const Color(0xFF6B7280),
                       ),
                     ),
                   ),
@@ -253,7 +314,8 @@ class TargetsTabView extends ConsumerWidget {
                 ),
                 _TargetMetricItem(
                   label: 'BASELINE EMISSIONS',
-                  value: '${targets.baselineEmissions.toStringAsFixed(0)}\ntCO₂e',
+                  value:
+                      '${targets.baselineEmissions.toStringAsFixed(0)}\ntCO₂e',
                 ),
                 _TargetMetricItem(
                   label: 'TARGET YEAR',
@@ -266,7 +328,10 @@ class TargetsTabView extends ConsumerWidget {
               ];
 
               if (isNarrow) {
-                final itemWidth = (MediaQuery.sizeOf(ctx).width - 64).clamp(140.0, 300.0);
+                final itemWidth = (MediaQuery.sizeOf(ctx).width - 64).clamp(
+                  140.0,
+                  300.0,
+                );
                 return Wrap(
                   spacing: 12,
                   runSpacing: 14,
@@ -292,7 +357,10 @@ class TargetsTabView extends ConsumerWidget {
   Widget _buildCurrentVsTargetCard(WidgetRef ref) {
     final targets = ref.watch(targetsProvider);
     final dashboardState = ref.watch(personalDashboardProvider);
-    final totalKg = dashboardState.activities.fold<double>(0.0, (s, a) => s + a.calculatedEmissionsKg);
+    final totalKg = dashboardState.activities.fold<double>(
+      0.0,
+      (s, a) => s + a.calculatedEmissionsKg,
+    );
     final current = dashboardState.activities.isNotEmpty
         ? (totalKg / 1000.0)
         : (targets.baselineEmissions * 0.92);
@@ -311,7 +379,11 @@ class TargetsTabView extends ConsumerWidget {
         children: [
           const Text(
             'Current vs Target Progress',
-            style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
+            style: TextStyle(
+              fontSize: 14.5,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF111827),
+            ),
           ),
           const SizedBox(height: 16),
           Builder(
@@ -329,7 +401,9 @@ class TargetsTabView extends ConsumerWidget {
                 _TargetMetricItem(
                   label: 'REMAINING REDUCTION',
                   value: '${remaining.toStringAsFixed(0)}\ntCO₂e',
-                  valueColor: remaining > 0 ? const Color(0xFFDC2626) : const Color(0xFF059669),
+                  valueColor: remaining > 0
+                      ? const Color(0xFFDC2626)
+                      : const Color(0xFF059669),
                 ),
                 _TargetMetricItem(
                   label: 'TIME REMAINING',
@@ -338,7 +412,10 @@ class TargetsTabView extends ConsumerWidget {
               ];
 
               if (isNarrow) {
-                final itemWidth = (MediaQuery.sizeOf(ctx).width - 64).clamp(140.0, 300.0);
+                final itemWidth = (MediaQuery.sizeOf(ctx).width - 64).clamp(
+                  140.0,
+                  300.0,
+                );
                 return Wrap(
                   spacing: 12,
                   runSpacing: 14,
@@ -395,9 +472,21 @@ class TargetsTabView extends ConsumerWidget {
                 spacing: 10,
                 runSpacing: 4,
                 children: [
-                  _TrajectoryLegend(label: 'Actual Emissions', isDashed: false, color: Color(0xFF111827)),
-                  _TrajectoryLegend(label: 'Projected Pathway', isDashed: true, color: Color(0xFF6B7280)),
-                  _TrajectoryLegend(label: 'Target Track', isDashed: false, color: Color(0xFF10B981)),
+                  _TrajectoryLegend(
+                    label: 'Actual Emissions',
+                    isDashed: false,
+                    color: Color(0xFF111827),
+                  ),
+                  _TrajectoryLegend(
+                    label: 'Projected Pathway',
+                    isDashed: true,
+                    color: Color(0xFF6B7280),
+                  ),
+                  _TrajectoryLegend(
+                    label: 'Target Track',
+                    isDashed: false,
+                    color: Color(0xFF10B981),
+                  ),
                 ],
               ),
             ],
@@ -409,11 +498,19 @@ class TargetsTabView extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 20),
               child: Column(
                 children: [
-                  const Icon(Icons.show_chart_rounded, size: 44, color: Color(0xFF9CA3AF)),
+                  const Icon(
+                    Icons.show_chart_rounded,
+                    size: 44,
+                    color: Color(0xFF9CA3AF),
+                  ),
                   const SizedBox(height: 12),
                   const Text(
                     'No decarbonisation trajectory modeled yet',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF1F2937)),
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF1F2937),
+                    ),
                   ),
                   const SizedBox(height: 6),
                   const Text(
@@ -424,10 +521,18 @@ class TargetsTabView extends ConsumerWidget {
                   const SizedBox(height: 16),
                   ElevatedButton.icon(
                     onPressed: () => EditTargetsDialog.show(context),
-                    icon: const Icon(Icons.tune_rounded, size: 15, color: Color(0xFF0F291E)),
+                    icon: const Icon(
+                      Icons.tune_rounded,
+                      size: 15,
+                      color: Color(0xFF0F291E),
+                    ),
                     label: const Text(
                       'Configure Targets',
-                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF0F291E)),
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF0F291E),
+                      ),
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF86EFAC),
@@ -441,9 +546,7 @@ class TargetsTabView extends ConsumerWidget {
             // Custom Line Canvas
             SizedBox(
               height: 180,
-              child: CustomPaint(
-                painter: _TrajectoryChartPainter(),
-              ),
+              child: CustomPaint(painter: _TrajectoryChartPainter()),
             ),
 
             const SizedBox(height: 20),
@@ -452,44 +555,62 @@ class TargetsTabView extends ConsumerWidget {
             Builder(
               builder: (context) {
                 final targets = ref.watch(targetsProvider);
+                final cards = [
+                  _buildScopeTargetMiniCard(
+                    title: 'Scope 1 Target',
+                    badge: 'On Track',
+                    badgeColor: const Color(0xFF065F46),
+                    badgeBg: const Color(0xFFD1FAE5),
+                    targetValue:
+                        '${targets.scope1TargetPct.toStringAsFixed(1)}%',
+                    subtext: '-22.4% achieved',
+                    progress: (22.4 / targets.scope1TargetPct.abs()).clamp(
+                      0.0,
+                      1.0,
+                    ),
+                  ),
+                  _buildScopeTargetMiniCard(
+                    title: 'Scope 2 Target',
+                    badge: 'At Risk',
+                    badgeColor: const Color(0xFF92400E),
+                    badgeBg: const Color(0xFFFEF3C7),
+                    targetValue:
+                        '${targets.scope2TargetPct.toStringAsFixed(1)}%',
+                    subtext: '-18.1% achieved',
+                    progress: (18.1 / targets.scope2TargetPct.abs()).clamp(
+                      0.0,
+                      1.0,
+                    ),
+                  ),
+                  _buildScopeTargetMiniCard(
+                    title: 'Scope 3 Target',
+                    badge: 'Behind',
+                    badgeColor: const Color(0xFF991B1B),
+                    badgeBg: const Color(0xFFFEE2E2),
+                    targetValue:
+                        '${targets.scope3TargetPct.toStringAsFixed(1)}%',
+                    subtext: '-12.6% achieved',
+                    progress: (12.6 / targets.scope3TargetPct.abs()).clamp(
+                      0.0,
+                      1.0,
+                    ),
+                  ),
+                ];
+
+                if (MediaQuery.sizeOf(context).width < 700) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final card in cards) ...[
+                        card,
+                        const SizedBox(height: 12),
+                      ],
+                    ],
+                  );
+                }
+
                 return Row(
-                  children: [
-                    Expanded(
-                      child: _buildScopeTargetMiniCard(
-                        title: 'Scope 1 Target',
-                        badge: 'On Track',
-                        badgeColor: const Color(0xFF065F46),
-                        badgeBg: const Color(0xFFD1FAE5),
-                        targetValue: '${targets.scope1TargetPct.toStringAsFixed(1)}%',
-                        subtext: '-22.4% achieved',
-                        progress: (22.4 / targets.scope1TargetPct.abs()).clamp(0.0, 1.0),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _buildScopeTargetMiniCard(
-                        title: 'Scope 2 Target',
-                        badge: 'At Risk',
-                        badgeColor: const Color(0xFF92400E),
-                        badgeBg: const Color(0xFFFEF3C7),
-                        targetValue: '${targets.scope2TargetPct.toStringAsFixed(1)}%',
-                        subtext: '-18.1% achieved',
-                        progress: (18.1 / targets.scope2TargetPct.abs()).clamp(0.0, 1.0),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _buildScopeTargetMiniCard(
-                        title: 'Scope 3 Target',
-                        badge: 'Behind',
-                        badgeColor: const Color(0xFF991B1B),
-                        badgeBg: const Color(0xFFFEE2E2),
-                        targetValue: '${targets.scope3TargetPct.toStringAsFixed(1)}%',
-                        subtext: '-12.6% achieved',
-                        progress: (12.6 / targets.scope3TargetPct.abs()).clamp(0.0, 1.0),
-                      ),
-                    ),
-                  ],
+                  children: cards.map((card) => Expanded(child: card)).toList(),
                 );
               },
             ),
@@ -521,12 +642,32 @@ class TargetsTabView extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Flexible(child: Text(title, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFF374151)), overflow: TextOverflow.ellipsis)),
+              Flexible(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF374151),
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
               const SizedBox(width: 4),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(color: badgeBg, borderRadius: BorderRadius.circular(4)),
-                child: Text(badge, style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, color: badgeColor)),
+                decoration: BoxDecoration(
+                  color: badgeBg,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  badge,
+                  style: TextStyle(
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w700,
+                    color: badgeColor,
+                  ),
+                ),
               ),
             ],
           ),
@@ -539,7 +680,11 @@ class TargetsTabView extends ConsumerWidget {
               Flexible(
                 child: Text(
                   targetValue,
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF111827)),
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF111827),
+                  ),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -547,7 +692,10 @@ class TargetsTabView extends ConsumerWidget {
               Flexible(
                 child: Text(
                   subtext,
-                  style: const TextStyle(fontSize: 9.5, color: Color(0xFF6B7280)),
+                  style: const TextStyle(
+                    fontSize: 9.5,
+                    color: Color(0xFF6B7280),
+                  ),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -618,7 +766,11 @@ class TargetsTabView extends ConsumerWidget {
         children: [
           const Text(
             'Milestones & Decarbonisation Roadmap',
-            style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
+            style: TextStyle(
+              fontSize: 14.5,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF111827),
+            ),
           ),
           const SizedBox(height: 20),
           if (!targets.isConfigured)
@@ -691,7 +843,11 @@ class TargetsTabView extends ConsumerWidget {
           const SizedBox(width: 12),
           Text(
             m['year']!,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF111827),
+            ),
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -700,12 +856,19 @@ class TargetsTabView extends ConsumerWidget {
               children: [
                 Text(
                   m['title']!,
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF111827)),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF111827),
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   m['desc']!,
-                  style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280)),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: Color(0xFF6B7280),
+                  ),
                 ),
               ],
             ),
@@ -734,7 +897,12 @@ class _TargetMetricItem extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Color(0xFF6B7280), letterSpacing: 0.3),
+          style: const TextStyle(
+            fontSize: 10,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF6B7280),
+            letterSpacing: 0.3,
+          ),
         ),
         const SizedBox(height: 4),
         Text(
@@ -767,13 +935,16 @@ class _TrajectoryLegend extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: 12,
-          height: 2,
-          color: color,
-        ),
+        Container(width: 12, height: 2, color: color),
         const SizedBox(width: 5),
-        Text(label, style: const TextStyle(fontSize: 10.5, color: Color(0xFF6B7280), fontWeight: FontWeight.w500)),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 10.5,
+            color: Color(0xFF6B7280),
+            fontWeight: FontWeight.w500,
+          ),
+        ),
       ],
     );
   }

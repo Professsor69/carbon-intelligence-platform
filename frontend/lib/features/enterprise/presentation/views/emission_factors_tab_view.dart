@@ -412,8 +412,11 @@ class _EmissionFactorsTabViewState
                         horizontal: 20,
                         vertical: 16,
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 12,
+                        runSpacing: 8,
                         children: [
                           Text(
                             'Authoritative Emission Factors',
@@ -829,10 +832,18 @@ class _EmissionFactorsTabViewState
                 .watch(enterpriseFactorsControllerProvider)
                 .isSubmitting;
 
-            final screenWidth = MediaQuery.sizeOf(context).width;
+            final screenSize = MediaQuery.sizeOf(context);
+            final screenWidth = screenSize.width;
+            final viewInsets = MediaQuery.viewInsetsOf(context);
+            final maxFormHeight = (screenSize.height - viewInsets.bottom - 220)
+                .clamp(0.0, 600.0)
+                .toDouble();
 
             return AlertDialog(
-              insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 24),
+              insetPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 24,
+              ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -849,171 +860,198 @@ class _EmissionFactorsTabViewState
                 ],
               ),
               content: SizedBox(
-                width: screenWidth < 550 ? double.maxFinite : 500.0,
+                width: screenWidth < 600 ? double.maxFinite : 500.0,
                 child: Form(
                   key: formKey,
-                  child: SingleChildScrollView(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        TextFormField(
-                          decoration: const InputDecoration(
-                            labelText: 'Factor Name (e.g. State Grid Factor)',
-                            border: OutlineInputBorder(),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxHeight: maxFormHeight),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          TextFormField(
+                            decoration: const InputDecoration(
+                              labelText: 'Factor Name (e.g. State Grid Factor)',
+                              border: OutlineInputBorder(),
+                            ),
+                            validator: (v) => (v == null || v.trim().isEmpty)
+                                ? 'Required'
+                                : null,
+                            onSaved: (v) => name = v?.trim() ?? '',
                           ),
-                          validator: (v) => (v == null || v.trim().isEmpty)
-                              ? 'Required'
-                              : null,
-                          onSaved: (v) => name = v?.trim() ?? '',
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: DropdownButtonFormField<String>(
-                                initialValue: category,
-                                decoration: const InputDecoration(
-                                  labelText: 'Category',
-                                  border: OutlineInputBorder(),
-                                ),
-                                items: const [
-                                  DropdownMenuItem(
-                                    value: 'ELECTRICITY',
-                                    child: Text('Electricity'),
+                          const SizedBox(height: 12),
+                          LayoutBuilder(
+                            builder: (context, constraints) {
+                              final fieldWidth = screenWidth < 600
+                                  ? constraints.maxWidth
+                                  : (constraints.maxWidth - 8) / 2;
+                              return Wrap(
+                                spacing: 8,
+                                runSpacing: 12,
+                                children: [
+                                  SizedBox(
+                                    width: fieldWidth,
+                                    child: DropdownButtonFormField<String>(
+                                      initialValue: category,
+                                      decoration: const InputDecoration(
+                                        labelText: 'Category',
+                                        border: OutlineInputBorder(),
+                                      ),
+                                      items: const [
+                                        DropdownMenuItem(
+                                          value: 'ELECTRICITY',
+                                          child: Text('Electricity'),
+                                        ),
+                                        DropdownMenuItem(
+                                          value: 'STATIONARY_FUEL',
+                                          child: Text('Stationary Fuel'),
+                                        ),
+                                        DropdownMenuItem(
+                                          value: 'COMPANY_VEHICLES',
+                                          child: Text('Vehicles'),
+                                        ),
+                                        DropdownMenuItem(
+                                          value: 'REFRIGERANTS',
+                                          child: Text('Refrigerants'),
+                                        ),
+                                        DropdownMenuItem(
+                                          value: 'BUSINESS_TRAVEL',
+                                          child: Text('Travel'),
+                                        ),
+                                        DropdownMenuItem(
+                                          value: 'FREIGHT_TRANSPORTATION',
+                                          child: Text('Freight'),
+                                        ),
+                                      ],
+                                      onChanged: (v) => setDialogState(
+                                        () => category = v ?? 'ELECTRICITY',
+                                      ),
+                                    ),
                                   ),
-                                  DropdownMenuItem(
-                                    value: 'STATIONARY_FUEL',
-                                    child: Text('Stationary Fuel'),
-                                  ),
-                                  DropdownMenuItem(
-                                    value: 'COMPANY_VEHICLES',
-                                    child: Text('Vehicles'),
-                                  ),
-                                  DropdownMenuItem(
-                                    value: 'REFRIGERANTS',
-                                    child: Text('Refrigerants'),
-                                  ),
-                                  DropdownMenuItem(
-                                    value: 'BUSINESS_TRAVEL',
-                                    child: Text('Travel'),
-                                  ),
-                                  DropdownMenuItem(
-                                    value: 'FREIGHT_TRANSPORTATION',
-                                    child: Text('Freight'),
+                                  SizedBox(
+                                    width: fieldWidth,
+                                    child: TextFormField(
+                                      initialValue: geography,
+                                      decoration: const InputDecoration(
+                                        labelText:
+                                            'Geography (e.g. IN, GB, US)',
+                                        border: OutlineInputBorder(),
+                                      ),
+                                      validator: (v) =>
+                                          (v == null || v.trim().isEmpty)
+                                          ? 'Required'
+                                          : null,
+                                      onSaved: (v) => geography =
+                                          v?.trim().toUpperCase() ?? 'IN',
+                                    ),
                                   ),
                                 ],
-                                onChanged: (v) => setDialogState(
-                                  () => category = v ?? 'ELECTRICITY',
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: TextFormField(
-                                initialValue: geography,
-                                decoration: const InputDecoration(
-                                  labelText: 'Geography (e.g. IN, GB, US)',
-                                  border: OutlineInputBorder(),
-                                ),
-                                validator: (v) =>
-                                    (v == null || v.trim().isEmpty)
-                                    ? 'Required'
-                                    : null,
-                                onSaved: (v) =>
-                                    geography = v?.trim().toUpperCase() ?? 'IN',
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        TextFormField(
-                          decoration: const InputDecoration(
-                            labelText:
-                                'Applicable Activity (e.g. Grid Electricity)',
-                            border: OutlineInputBorder(),
+                              );
+                            },
                           ),
-                          validator: (v) => (v == null || v.trim().isEmpty)
-                              ? 'Required'
-                              : null,
-                          onSaved: (v) => applicableActivity = v?.trim() ?? '',
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Expanded(
-                              flex: 3,
-                              child: TextFormField(
-                                decoration: const InputDecoration(
-                                  labelText: 'Factor Value (kg CO2e)',
-                                  border: OutlineInputBorder(),
-                                ),
-                                keyboardType:
-                                    const TextInputType.numberWithOptions(
-                                      decimal: true,
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            decoration: const InputDecoration(
+                              labelText:
+                                  'Applicable Activity (e.g. Grid Electricity)',
+                              border: OutlineInputBorder(),
+                            ),
+                            validator: (v) => (v == null || v.trim().isEmpty)
+                                ? 'Required'
+                                : null,
+                            onSaved: (v) =>
+                                applicableActivity = v?.trim() ?? '',
+                          ),
+                          const SizedBox(height: 12),
+                          LayoutBuilder(
+                            builder: (context, constraints) {
+                              final availableWidth = constraints.maxWidth - 8;
+                              final isNarrow = screenWidth < 600;
+                              return Wrap(
+                                spacing: 8,
+                                runSpacing: 12,
+                                children: [
+                                  SizedBox(
+                                    width: isNarrow
+                                        ? constraints.maxWidth
+                                        : availableWidth * 0.6,
+                                    child: TextFormField(
+                                      decoration: const InputDecoration(
+                                        labelText: 'Factor Value (kg CO2e)',
+                                        border: OutlineInputBorder(),
+                                      ),
+                                      keyboardType:
+                                          const TextInputType.numberWithOptions(
+                                            decimal: true,
+                                          ),
+                                      validator: (v) {
+                                        if (v == null || v.trim().isEmpty)
+                                          return 'Required';
+                                        final n = double.tryParse(v);
+                                        if (n == null || n <= 0)
+                                          return 'Must be > 0';
+                                        return null;
+                                      },
+                                      onSaved: (v) =>
+                                          factorValueStr = v?.trim() ?? '',
                                     ),
-                                validator: (v) {
-                                  if (v == null || v.trim().isEmpty)
-                                    return 'Required';
-                                  final n = double.tryParse(v);
-                                  if (n == null || n <= 0) return 'Must be > 0';
-                                  return null;
-                                },
-                                onSaved: (v) =>
-                                    factorValueStr = v?.trim() ?? '',
-                              ),
+                                  ),
+                                  SizedBox(
+                                    width: isNarrow
+                                        ? constraints.maxWidth
+                                        : availableWidth * 0.4,
+                                    child: TextFormField(
+                                      initialValue: unit,
+                                      decoration: const InputDecoration(
+                                        labelText: 'Activity Unit',
+                                        border: OutlineInputBorder(),
+                                      ),
+                                      validator: (v) =>
+                                          (v == null || v.trim().isEmpty)
+                                          ? 'Required'
+                                          : null,
+                                      onSaved: (v) => unit = v?.trim() ?? '',
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
+                          ),
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            decoration: const InputDecoration(
+                              labelText:
+                                  'Source Organization (e.g. India CEA, DEFRA)',
+                              border: OutlineInputBorder(),
                             ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              flex: 2,
-                              child: TextFormField(
-                                initialValue: unit,
-                                decoration: const InputDecoration(
-                                  labelText: 'Activity Unit',
-                                  border: OutlineInputBorder(),
-                                ),
-                                validator: (v) =>
-                                    (v == null || v.trim().isEmpty)
-                                    ? 'Required'
-                                    : null,
-                                onSaved: (v) => unit = v?.trim() ?? '',
-                              ),
+                            validator: (v) => (v == null || v.trim().isEmpty)
+                                ? 'Required'
+                                : null,
+                            onSaved: (v) => sourceOrg = v?.trim() ?? '',
+                          ),
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            decoration: const InputDecoration(
+                              labelText:
+                                  'Source Reference / Publication Document',
+                              border: OutlineInputBorder(),
                             ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        TextFormField(
-                          decoration: const InputDecoration(
-                            labelText:
-                                'Source Organization (e.g. India CEA, DEFRA)',
-                            border: OutlineInputBorder(),
+                            onSaved: (v) => sourceRef = v?.trim() ?? '',
                           ),
-                          validator: (v) => (v == null || v.trim().isEmpty)
-                              ? 'Required'
-                              : null,
-                          onSaved: (v) => sourceOrg = v?.trim() ?? '',
-                        ),
-                        const SizedBox(height: 12),
-                        TextFormField(
-                          decoration: const InputDecoration(
-                            labelText:
-                                'Source Reference / Publication Document',
-                            border: OutlineInputBorder(),
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            initialValue: '$pubYear',
+                            decoration: const InputDecoration(
+                              labelText: 'Publication Year',
+                              border: OutlineInputBorder(),
+                            ),
+                            keyboardType: TextInputType.number,
+                            onSaved: (v) =>
+                                pubYear = int.tryParse(v ?? '') ?? 2024,
                           ),
-                          onSaved: (v) => sourceRef = v?.trim() ?? '',
-                        ),
-                        const SizedBox(height: 12),
-                        TextFormField(
-                          initialValue: '$pubYear',
-                          decoration: const InputDecoration(
-                            labelText: 'Publication Year',
-                            border: OutlineInputBorder(),
-                          ),
-                          keyboardType: TextInputType.number,
-                          onSaved: (v) =>
-                              pubYear = int.tryParse(v ?? '') ?? 2024,
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -1112,7 +1150,10 @@ class _EmissionFactorsTabViewState
             final screenWidth = MediaQuery.sizeOf(context).width;
 
             return AlertDialog(
-              insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 24),
+              insetPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 24,
+              ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),

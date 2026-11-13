@@ -296,8 +296,8 @@ class _CarbonAccountingTabViewState
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               // Reporting Period Selector (Dynamic from DB activities & ledger)
-              Builder(
-                builder: (context) {
+              LayoutBuilder(
+                builder: (context, constraints) {
                   final Set<String> discoveredPeriods = {'ALL'};
                   for (final a in state.activities) {
                     if (a.reportingPeriod != null &&
@@ -319,6 +319,51 @@ class _CarbonAccountingTabViewState
                       ? state.selectedPeriod
                       : 'ALL';
 
+                  Widget periodDropdown({required bool isExpanded}) {
+                    return DropdownButton<String>(
+                      value: currentVal,
+                      isDense: true,
+                      isExpanded: isExpanded,
+                      underline: const SizedBox(),
+                      items: allPeriodsList.map((p) {
+                        return DropdownMenuItem(
+                          value: p,
+                          child: Text(
+                            p == 'ALL' ? 'All Historical Periods' : p,
+                          ),
+                        );
+                      }).toList(),
+                      onChanged: (val) {
+                        if (val != null) {
+                          ref
+                              .read(
+                                enterpriseAccountingControllerProvider.notifier,
+                              )
+                              .setPeriodFilter(orgId, val);
+                        }
+                      },
+                    );
+                  }
+
+                  if (constraints.maxWidth < 650) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Reporting Period:',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        SizedBox(
+                          width: constraints.maxWidth,
+                          child: periodDropdown(isExpanded: true),
+                        ),
+                      ],
+                    );
+                  }
+
                   return Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -330,74 +375,80 @@ class _CarbonAccountingTabViewState
                         ),
                       ),
                       const SizedBox(width: 8),
-                      DropdownButton<String>(
-                        value: currentVal,
-                        isDense: true,
-                        underline: const SizedBox(),
-                        items: allPeriodsList.map((p) {
-                          return DropdownMenuItem(
-                            value: p,
-                            child: Text(
-                              p == 'ALL' ? 'All Historical Periods' : p,
-                            ),
-                          );
-                        }).toList(),
-                        onChanged: (val) {
-                          if (val != null) {
-                            ref
-                                .read(
-                                  enterpriseAccountingControllerProvider
-                                      .notifier,
-                                )
-                                .setPeriodFilter(orgId, val);
-                          }
-                        },
-                      ),
+                      periodDropdown(isExpanded: false),
                     ],
                   );
                 },
               ),
               // Consolidation Boundary Method
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text(
-                    'Consolidation Boundary:',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  DropdownButton<String>(
-                    value: state.selectedConsolidation,
-                    isDense: true,
-                    underline: const SizedBox(),
-                    items: const [
-                      DropdownMenuItem(
-                        value: 'OPERATIONAL_CONTROL',
-                        child: Text('Operational Control (100%)'),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  Widget consolidationDropdown({required bool isExpanded}) {
+                    return DropdownButton<String>(
+                      value: state.selectedConsolidation,
+                      isDense: true,
+                      isExpanded: isExpanded,
+                      underline: const SizedBox(),
+                      items: const [
+                        DropdownMenuItem(
+                          value: 'OPERATIONAL_CONTROL',
+                          child: Text('Operational Control (100%)'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'FINANCIAL_CONTROL',
+                          child: Text('Financial Control (100%)'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'EQUITY_SHARE',
+                          child: Text('Equity Share (Pro-rata %)'),
+                        ),
+                      ],
+                      onChanged: (val) {
+                        if (val != null) {
+                          ref
+                              .read(
+                                enterpriseAccountingControllerProvider.notifier,
+                              )
+                              .setConsolidationMethod(orgId, val);
+                        }
+                      },
+                    );
+                  }
+
+                  if (constraints.maxWidth < 650) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Consolidation Boundary:',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        SizedBox(
+                          width: constraints.maxWidth,
+                          child: consolidationDropdown(isExpanded: true),
+                        ),
+                      ],
+                    );
+                  }
+
+                  return Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text(
+                        'Consolidation Boundary:',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                      DropdownMenuItem(
-                        value: 'FINANCIAL_CONTROL',
-                        child: Text('Financial Control (100%)'),
-                      ),
-                      DropdownMenuItem(
-                        value: 'EQUITY_SHARE',
-                        child: Text('Equity Share (Pro-rata %)'),
-                      ),
+                      const SizedBox(width: 8),
+                      consolidationDropdown(isExpanded: false),
                     ],
-                    onChanged: (val) {
-                      if (val != null) {
-                        ref
-                            .read(
-                              enterpriseAccountingControllerProvider.notifier,
-                            )
-                            .setConsolidationMethod(orgId, val);
-                      }
-                    },
-                  ),
-                ],
+                  );
+                },
               ),
               // Refresh Button
               IconButton(
@@ -446,13 +497,14 @@ class _CarbonAccountingTabViewState
     return Builder(
       builder: (context) {
         final screenWidth = MediaQuery.sizeOf(context).width;
-        final availableWidth = (screenWidth > 1248 ? 1200.0 : screenWidth - 48).clamp(280.0, 1200.0);
+        final availableWidth = (screenWidth > 1248 ? 1200.0 : screenWidth - 48)
+            .clamp(280.0, 1200.0);
         final cardWidth = (availableWidth - 64) / 5;
         final responsiveWidth = cardWidth > 200
             ? cardWidth
             : (availableWidth < 600
-                ? availableWidth
-                : (availableWidth - 16) / 2);
+                  ? availableWidth
+                  : (availableWidth - 16) / 2);
         return Wrap(
           spacing: 16,
           runSpacing: 16,
@@ -642,14 +694,10 @@ class _CarbonAccountingTabViewState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            spacing: 12,
-            runSpacing: 8,
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final isNarrow = constraints.maxWidth < 650;
+              final titleSection = Row(
                 children: [
                   Container(
                     padding: const EdgeInsets.all(6),
@@ -664,29 +712,32 @@ class _CarbonAccountingTabViewState
                     ),
                   ),
                   const SizedBox(width: 10),
-                  const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Scope 2 Dual-Method Comparison',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: CIColors.textPrimary,
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Scope 2 Dual-Method Comparison',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: CIColors.textPrimary,
+                          ),
                         ),
-                      ),
-                      Text(
-                        'GHG Protocol Dual-Reporting (Location vs Market)',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          color: CIColors.textSecondary,
+                        Text(
+                          'GHG Protocol Dual-Reporting (Location vs Market)',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            color: CIColors.textSecondary,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ],
-              ),
-              Container(
+              );
+
+              final badgeSection = Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,
                   vertical: 4,
@@ -705,18 +756,40 @@ class _CarbonAccountingTabViewState
                       color: Color(0xFF059669),
                     ),
                     const SizedBox(width: 6),
-                    Text(
-                      '${instruments.length} Market Instruments Verified',
-                      style: const TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF047857),
+                    Flexible(
+                      child: Text(
+                        '${instruments.length} Market Instruments Verified',
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF047857),
+                        ),
                       ),
                     ),
                   ],
                 ),
-              ),
-            ],
+              );
+
+              if (isNarrow) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    titleSection,
+                    const SizedBox(height: 10),
+                    badgeSection,
+                  ],
+                );
+              }
+
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(child: titleSection),
+                  const SizedBox(width: 12),
+                  badgeSection,
+                ],
+              );
+            },
           ),
           const SizedBox(height: 16),
           // Alert: Dual Reporting Rule
@@ -980,11 +1053,7 @@ class _CarbonAccountingTabViewState
             if (isNarrow) {
               return Column(
                 mainAxisSize: MainAxisSize.min,
-                children: [
-                  scope1,
-                  const SizedBox(height: 16),
-                  scope2,
-                ],
+                children: [scope1, const SizedBox(height: 16), scope2],
               );
             }
 
@@ -1010,49 +1079,62 @@ class _CarbonAccountingTabViewState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Expanded(
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.category_rounded,
-                          size: 18,
-                          color: Color(0xFF7C3AED),
-                        ),
-                        SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Scope 3: Complete 15 GHG Protocol Value Chain Categories',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: CIColors.textPrimary,
-                            ),
-                            overflow: TextOverflow.ellipsis,
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final title = Row(
+                    children: [
+                      const Icon(
+                        Icons.category_rounded,
+                        size: 18,
+                        color: Color(0xFF7C3AED),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Scope 3: Complete 15 GHG Protocol Value Chain Categories',
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: CIColors.textPrimary,
                           ),
+                          overflow: TextOverflow.ellipsis,
                         ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
+                      ),
+                    ],
+                  );
+                  final total = Text(
                     'Total Scope 3: ${(s?.scope3Tco2e ?? 0.0).toStringAsFixed(3)} tCO2e',
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: Color(0xFF7C3AED),
                     ),
-                  ),
-                ],
+                  );
+
+                  if (constraints.maxWidth < 500) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [title, const SizedBox(height: 6), total],
+                    );
+                  }
+
+                  return Row(
+                    children: [
+                      Expanded(child: title),
+                      const SizedBox(width: 12),
+                      total,
+                    ],
+                  );
+                },
               ),
               const SizedBox(height: 14),
               GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 3,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: MediaQuery.sizeOf(context).width < 600
+                      ? 1
+                      : (MediaQuery.sizeOf(context).width < 1000 ? 2 : 3),
                   mainAxisExtent: 44,
                   crossAxisSpacing: 12,
                   mainAxisSpacing: 8,
@@ -1159,13 +1241,17 @@ class _CarbonAccountingTabViewState
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    entry.key,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: CIColors.textSecondary,
+                  Expanded(
+                    child: Text(
+                      entry.key,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: CIColors.textSecondary,
+                      ),
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
+                  const SizedBox(width: 8),
                   Text(
                     '${entry.value.toStringAsFixed(3)} tCO2e',
                     style: const TextStyle(
@@ -1205,14 +1291,23 @@ class _CarbonAccountingTabViewState
             runSpacing: 8,
             children: [
               ChoiceChip(
-                label: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.receipt_long_rounded, size: 15),
-                    const SizedBox(width: 6),
-                    Text('Canonical Emissions Ledger ()'),
-                  ],
-                ),
+                label: MediaQuery.sizeOf(context).width < 600
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(Icons.receipt_long_rounded, size: 15),
+                          Text('Canonical Emissions Ledger ()'),
+                        ],
+                      )
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.receipt_long_rounded, size: 15),
+                          const SizedBox(width: 6),
+                          Text('Canonical Emissions Ledger ()'),
+                        ],
+                      ),
                 selected: _selectedAccountingSubTab == 0,
                 selectedColor: CIColors.forestBadgeBg,
                 labelStyle: TextStyle(
@@ -1228,14 +1323,23 @@ class _CarbonAccountingTabViewState
                     setState(() => _selectedAccountingSubTab = 0),
               ),
               ChoiceChip(
-                label: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.cloud_done_rounded, size: 15),
-                    const SizedBox(width: 6),
-                    Text('Injected Operational Activities ()'),
-                  ],
-                ),
+                label: MediaQuery.sizeOf(context).width < 600
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(Icons.cloud_done_rounded, size: 15),
+                          Text('Injected Operational Activities ()'),
+                        ],
+                      )
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.cloud_done_rounded, size: 15),
+                          const SizedBox(width: 6),
+                          Text('Injected Operational Activities ()'),
+                        ],
+                      ),
                 selected: _selectedAccountingSubTab == 1,
                 selectedColor: CIColors.forestBadgeBg,
                 labelStyle: TextStyle(
@@ -1259,35 +1363,35 @@ class _CarbonAccountingTabViewState
             _buildInjectedActivitiesTable(state, orgId)
           else ...[
             // Table Toolbar
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Canonical Emissions Ledger',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: CIColors.textPrimary,
-                        ),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final isNarrow = constraints.maxWidth < 700;
+                final titleSection = Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Canonical Emissions Ledger',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: CIColors.textPrimary,
                       ),
-                      Text(
-                        'Immutable ledger of deterministic calculations • ${entries.length} entries matching criteria',
-                        style: const TextStyle(
-                          fontSize: 11.5,
-                          color: CIColors.textSecondary,
-                        ),
-                        overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      'Immutable ledger of deterministic calculations • ${entries.length} entries matching criteria',
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        color: CIColors.textSecondary,
                       ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 12),
-                // Filter controls
-                Row(
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                );
+
+                final filterControls = Wrap(
+                  spacing: 12,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     // Scope Pill Filter
                     Container(
@@ -1353,7 +1457,6 @@ class _CarbonAccountingTabViewState
                         },
                       ),
                     ),
-                    const SizedBox(width: 12),
                     // Active Only Toggle
                     Row(
                       mainAxisSize: MainAxisSize.min,
@@ -1380,8 +1483,28 @@ class _CarbonAccountingTabViewState
                       ],
                     ),
                   ],
-                ),
-              ],
+                );
+
+                if (isNarrow) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      titleSection,
+                      const SizedBox(height: 12),
+                      filterControls,
+                    ],
+                  );
+                }
+
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(child: titleSection),
+                    const SizedBox(width: 12),
+                    filterControls,
+                  ],
+                );
+              },
             ),
             const SizedBox(height: 16),
             // Empty State
@@ -1743,8 +1866,11 @@ class _CarbonAccountingTabViewState
               color: CIColors.forest800.withValues(alpha: 0.15),
             ),
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            runSpacing: 8,
             children: [
               Text(
                 'Showing  injected activity records stored in database ( verified)',
@@ -1947,8 +2073,13 @@ class _CarbonAccountingTabViewState
           else
             Column(
               children: [
-                for (int idx = 0; idx < (runs.length > 5 ? 5 : runs.length); idx++) ...[
-                  if (idx > 0) const Divider(height: 1, color: CIColors.borderLight),
+                for (
+                  int idx = 0;
+                  idx < (runs.length > 5 ? 5 : runs.length);
+                  idx++
+                ) ...[
+                  if (idx > 0)
+                    const Divider(height: 1, color: CIColors.borderLight),
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     child: Row(
@@ -2161,7 +2292,10 @@ class _CarbonAccountingTabViewState
             final screenWidth = MediaQuery.sizeOf(context).width;
 
             return AlertDialog(
-              insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 24),
+              insetPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 24,
+              ),
               title: const Row(
                 children: [
                   Icon(
@@ -2169,9 +2303,7 @@ class _CarbonAccountingTabViewState
                     color: CIColors.forest800,
                   ),
                   SizedBox(width: 10),
-                  Expanded(
-                    child: Text('Run Inventory Calculation'),
-                  ),
+                  Expanded(child: Text('Run Inventory Calculation')),
                 ],
               ),
               content: SizedBox(
@@ -2294,14 +2426,15 @@ class _CarbonAccountingTabViewState
             final screenWidth = MediaQuery.sizeOf(context).width;
 
             return AlertDialog(
-              insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 24),
+              insetPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 24,
+              ),
               title: const Row(
                 children: [
                   Icon(Icons.history_rounded, color: CIColors.forest800),
                   SizedBox(width: 10),
-                  Expanded(
-                    child: Text('Recalculate Reporting Period'),
-                  ),
+                  Expanded(child: Text('Recalculate Reporting Period')),
                 ],
               ),
               content: SizedBox(

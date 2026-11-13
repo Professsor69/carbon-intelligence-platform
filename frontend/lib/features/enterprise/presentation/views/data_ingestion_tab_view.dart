@@ -450,16 +450,21 @@ class _DataIngestionTabViewState extends ConsumerState<DataIngestionTabView> {
                         horizontal: 20,
                         vertical: 16,
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 12,
+                        runSpacing: 10,
                         children: [
-                          Row(
+                          Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 10,
+                            runSpacing: 4,
                             children: [
                               Text(
                                 'Canonical Activity Records',
                                 style: CITypography.h3,
                               ),
-                              const SizedBox(width: 10),
                               Text(
                                 '(${state.activities.length} entries)',
                                 style: CITypography.caption.copyWith(
@@ -957,7 +962,10 @@ class _DataIngestionTabViewState extends ConsumerState<DataIngestionTabView> {
                 .isSubmitting;
 
             return AlertDialog(
-              insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 24),
+              insetPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 24,
+              ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -969,12 +977,17 @@ class _DataIngestionTabViewState extends ConsumerState<DataIngestionTabView> {
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text('Record Manual Activity', style: CITypography.h3),
+                    child: Text(
+                      'Record Manual Activity',
+                      style: CITypography.h3,
+                    ),
                   ),
                 ],
               ),
               content: SizedBox(
-                width: MediaQuery.sizeOf(context).width < 550 ? double.maxFinite : 500.0,
+                width: MediaQuery.sizeOf(context).width < 550
+                    ? double.maxFinite
+                    : 500.0,
                 child: Form(
                   key: formKey,
                   child: SingleChildScrollView(
@@ -1245,10 +1258,15 @@ class _DataIngestionTabViewState extends ConsumerState<DataIngestionTabView> {
             final screenHeight = MediaQuery.sizeOf(context).height;
             final isMobile = screenWidth < 760;
             final dialogWidth = isMobile ? screenWidth * 0.94 : 720.0;
-            final dialogHeight = screenHeight < 680 ? screenHeight * 0.85 : 540.0;
+            final dialogHeight = screenHeight < 680
+                ? screenHeight * 0.85
+                : 540.0;
 
             return AlertDialog(
-              insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 24),
+              insetPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 24,
+              ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -1264,7 +1282,10 @@ class _DataIngestionTabViewState extends ConsumerState<DataIngestionTabView> {
                         ),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: Text('Data Ingestion Wizard', style: CITypography.h3),
+                          child: Text(
+                            'Data Ingestion Wizard',
+                            style: CITypography.h3,
+                          ),
                         ),
                       ],
                     ),
@@ -1430,15 +1451,16 @@ class _DataIngestionTabViewState extends ConsumerState<DataIngestionTabView> {
                                   controller.updateMapping,
                                 ),
                                 const SizedBox(height: 16),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.end,
+                                Wrap(
+                                  alignment: WrapAlignment.end,
+                                  spacing: 8,
+                                  runSpacing: 8,
                                   children: [
                                     OutlinedButton(
                                       onPressed: () =>
                                           setWizardState(() => currentStep = 0),
                                       child: const Text('Back'),
                                     ),
-                                    const SizedBox(width: 8),
                                     ElevatedButton(
                                       key: const Key('btn_validate_mapping'),
                                       onPressed: state.isSubmitting
@@ -1640,15 +1662,16 @@ class _DataIngestionTabViewState extends ConsumerState<DataIngestionTabView> {
                                 const SizedBox(height: 12),
 
                                 // Commit Actions
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.end,
+                                Wrap(
+                                  alignment: WrapAlignment.end,
+                                  spacing: 8,
+                                  runSpacing: 8,
                                   children: [
                                     OutlinedButton(
                                       onPressed: () =>
                                           setWizardState(() => currentStep = 1),
                                       child: const Text('Back to Mapping'),
                                     ),
-                                    const SizedBox(width: 8),
                                     ElevatedButton.icon(
                                       key: const Key('btn_commit_batch'),
                                       onPressed:
@@ -1808,7 +1831,10 @@ class _DataIngestionTabViewState extends ConsumerState<DataIngestionTabView> {
         final screenHeight = MediaQuery.sizeOf(dialogCtx).height;
 
         return AlertDialog(
-          insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 24),
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 24,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),

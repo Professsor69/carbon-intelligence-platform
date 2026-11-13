@@ -700,38 +700,36 @@ class _HotspotDetectionTabViewState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Operational Emissions Heatmap',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF111827),
-                      ),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              const heading = Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Operational Emissions Heatmap',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF111827),
                     ),
-                    SizedBox(height: 2),
-                    Text(
-                      'Visual heat matrix ranked by emission intensity. Click any tile to inspect contributing activities.',
-                      style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  ),
+                  SizedBox(height: 2),
+                  Text(
+                    'Visual heat matrix ranked by emission intensity. Click any tile to inspect contributing activities.',
+                    style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+                  ),
+                ],
+              );
+              final responsiveBadge = Container(
+                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEFF6FF),
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: const Color(0xFFBFDBFE)),
+                  color: Color(0xFFEFF6FF),
+                  borderRadius: BorderRadius.all(Radius.circular(6)),
+                  border: Border.fromBorderSide(
+                    BorderSide(color: Color(0xFFBFDBFE)),
+                  ),
                 ),
-                child: const Text(
+                child: Text(
                   'Desktop & Tablet Responsive',
                   style: TextStyle(
                     fontSize: 10.5,
@@ -739,8 +737,28 @@ class _HotspotDetectionTabViewState
                     color: Color(0xFF1D4ED8),
                   ),
                 ),
-              ),
-            ],
+              );
+
+              if (constraints.maxWidth < 600) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    heading,
+                    const SizedBox(height: 8),
+                    responsiveBadge,
+                  ],
+                );
+              }
+
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Expanded(child: heading),
+                  const SizedBox(width: 8),
+                  responsiveBadge,
+                ],
+              );
+            },
           ),
           const SizedBox(height: 14),
           HeatmapGridWidget(departments: depts),
@@ -792,8 +810,9 @@ class _HotspotDetectionTabViewState
                 ],
               ),
               // Search & Filter
-              Row(
-                mainAxisSize: MainAxisSize.min,
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   SizedBox(
                     width: 180,
@@ -830,7 +849,6 @@ class _HotspotDetectionTabViewState
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
                   DropdownButton<String>(
                     value: state.scopeFilter,
                     underline: const SizedBox(),

@@ -29,8 +29,9 @@ class _SoftwareFootprintTabViewState
   void _loadData() {
     final authState = ref.read(authControllerProvider);
     final user = authState.user;
-    final primaryMembership =
-        user?.memberships.isNotEmpty ?? false ? user!.memberships.first : null;
+    final primaryMembership = user?.memberships.isNotEmpty ?? false
+        ? user!.memberships.first
+        : null;
     final orgId = primaryMembership?.organizationId ?? '';
     if (orgId.isNotEmpty) {
       ref.read(softwareFootprintProvider.notifier).loadData(orgId);
@@ -42,8 +43,9 @@ class _SoftwareFootprintTabViewState
     final state = ref.watch(softwareFootprintProvider);
     final authState = ref.watch(authControllerProvider);
     final user = authState.user;
-    final primaryMembership =
-        user?.memberships.isNotEmpty ?? false ? user!.memberships.first : null;
+    final primaryMembership = user?.memberships.isNotEmpty ?? false
+        ? user!.memberships.first
+        : null;
     final orgId = primaryMembership?.organizationId ?? '';
     final isDesktop = context.isDesktop;
 
@@ -103,7 +105,9 @@ class _SoftwareFootprintTabViewState
                   const Center(
                     child: Padding(
                       padding: EdgeInsets.all(32.0),
-                      child: CircularProgressIndicator(color: CIColors.forest800),
+                      child: CircularProgressIndicator(
+                        color: CIColors.forest800,
+                      ),
                     ),
                   )
                 else ...[
@@ -142,118 +146,123 @@ class _SoftwareFootprintTabViewState
         ? '${state.summary!.lastSyncTimestamp!.hour.toString().padLeft(2, '0')}:${state.summary!.lastSyncTimestamp!.minute.toString().padLeft(2, '0')} UTC'
         : 'Daily active';
 
-    return Row(
-      crossAxisAlignment:
-          isDesktop ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+    final titleSection = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  Text(
-                    'Software Infrastructure Footprint',
-                    style: isDesktop ? CITypography.h1 : CITypography.h2,
-                  ),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFDCFCE7),
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: const Color(0xFF86EFAC)),
-                    ),
-                    child: const Text(
-                      'US-04 ACTIVE',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: CIColors.forest800,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  const Icon(
-                    Icons.schedule_rounded,
-                    size: 14,
-                    color: Color(0xFF6B7280),
-                  ),
-                  const SizedBox(width: 4),
-                  Flexible(
-                    child: Text(
-                      'Daily Background Recalculation Scheduled • Last Sync: $syncTimeStr',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Color(0xFF6B7280),
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 12),
         Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
           spacing: 8,
-          runSpacing: 8,
+          runSpacing: 4,
           children: [
-            OutlinedButton.icon(
-              onPressed: state.isRecalculating
-                  ? null
-                  : () {
-                      if (orgId.isNotEmpty) {
-                        ref
-                            .read(softwareFootprintProvider.notifier)
-                            .recalculateAll(orgId);
-                      }
-                    },
-              icon: state.isRecalculating
-                  ? const SizedBox(
-                      width: 14,
-                      height: 14,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: CIColors.forest800,
-                      ),
-                    )
-                  : const Icon(Icons.sync_rounded, size: 16),
-              label: Text(
-                state.isRecalculating ? 'Recalculating...' : 'Recalculate All',
-                style: const TextStyle(fontSize: 12.5),
-              ),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: CIColors.forest800,
-                side: const BorderSide(color: Color(0xFFD1D5DB)),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              ),
+            Text(
+              'Software Infrastructure Footprint',
+              style: isDesktop ? CITypography.h1 : CITypography.h2,
             ),
-            ElevatedButton.icon(
-              onPressed: () => _openAddResourceModal(context, orgId),
-              icon: const Icon(Icons.add_rounded, size: 16),
-              label: const Text('Add Resource', style: TextStyle(fontSize: 12.5)),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: CIColors.forest800,
-                foregroundColor: Colors.white,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: const Color(0xFFDCFCE7),
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: const Color(0xFF86EFAC)),
+              ),
+              child: const Text(
+                'US-04 ACTIVE',
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  color: CIColors.forest800,
                 ),
               ),
             ),
           ],
         ),
+        const SizedBox(height: 4),
+        Row(
+          children: [
+            const Icon(
+              Icons.schedule_rounded,
+              size: 14,
+              color: Color(0xFF6B7280),
+            ),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                'Daily Background Recalculation Scheduled • Last Sync: $syncTimeStr',
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: Color(0xFF6B7280),
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+
+    final actionButtons = Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        OutlinedButton.icon(
+          onPressed: state.isRecalculating
+              ? null
+              : () {
+                  if (orgId.isNotEmpty) {
+                    ref
+                        .read(softwareFootprintProvider.notifier)
+                        .recalculateAll(orgId);
+                  }
+                },
+          icon: state.isRecalculating
+              ? const SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: CIColors.forest800,
+                  ),
+                )
+              : const Icon(Icons.sync_rounded, size: 16),
+          label: Text(
+            state.isRecalculating ? 'Recalculating...' : 'Recalculate All',
+            style: const TextStyle(fontSize: 12.5),
+          ),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: CIColors.forest800,
+            side: const BorderSide(color: Color(0xFFD1D5DB)),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          ),
+        ),
+        ElevatedButton.icon(
+          onPressed: () => _openAddResourceModal(context, orgId),
+          icon: const Icon(Icons.add_rounded, size: 16),
+          label: const Text('Add Resource', style: TextStyle(fontSize: 12.5)),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: CIColors.forest800,
+            foregroundColor: Colors.white,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(6),
+            ),
+          ),
+        ),
+      ],
+    );
+
+    if (!isDesktop) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [titleSection, const SizedBox(height: 12), actionButtons],
+      );
+    }
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(child: titleSection),
+        const SizedBox(width: 12),
+        actionButtons,
       ],
     );
   }
@@ -293,8 +302,12 @@ class _SoftwareFootprintTabViewState
     MeasurementComparisonModel comp,
   ) {
     final isReduction = comp.deltaAnnualTco2e <= 0;
-    final badgeColor = isReduction ? const Color(0xFF16A34A) : const Color(0xFFDC2626);
-    final badgeBg = isReduction ? const Color(0xFFDCFCE7) : const Color(0xFFFEE2E2);
+    final badgeColor = isReduction
+        ? const Color(0xFF16A34A)
+        : const Color(0xFFDC2626);
+    final badgeBg = isReduction
+        ? const Color(0xFFDCFCE7)
+        : const Color(0xFFFEE2E2);
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -344,7 +357,10 @@ class _SoftwareFootprintTabViewState
                     ),
                     Text(
                       'Impact of updated CPU utilization, RAM, or storage measurements.',
-                      style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280)),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: Color(0xFF6B7280),
+                      ),
                     ),
                   ],
                 ),
@@ -406,11 +422,15 @@ class _SoftwareFootprintTabViewState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label,
-              style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280))),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280)),
+          ),
           const SizedBox(height: 2),
-          Row(
-            mainAxisSize: MainAxisSize.min,
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 6,
+            runSpacing: 4,
             children: [
               Text(
                 beforeStr,
@@ -420,8 +440,11 @@ class _SoftwareFootprintTabViewState
                   color: Color(0xFF9CA3AF),
                 ),
               ),
-              const Icon(Icons.arrow_forward_rounded,
-                  size: 14, color: Color(0xFF6B7280)),
+              const Icon(
+                Icons.arrow_forward_rounded,
+                size: 14,
+                color: Color(0xFF6B7280),
+              ),
               Text(
                 afterStr,
                 style: const TextStyle(
@@ -430,7 +453,6 @@ class _SoftwareFootprintTabViewState
                   color: Color(0xFF111827),
                 ),
               ),
-              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
@@ -458,7 +480,10 @@ class _SoftwareFootprintTabViewState
   }
 
   // ── KPI Metrics Cards ───────────────────────────────────────────────────────
-  Widget _buildKpiMetrics(bool isDesktop, SoftwareFootprintSummaryModel? summary) {
+  Widget _buildKpiMetrics(
+    bool isDesktop,
+    SoftwareFootprintSummaryModel? summary,
+  ) {
     final totalTco2e = summary?.totalAnnualTco2e ?? 0.0;
     final totalDailyKwh = summary?.totalDailyKwh ?? 0.0;
     final computeTco2e = summary?.computeEmissionsTco2e ?? 0.0;
@@ -546,12 +571,14 @@ class _SoftwareFootprintTabViewState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF6B7280),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF6B7280),
+                  ),
                 ),
               ),
               Container(
@@ -593,10 +620,10 @@ class _SoftwareFootprintTabViewState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final isNarrow = constraints.maxWidth < 650;
+              final titleSection = Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: const [
                   Text(
@@ -613,18 +640,38 @@ class _SoftwareFootprintTabViewState
                     style: TextStyle(fontSize: 11.5, color: Color(0xFF6B7280)),
                   ),
                 ],
-              ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
+              );
+
+              final legendSection = Wrap(
+                spacing: 12,
+                runSpacing: 6,
                 children: [
                   _buildLegendIndicator('Compute', const Color(0xFF2563EB)),
-                  const SizedBox(width: 12),
                   _buildLegendIndicator('Memory', const Color(0xFF7C3AED)),
-                  const SizedBox(width: 12),
                   _buildLegendIndicator('Storage', const Color(0xFF10B981)),
                 ],
-              ),
-            ],
+              );
+
+              if (isNarrow) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    titleSection,
+                    const SizedBox(height: 10),
+                    legendSection,
+                  ],
+                );
+              }
+
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(child: titleSection),
+                  const SizedBox(width: 16),
+                  legendSection,
+                ],
+              );
+            },
           ),
           const SizedBox(height: 24),
           if (history.isEmpty)
@@ -677,9 +724,15 @@ class _SoftwareFootprintTabViewState
         crossAxisAlignment: CrossAxisAlignment.end,
         children: points.map((pt) {
           final barHeightFraction = (pt.totalTco2e / maxVal).clamp(0.05, 1.0);
-          final computeFrac = pt.totalTco2e > 0 ? (pt.computeTco2e / pt.totalTco2e) : 0.6;
-          final memFrac = pt.totalTco2e > 0 ? (pt.memoryTco2e / pt.totalTco2e) : 0.25;
-          final storageFrac = pt.totalTco2e > 0 ? (pt.storageTco2e / pt.totalTco2e) : 0.15;
+          final computeFrac = pt.totalTco2e > 0
+              ? (pt.computeTco2e / pt.totalTco2e)
+              : 0.6;
+          final memFrac = pt.totalTco2e > 0
+              ? (pt.memoryTco2e / pt.totalTco2e)
+              : 0.25;
+          final storageFrac = pt.totalTco2e > 0
+              ? (pt.storageTco2e / pt.totalTco2e)
+              : 0.15;
 
           return Expanded(
             child: Padding(
@@ -712,17 +765,23 @@ class _SoftwareFootprintTabViewState
                               // Storage top slice
                               Expanded(
                                 flex: (storageFrac * 100).toInt().clamp(1, 100),
-                                child: Container(color: const Color(0xFF10B981)),
+                                child: Container(
+                                  color: const Color(0xFF10B981),
+                                ),
                               ),
                               // Memory middle slice
                               Expanded(
                                 flex: (memFrac * 100).toInt().clamp(1, 100),
-                                child: Container(color: const Color(0xFF7C3AED)),
+                                child: Container(
+                                  color: const Color(0xFF7C3AED),
+                                ),
                               ),
                               // Compute bottom slice
                               Expanded(
                                 flex: (computeFrac * 100).toInt().clamp(1, 100),
-                                child: Container(color: const Color(0xFF2563EB)),
+                                child: Container(
+                                  color: const Color(0xFF2563EB),
+                                ),
                               ),
                             ],
                           ),
@@ -761,8 +820,11 @@ class _SoftwareFootprintTabViewState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            runSpacing: 8,
             children: [
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -778,19 +840,27 @@ class _SoftwareFootprintTabViewState
                   const SizedBox(height: 2),
                   Text(
                     '${resources.length} active resources being monitored and calculated',
-                    style: const TextStyle(fontSize: 11.5, color: Color(0xFF6B7280)),
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      color: Color(0xFF6B7280),
+                    ),
                   ),
                 ],
               ),
               OutlinedButton.icon(
                 onPressed: () => _openAddResourceModal(context, orgId),
                 icon: const Icon(Icons.add, size: 14),
-                label: const Text('Add Resource', style: TextStyle(fontSize: 12)),
+                label: const Text(
+                  'Add Resource',
+                  style: TextStyle(fontSize: 12),
+                ),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: CIColors.forest800,
                   side: const BorderSide(color: Color(0xFFD1D5DB)),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 8,
+                  ),
                 ),
               ),
             ],
@@ -891,7 +961,10 @@ class _SoftwareFootprintTabViewState
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          _buildBadge(res.cloudProvider, const Color(0xFF1E293B)),
+                          _buildBadge(
+                            res.cloudProvider,
+                            const Color(0xFF1E293B),
+                          ),
                           const SizedBox(width: 6),
                           _buildBadge(res.region, const Color(0xFF475569)),
                           const SizedBox(width: 6),
@@ -954,15 +1027,21 @@ class _SoftwareFootprintTabViewState
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     IconButton(
-                      icon: const Icon(Icons.edit_note_rounded,
-                          color: CIColors.forest800, size: 20),
+                      icon: const Icon(
+                        Icons.edit_note_rounded,
+                        color: CIColors.forest800,
+                        size: 20,
+                      ),
                       tooltip: 'Update Measurements',
                       onPressed: () =>
                           _openUpdateResourceModal(context, orgId, res),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.delete_outline_rounded,
-                          color: Color(0xFFDC2626), size: 18),
+                      icon: const Icon(
+                        Icons.delete_outline_rounded,
+                        color: Color(0xFFDC2626),
+                        size: 18,
+                      ),
                       tooltip: 'Delete Resource',
                       onPressed: () => _confirmDelete(context, orgId, res),
                     ),
@@ -988,15 +1067,21 @@ class _SoftwareFootprintTabViewState
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.edit_note_rounded,
-                          color: CIColors.forest800, size: 18),
+                      icon: const Icon(
+                        Icons.edit_note_rounded,
+                        color: CIColors.forest800,
+                        size: 18,
+                      ),
                       tooltip: 'Update Measurements',
                       onPressed: () =>
                           _openUpdateResourceModal(context, orgId, res),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.delete_outline_rounded,
-                          color: Color(0xFFDC2626), size: 18),
+                      icon: const Icon(
+                        Icons.delete_outline_rounded,
+                        color: Color(0xFFDC2626),
+                        size: 18,
+                      ),
                       tooltip: 'Delete',
                       onPressed: () => _confirmDelete(context, orgId, res),
                     ),
@@ -1016,11 +1101,17 @@ class _SoftwareFootprintTabViewState
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      'CPU: ${res.cpuUtilizationPct.toStringAsFixed(0)}% • RAM: ${res.memoryUtilizationPct.toStringAsFixed(0)}% • ${res.storageGb.toStringAsFixed(0)}GB',
-                      style: const TextStyle(
-                          fontSize: 11, color: Color(0xFF6B7280)),
+                    Expanded(
+                      child: Text(
+                        'CPU: ${res.cpuUtilizationPct.toStringAsFixed(0)}% • RAM: ${res.memoryUtilizationPct.toStringAsFixed(0)}% • ${res.storageGb.toStringAsFixed(0)}GB',
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: Color(0xFF6B7280),
+                        ),
+                      ),
                     ),
+                    const SizedBox(width: 8),
                     Text(
                       '${annualTco2e.toStringAsFixed(3)} tCO2e/yr',
                       style: const TextStyle(
@@ -1108,7 +1199,9 @@ class _SoftwareFootprintTabViewState
       child: Row(
         children: [
           Icon(
-            isError ? Icons.error_outline_rounded : Icons.check_circle_outline_rounded,
+            isError
+                ? Icons.error_outline_rounded
+                : Icons.check_circle_outline_rounded,
             color: isError ? CIColors.error : CIColors.success,
             size: 18,
           ),
@@ -1117,7 +1210,9 @@ class _SoftwareFootprintTabViewState
             child: Text(
               message,
               style: TextStyle(
-                color: isError ? const Color(0xFF991B1B) : const Color(0xFF166534),
+                color: isError
+                    ? const Color(0xFF991B1B)
+                    : const Color(0xFF166534),
                 fontSize: 12.5,
               ),
             ),
@@ -1198,7 +1293,10 @@ class _SoftwareFootprintTabViewState
               Navigator.of(dialogCtx).pop();
             },
             style: ElevatedButton.styleFrom(backgroundColor: CIColors.error),
-            child: const Text('Delete Resource', style: TextStyle(color: Colors.white)),
+            child: const Text(
+              'Delete Resource',
+              style: TextStyle(color: Colors.white),
+            ),
           ),
         ],
       ),
@@ -1213,10 +1311,7 @@ class _AddResourceDialog extends StatefulWidget {
   final String orgId;
   final Future<void> Function(Map<String, dynamic> payload) onSubmit;
 
-  const _AddResourceDialog({
-    required this.orgId,
-    required this.onSubmit,
-  });
+  const _AddResourceDialog({required this.orgId, required this.onSubmit});
 
   @override
   State<_AddResourceDialog> createState() => _AddResourceDialogState();
@@ -1249,12 +1344,23 @@ class _AddResourceDialogState extends State<_AddResourceDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final screenSize = MediaQuery.sizeOf(context);
+    final viewInsets = MediaQuery.viewInsetsOf(context);
+    final maxDialogHeight = screenSize.height - viewInsets.bottom - 48;
+
     return Dialog(
+      insetPadding: EdgeInsets.symmetric(
+        horizontal: 16,
+        vertical: screenSize.width < 600 ? 12 : 24,
+      ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 580, maxHeight: 720),
+        constraints: BoxConstraints(
+          maxWidth: screenSize.width < 612 ? screenSize.width - 32 : 580,
+          maxHeight: maxDialogHeight.clamp(0.0, 720.0).toDouble(),
+        ),
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(screenSize.width < 600 ? 16 : 24),
           child: Form(
             key: _formKey,
             child: Column(
@@ -1263,9 +1369,14 @@ class _AddResourceDialogState extends State<_AddResourceDialog> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'Add Infrastructure Resource',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                    const Expanded(
+                      child: Text(
+                        'Add Infrastructure Resource',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
                     IconButton(
                       icon: const Icon(Icons.close),
@@ -1285,211 +1396,386 @@ class _AddResourceDialogState extends State<_AddResourceDialog> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // Resource Name
-                        const Text('Resource Name', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                        const Text(
+                          'Resource Name',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                         const SizedBox(height: 4),
                         TextFormField(
                           controller: _nameController,
                           decoration: const InputDecoration(
                             hintText: 'e.g. Production Web Application Cluster',
                             border: OutlineInputBorder(),
-                            contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
                           ),
-                          validator: (v) => v == null || v.trim().isEmpty ? 'Name is required' : null,
+                          validator: (v) => v == null || v.trim().isEmpty
+                              ? 'Name is required'
+                              : null,
                         ),
                         const SizedBox(height: 14),
 
                         // Resource Type & Cloud Provider
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text('Resource Type', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                                  const SizedBox(height: 4),
-                                  DropdownButtonFormField<String>(
-                                    value: _resourceType,
-                                    decoration: const InputDecoration(
-                                      border: OutlineInputBorder(),
-                                      contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                                    ),
-                                    items: const [
-                                      DropdownMenuItem(value: 'SERVER', child: Text('Server / VM')),
-                                      DropdownMenuItem(value: 'DATABASE', child: Text('Database')),
-                                      DropdownMenuItem(value: 'STORAGE', child: Text('Storage')),
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final isNarrow = screenSize.width < 600;
+                            final fieldWidth = isNarrow
+                                ? constraints.maxWidth
+                                : (constraints.maxWidth - 12) / 2;
+                            return Wrap(
+                              spacing: 12,
+                              runSpacing: 10,
+                              children: [
+                                SizedBox(
+                                  width: fieldWidth,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      const Text(
+                                        'Resource Type',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      DropdownButtonFormField<String>(
+                                        value: _resourceType,
+                                        decoration: const InputDecoration(
+                                          border: OutlineInputBorder(),
+                                          contentPadding: EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 10,
+                                          ),
+                                        ),
+                                        items: const [
+                                          DropdownMenuItem(
+                                            value: 'SERVER',
+                                            child: Text('Server / VM'),
+                                          ),
+                                          DropdownMenuItem(
+                                            value: 'DATABASE',
+                                            child: Text('Database'),
+                                          ),
+                                          DropdownMenuItem(
+                                            value: 'STORAGE',
+                                            child: Text('Storage'),
+                                          ),
+                                        ],
+                                        onChanged: (v) => setState(
+                                          () => _resourceType = v ?? 'SERVER',
+                                        ),
+                                      ),
                                     ],
-                                    onChanged: (v) => setState(() => _resourceType = v ?? 'SERVER'),
                                   ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text('Cloud Provider', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                                  const SizedBox(height: 4),
-                                  DropdownButtonFormField<String>(
-                                    value: _cloudProvider,
-                                    decoration: const InputDecoration(
-                                      border: OutlineInputBorder(),
-                                      contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                                    ),
-                                    items: const [
-                                      DropdownMenuItem(value: 'AWS', child: Text('AWS (PUE 1.15)')),
-                                      DropdownMenuItem(value: 'GCP', child: Text('Google Cloud (PUE 1.10)')),
-                                      DropdownMenuItem(value: 'AZURE', child: Text('Azure (PUE 1.18)')),
-                                      DropdownMenuItem(value: 'ON_PREMISE', child: Text('On-Premise (PUE 1.55)')),
+                                ),
+                                SizedBox(
+                                  width: fieldWidth,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      const Text(
+                                        'Cloud Provider',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      DropdownButtonFormField<String>(
+                                        value: _cloudProvider,
+                                        decoration: const InputDecoration(
+                                          border: OutlineInputBorder(),
+                                          contentPadding: EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 10,
+                                          ),
+                                        ),
+                                        items: const [
+                                          DropdownMenuItem(
+                                            value: 'AWS',
+                                            child: Text('AWS (PUE 1.15)'),
+                                          ),
+                                          DropdownMenuItem(
+                                            value: 'GCP',
+                                            child: Text(
+                                              'Google Cloud (PUE 1.10)',
+                                            ),
+                                          ),
+                                          DropdownMenuItem(
+                                            value: 'AZURE',
+                                            child: Text('Azure (PUE 1.18)'),
+                                          ),
+                                          DropdownMenuItem(
+                                            value: 'ON_PREMISE',
+                                            child: Text(
+                                              'On-Premise (PUE 1.55)',
+                                            ),
+                                          ),
+                                        ],
+                                        onChanged: (v) => setState(
+                                          () => _cloudProvider = v ?? 'AWS',
+                                        ),
+                                      ),
                                     ],
-                                    onChanged: (v) => setState(() => _cloudProvider = v ?? 'AWS'),
                                   ),
-                                ],
-                              ),
-                            ),
-                          ],
+                                ),
+                              ],
+                            );
+                          },
                         ),
                         const SizedBox(height: 14),
 
                         // Region
-                        const Text('Region', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                        const Text(
+                          'Region',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                         const SizedBox(height: 4),
                         DropdownButtonFormField<String>(
                           value: _region,
                           decoration: const InputDecoration(
                             border: OutlineInputBorder(),
-                            contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
                           ),
                           items: _commonRegions
-                              .map((r) => DropdownMenuItem(value: r, child: Text(r)))
+                              .map(
+                                (r) =>
+                                    DropdownMenuItem(value: r, child: Text(r)),
+                              )
                               .toList(),
-                          onChanged: (v) => setState(() => _region = v ?? 'us-east-1'),
+                          onChanged: (v) =>
+                              setState(() => _region = v ?? 'us-east-1'),
                         ),
                         const SizedBox(height: 16),
 
                         // Hardware specifications: Cores & Memory GB
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text('vCPU Cores: $_cpuCores', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                                  Slider(
-                                    value: _cpuCores.toDouble(),
-                                    min: 1,
-                                    max: 64,
-                                    divisions: 63,
-                                    activeColor: CIColors.forest800,
-                                    onChanged: (v) => setState(() => _cpuCores = v.toInt()),
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final isNarrow = screenSize.width < 600;
+                            final fieldWidth = isNarrow
+                                ? constraints.maxWidth
+                                : (constraints.maxWidth - 12) / 2;
+                            return Wrap(
+                              spacing: 12,
+                              runSpacing: 10,
+                              children: [
+                                SizedBox(
+                                  width: fieldWidth,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'vCPU Cores: $_cpuCores',
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      Slider(
+                                        value: _cpuCores.toDouble(),
+                                        min: 1,
+                                        max: 64,
+                                        divisions: 63,
+                                        activeColor: CIColors.forest800,
+                                        onChanged: (v) => setState(
+                                          () => _cpuCores = v.toInt(),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text('Memory (RAM): ${_memoryGb.toStringAsFixed(0)} GB', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                                  Slider(
-                                    value: _memoryGb,
-                                    min: 2,
-                                    max: 256,
-                                    divisions: 127,
-                                    activeColor: CIColors.forest800,
-                                    onChanged: (v) => setState(() => _memoryGb = v),
+                                ),
+                                SizedBox(
+                                  width: fieldWidth,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Memory (RAM): ${_memoryGb.toStringAsFixed(0)} GB',
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      Slider(
+                                        value: _memoryGb,
+                                        min: 2,
+                                        max: 256,
+                                        divisions: 127,
+                                        activeColor: CIColors.forest800,
+                                        onChanged: (v) =>
+                                            setState(() => _memoryGb = v),
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
-                            ),
-                          ],
+                                ),
+                              ],
+                            );
+                          },
                         ),
                         const SizedBox(height: 10),
 
                         // Operational Measurements: CPU & Memory Utilization
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text('CPU Utilization: ${_cpuUtil.toStringAsFixed(0)}%', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                                  Slider(
-                                    value: _cpuUtil,
-                                    min: 0,
-                                    max: 100,
-                                    divisions: 100,
-                                    activeColor: const Color(0xFF2563EB),
-                                    onChanged: (v) => setState(() => _cpuUtil = v),
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final isNarrow = screenSize.width < 600;
+                            final fieldWidth = isNarrow
+                                ? constraints.maxWidth
+                                : (constraints.maxWidth - 12) / 2;
+                            return Wrap(
+                              spacing: 12,
+                              runSpacing: 10,
+                              children: [
+                                SizedBox(
+                                  width: fieldWidth,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'CPU Utilization: ${_cpuUtil.toStringAsFixed(0)}%',
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      Slider(
+                                        value: _cpuUtil,
+                                        min: 0,
+                                        max: 100,
+                                        divisions: 100,
+                                        activeColor: const Color(0xFF2563EB),
+                                        onChanged: (v) =>
+                                            setState(() => _cpuUtil = v),
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text('Memory Utilization: ${_memoryUtil.toStringAsFixed(0)}%', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                                  Slider(
-                                    value: _memoryUtil,
-                                    min: 0,
-                                    max: 100,
-                                    divisions: 100,
-                                    activeColor: const Color(0xFF7C3AED),
-                                    onChanged: (v) => setState(() => _memoryUtil = v),
+                                ),
+                                SizedBox(
+                                  width: fieldWidth,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Memory Utilization: ${_memoryUtil.toStringAsFixed(0)}%',
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      Slider(
+                                        value: _memoryUtil,
+                                        min: 0,
+                                        max: 100,
+                                        divisions: 100,
+                                        activeColor: const Color(0xFF7C3AED),
+                                        onChanged: (v) =>
+                                            setState(() => _memoryUtil = v),
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
-                            ),
-                          ],
+                                ),
+                              ],
+                            );
+                          },
                         ),
                         const SizedBox(height: 10),
 
                         // Storage Usage
-                        Row(
-                          children: [
-                            Expanded(
-                              flex: 2,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text('Storage Usage: ${_storageGb.toStringAsFixed(0)} GB', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                                  Slider(
-                                    value: _storageGb,
-                                    min: 10,
-                                    max: 5000,
-                                    divisions: 100,
-                                    activeColor: const Color(0xFF059669),
-                                    onChanged: (v) => setState(() => _storageGb = v),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text('Media Type', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                                  const SizedBox(height: 4),
-                                  DropdownButtonFormField<String>(
-                                    value: _storageType,
-                                    decoration: const InputDecoration(
-                                      border: OutlineInputBorder(),
-                                      contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                                    ),
-                                    items: const [
-                                      DropdownMenuItem(value: 'SSD', child: Text('SSD')),
-                                      DropdownMenuItem(value: 'HDD', child: Text('HDD')),
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final isNarrow = screenSize.width < 600;
+                            final fieldWidth = isNarrow
+                                ? constraints.maxWidth
+                                : (constraints.maxWidth - 12) / 2;
+                            return Wrap(
+                              spacing: 12,
+                              runSpacing: 10,
+                              children: [
+                                SizedBox(
+                                  width: fieldWidth,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Storage Usage: ${_storageGb.toStringAsFixed(0)} GB',
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      Slider(
+                                        value: _storageGb,
+                                        min: 10,
+                                        max: 5000,
+                                        divisions: 100,
+                                        activeColor: const Color(0xFF059669),
+                                        onChanged: (v) =>
+                                            setState(() => _storageGb = v),
+                                      ),
                                     ],
-                                    onChanged: (v) => setState(() => _storageType = v ?? 'SSD'),
                                   ),
-                                ],
-                              ),
-                            ),
-                          ],
+                                ),
+                                SizedBox(
+                                  width: fieldWidth,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      const Text(
+                                        'Media Type',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      DropdownButtonFormField<String>(
+                                        value: _storageType,
+                                        decoration: const InputDecoration(
+                                          border: OutlineInputBorder(),
+                                          contentPadding: EdgeInsets.symmetric(
+                                            horizontal: 10,
+                                            vertical: 8,
+                                          ),
+                                        ),
+                                        items: const [
+                                          DropdownMenuItem(
+                                            value: 'SSD',
+                                            child: Text('SSD'),
+                                          ),
+                                          DropdownMenuItem(
+                                            value: 'HDD',
+                                            child: Text('HDD'),
+                                          ),
+                                        ],
+                                        onChanged: (v) => setState(
+                                          () => _storageType = v ?? 'SSD',
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
                         ),
                       ],
                     ),
@@ -1522,19 +1808,26 @@ class _AddResourceDialogState extends State<_AddResourceDialog> {
                                   'storage_gb': _storageGb,
                                   'storage_type': _storageType,
                                 });
-                                if (mounted) setState(() => _isSubmitting = false);
+                                if (mounted)
+                                  setState(() => _isSubmitting = false);
                               }
                             },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: CIColors.forest800,
                         foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
                       ),
                       child: _isSubmitting
                           ? const SizedBox(
                               width: 16,
                               height: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
                             )
                           : const Text('Save Resource & Calculate'),
                     ),
@@ -1556,10 +1849,7 @@ class _UpdateResourceDialog extends StatefulWidget {
   final SoftwareResourceModel resource;
   final Future<void> Function(Map<String, dynamic> payload) onSubmit;
 
-  const _UpdateResourceDialog({
-    required this.resource,
-    required this.onSubmit,
-  });
+  const _UpdateResourceDialog({required this.resource, required this.onSubmit});
 
   @override
   State<_UpdateResourceDialog> createState() => _UpdateResourceDialogState();
@@ -1586,6 +1876,7 @@ class _UpdateResourceDialogState extends State<_UpdateResourceDialog> {
     final oldDisk = widget.resource.storageGb;
 
     return Dialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 500),
@@ -1601,7 +1892,10 @@ class _UpdateResourceDialogState extends State<_UpdateResourceDialog> {
                   Expanded(
                     child: Text(
                       'Update Measurements: ${widget.resource.name}',
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   IconButton(
@@ -1621,10 +1915,17 @@ class _UpdateResourceDialogState extends State<_UpdateResourceDialog> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('CPU Utilization', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                  const Text(
+                    'CPU Utilization',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                  ),
                   Text(
                     '${oldCpu.toStringAsFixed(0)}%  ➔  ${_cpuUtil.toStringAsFixed(0)}%',
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF2563EB)),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF2563EB),
+                    ),
                   ),
                 ],
               ),
@@ -1642,10 +1943,17 @@ class _UpdateResourceDialogState extends State<_UpdateResourceDialog> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Memory Utilization', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                  const Text(
+                    'Memory Utilization',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                  ),
                   Text(
                     '${oldMem.toStringAsFixed(0)}%  ➔  ${_memUtil.toStringAsFixed(0)}%',
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF7C3AED)),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF7C3AED),
+                    ),
                   ),
                 ],
               ),
@@ -1663,10 +1971,17 @@ class _UpdateResourceDialogState extends State<_UpdateResourceDialog> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Storage Usage', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                  const Text(
+                    'Storage Usage',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                  ),
                   Text(
                     '${oldDisk.toStringAsFixed(0)} GB  ➔  ${_storageGb.toStringAsFixed(0)} GB',
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF059669)),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF059669),
+                    ),
                   ),
                 ],
               ),
@@ -1708,7 +2023,10 @@ class _UpdateResourceDialogState extends State<_UpdateResourceDialog> {
                         ? const SizedBox(
                             width: 16,
                             height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
                           )
                         : const Text('Recalculate & Compare'),
                   ),
@@ -1721,4 +2039,3 @@ class _UpdateResourceDialogState extends State<_UpdateResourceDialog> {
     );
   }
 }
-

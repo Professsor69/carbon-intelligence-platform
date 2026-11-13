@@ -49,53 +49,53 @@ class _ScenariosTabViewState extends ConsumerState<ScenariosTabView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-                  // ── 1. Header Banner & Actions ─────────────────────────────
-                  _buildHeader(context, controller, state),
-                  const SizedBox(height: 18),
+              // ── 1. Header Banner & Actions ─────────────────────────────
+              _buildHeader(context, controller, state),
+              const SizedBox(height: 18),
 
-                  // ── 2. Preset Pathway Selector (FR-06-06) ───────────────────
-                  _buildPresetSelector(controller, state),
-                  const SizedBox(height: 20),
+              // ── 2. Preset Pathway Selector (FR-06-06) ───────────────────
+              _buildPresetSelector(controller, state),
+              const SizedBox(height: 20),
 
-                  // ── 3. Sandbox Guarantee Banner (AC-06-05 / FR-06-07) ───────
-                  _buildSandboxNotice(),
-                  const SizedBox(height: 20),
+              // ── 3. Sandbox Guarantee Banner (AC-06-05 / FR-06-07) ───────
+              _buildSandboxNotice(),
+              const SizedBox(height: 20),
 
-                  // ── 4. Main Grid: Controls + Impact Projections ────────────
-                  if (isDesktop)
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Left Column: 11 Lifestyle Levers
-                        Expanded(
-                          flex: 6,
-                          child: _buildLifestyleLevers(controller, state),
-                        ),
-                        const SizedBox(width: 24),
-                        // Right Column: Dynamic Projections & Financial Impact
-                        Expanded(
-                          flex: 5,
-                          child: result != null
-                              ? _buildImpactSummary(result, state)
-                              : _buildLoadingResult(),
-                        ),
-                      ],
-                    )
-                  else
-                    Column(
-                      children: [
-                        if (result != null) ...[
-                          _buildImpactSummary(result, state),
-                          const SizedBox(height: 24),
-                        ],
-                        _buildLifestyleLevers(controller, state),
-                      ],
+              // ── 4. Main Grid: Controls + Impact Projections ────────────
+              if (isDesktop)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Left Column: 11 Lifestyle Levers
+                    Expanded(
+                      flex: 6,
+                      child: _buildLifestyleLevers(controller, state),
                     ),
-                ],
-              ),
-            ),
+                    const SizedBox(width: 24),
+                    // Right Column: Dynamic Projections & Financial Impact
+                    Expanded(
+                      flex: 5,
+                      child: result != null
+                          ? _buildImpactSummary(result, state)
+                          : _buildLoadingResult(),
+                    ),
+                  ],
+                )
+              else
+                Column(
+                  children: [
+                    if (result != null) ...[
+                      _buildImpactSummary(result, state),
+                      const SizedBox(height: 24),
+                    ],
+                    _buildLifestyleLevers(controller, state),
+                  ],
+                ),
+            ],
           ),
-        );
+        ),
+      ),
+    );
   }
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -135,7 +135,9 @@ class _ScenariosTabViewState extends ConsumerState<ScenariosTabView> {
                   child: Text(
                     'What-If Scenario Simulation',
                     style: TextStyle(
-                      fontSize: MediaQuery.sizeOf(context).width < 500 ? 20 : 26,
+                      fontSize: MediaQuery.sizeOf(context).width < 500
+                          ? 20
+                          : 26,
                       fontWeight: FontWeight.w800,
                       color: const Color(0xFF111827),
                       letterSpacing: -0.5,
@@ -557,10 +559,12 @@ class _ScenariosTabViewState extends ConsumerState<ScenariosTabView> {
                   if (isNarrow) {
                     return Column(
                       children: boxes
-                          .map((b) => Padding(
-                                padding: const EdgeInsets.only(bottom: 8),
-                                child: SizedBox(width: double.infinity, child: b),
-                              ))
+                          .map(
+                            (b) => Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: SizedBox(width: double.infinity, child: b),
+                            ),
+                          )
                           .toList(),
                     );
                   }
@@ -832,12 +836,15 @@ class _ScenariosTabViewState extends ConsumerState<ScenariosTabView> {
                 child: Icon(icon, size: 16, color: color),
               ),
               const SizedBox(width: 10),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF111827),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF111827),
+                  ),
+                  softWrap: true,
                 ),
               ),
             ],
@@ -918,48 +925,70 @@ class _ScenariosTabViewState extends ConsumerState<ScenariosTabView> {
     required List<String> options,
     required ValueChanged<String> onChanged,
   }) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
+    Widget dropdownContainer({required bool isExpanded}) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF9FAFB),
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: const Color(0xFFD1D5DB)),
+        ),
+        child: DropdownButtonHideUnderline(
+          child: DropdownButton<String>(
+            value: options.contains(value.toLowerCase())
+                ? value.toLowerCase()
+                : options.first,
+            isDense: true,
+            isExpanded: isExpanded,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF111827),
+            ),
+            items: options.map((opt) {
+              return DropdownMenuItem(
+                value: opt,
+                child: Text(opt.toUpperCase()),
+              );
+            }).toList(),
+            onChanged: (newVal) {
+              if (newVal != null) onChanged(newVal);
+            },
+          ),
+        ),
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final labelWidget = Text(
           label,
           style: const TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
             color: Color(0xFF374151),
           ),
-        ),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF9FAFB),
-            borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: const Color(0xFFD1D5DB)),
-          ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<String>(
-              value: options.contains(value.toLowerCase())
-                  ? value.toLowerCase()
-                  : options.first,
-              isDense: true,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF111827),
+        );
+
+        if (constraints.maxWidth < 420) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              labelWidget,
+              const SizedBox(height: 6),
+              SizedBox(
+                width: constraints.maxWidth,
+                child: dropdownContainer(isExpanded: true),
               ),
-              items: options.map((opt) {
-                return DropdownMenuItem(
-                  value: opt,
-                  child: Text(opt.toUpperCase()),
-                );
-              }).toList(),
-              onChanged: (newVal) {
-                if (newVal != null) onChanged(newVal);
-              },
-            ),
-          ),
-        ),
-      ],
+            ],
+          );
+        }
+
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [labelWidget, dropdownContainer(isExpanded: false)],
+        );
+      },
     );
   }
 
@@ -1223,7 +1252,9 @@ class _ScenariosTabViewState extends ConsumerState<ScenariosTabView> {
                       },
                       children: [
                         TableRow(
-                          decoration: const BoxDecoration(color: Color(0xFFF9FAFB)),
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFF9FAFB),
+                          ),
                           children: const [
                             Padding(
                               padding: EdgeInsets.all(8),

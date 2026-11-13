@@ -54,73 +54,76 @@ class _InsightsTabViewState extends ConsumerState<InsightsTabView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-                  // ── 1. Header Banner & Record Action ───────────────────────
-                  _buildHeader(context, initiativesController),
-                  const SizedBox(height: 20),
+              // ── 1. Header Banner & Record Action ───────────────────────
+              _buildHeader(context, initiativesController),
+              const SizedBox(height: 20),
 
-                  // ── 2. Summary KPI Ribbon ──────────────────────────────────
-                  _buildSummaryRibbon(initiatives),
-                  const SizedBox(height: 24),
+              // ── 2. Summary KPI Ribbon ──────────────────────────────────
+              _buildSummaryRibbon(initiatives),
+              const SizedBox(height: 24),
 
-                  // ── 3. Initiatives List (AC-10-04, FR-10-08) ───────────────
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Active Reduction Initiatives',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF111827),
-                        ),
-                      ),
-                      Text(
-                        '${initiatives.length} initiatives tracked',
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          color: CIColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-
-                  if (initiativesState.isLoading)
-                    const Center(
-                      child: Padding(
-                        padding: EdgeInsets.all(32),
-                        child: Text(
-                          'Loading reduction initiatives...',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: CIColors.textSecondary,
-                          ),
-                        ),
-                      ),
-                    )
-                  else if (initiatives.isEmpty)
-                    _buildEmptyState(context, initiativesController)
-                  else
-                    ...initiatives.map(
-                      (init) => Padding(
-                        padding: const EdgeInsets.only(bottom: 14),
-                        child: _buildInitiativeCard(
-                          context,
-                          init,
-                          initiativesController,
-                        ),
-                      ),
+              // ── 3. Initiatives List (AC-10-04, FR-10-08) ───────────────
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 12,
+                runSpacing: 8,
+                children: [
+                  const Text(
+                    'Active Reduction Initiatives',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF111827),
                     ),
-
-                  const SizedBox(height: 24),
-
-                  // ── 4. Decarbonization Hotspots & AI Linkage (US-07 & US-10)
-                  _buildHotspotsAndIntegrationCard(context),
+                  ),
+                  Text(
+                    '${initiatives.length} initiatives tracked',
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      color: CIColors.textSecondary,
+                    ),
+                  ),
                 ],
               ),
-            ),
+              const SizedBox(height: 12),
+
+              if (initiativesState.isLoading)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(32),
+                    child: Text(
+                      'Loading reduction initiatives...',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: CIColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                )
+              else if (initiatives.isEmpty)
+                _buildEmptyState(context, initiativesController)
+              else
+                ...initiatives.map(
+                  (init) => Padding(
+                    padding: const EdgeInsets.only(bottom: 14),
+                    child: _buildInitiativeCard(
+                      context,
+                      init,
+                      initiativesController,
+                    ),
+                  ),
+                ),
+
+              const SizedBox(height: 24),
+
+              // ── 4. Decarbonization Hotspots & AI Linkage (US-07 & US-10)
+              _buildHotspotsAndIntegrationCard(context),
+            ],
           ),
-        );
+        ),
+      ),
+    );
   }
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -159,7 +162,9 @@ class _InsightsTabViewState extends ConsumerState<InsightsTabView> {
                   child: Text(
                     'Reduction Attribution Tracking',
                     style: TextStyle(
-                      fontSize: MediaQuery.sizeOf(context).width < 500 ? 19 : 24,
+                      fontSize: MediaQuery.sizeOf(context).width < 500
+                          ? 19
+                          : 24,
                       fontWeight: FontWeight.w800,
                       color: const Color(0xFF111827),
                       letterSpacing: -0.5,
@@ -327,8 +332,9 @@ class _InsightsTabViewState extends ConsumerState<InsightsTabView> {
                   border: Border.all(color: const Color(0xFFA7F3D0)),
                 ),
                 child: Column(
-                  crossAxisAlignment:
-                      isNarrow ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+                  crossAxisAlignment: isNarrow
+                      ? CrossAxisAlignment.start
+                      : CrossAxisAlignment.end,
                   children: [
                     Text(
                       '−${init.estimatedDailySavingKg?.toStringAsFixed(1) ?? '0.0'} kg/day',
@@ -372,10 +378,7 @@ class _InsightsTabViewState extends ConsumerState<InsightsTabView> {
                     ),
                     Text(
                       '< 7 days post-start (AC-10-06)',
-                      style: TextStyle(
-                        fontSize: 10,
-                        color: Color(0xFF92400E),
-                      ),
+                      style: TextStyle(fontSize: 10, color: Color(0xFF92400E)),
                     ),
                   ],
                 ),
@@ -411,7 +414,11 @@ class _InsightsTabViewState extends ConsumerState<InsightsTabView> {
                       color: init.categoryColor.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Icon(Icons.bolt, color: init.categoryColor, size: 20),
+                    child: Icon(
+                      Icons.bolt,
+                      color: init.categoryColor,
+                      size: 20,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -468,7 +475,9 @@ class _InsightsTabViewState extends ConsumerState<InsightsTabView> {
                               decoration: BoxDecoration(
                                 color: const Color(0xFFF0FDF4),
                                 borderRadius: BorderRadius.circular(4),
-                                border: Border.all(color: const Color(0xFFBBF7D0)),
+                                border: Border.all(
+                                  color: const Color(0xFFBBF7D0),
+                                ),
                               ),
                               child: Text(
                                 'Target: −${init.targetReductionPercentage.toStringAsFixed(0)}%',
@@ -517,7 +526,9 @@ class _InsightsTabViewState extends ConsumerState<InsightsTabView> {
                   ElevatedButton.icon(
                     onPressed: () async {
                       await controller.loadAttributionReport(init.id);
-                      final state = ref.read(personalInitiativesControllerProvider);
+                      final state = ref.read(
+                        personalInitiativesControllerProvider,
+                      );
                       if (state.selectedReport != null && context.mounted) {
                         InitiativeAttributionDialog.show(
                           context,
@@ -528,7 +539,10 @@ class _InsightsTabViewState extends ConsumerState<InsightsTabView> {
                     icon: const Icon(Icons.analytics_outlined, size: 14),
                     label: const Text(
                       'View Attribution Report & Trend (US-10-P)',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF0F291E),
@@ -565,7 +579,9 @@ class _InsightsTabViewState extends ConsumerState<InsightsTabView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 10,
             children: [
               Container(
                 padding: const EdgeInsets.all(6),
@@ -649,19 +665,9 @@ class _InsightsTabViewState extends ConsumerState<InsightsTabView> {
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: const Color(0xFFE5E7EB)),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 12,
-              color: Color(0xFF374151),
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          const SizedBox(width: 10),
-          InkWell(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final adoptButton = InkWell(
             onTap: onAdopt,
             borderRadius: BorderRadius.circular(4),
             child: Container(
@@ -679,8 +685,32 @@ class _InsightsTabViewState extends ConsumerState<InsightsTabView> {
                 ),
               ),
             ),
-          ),
-        ],
+          );
+          final opportunityText = Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              color: Color(0xFF374151),
+              fontWeight: FontWeight.w500,
+            ),
+          );
+
+          if (constraints.maxWidth < 500) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                opportunityText,
+                const SizedBox(height: 8),
+                Align(alignment: Alignment.centerRight, child: adoptButton),
+              ],
+            );
+          }
+
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [opportunityText, const SizedBox(width: 10), adoptButton],
+          );
+        },
       ),
     );
   }

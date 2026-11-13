@@ -445,6 +445,7 @@ class _DualAxisPainter extends CustomPainter {
       canvas.drawRRect(rrect, barPaint);
 
       // Month Label on X-axis
+      if (colWidth < 28 && i.isOdd && i != data.length - 1) continue;
       final monthPainter = TextPainter(
         text: TextSpan(
           text: point.monthLabel,

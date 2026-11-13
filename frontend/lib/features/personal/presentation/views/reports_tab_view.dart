@@ -68,7 +68,8 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
       'findings': [
         {
           'type': 'success',
-          'text': 'HQ electricity usage fell by 18.7% due to smart climate control.',
+          'text':
+              'HQ electricity usage fell by 18.7% due to smart climate control.',
         },
         {
           'type': 'success',
@@ -76,7 +77,8 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
         },
         {
           'type': 'warning',
-          'text': 'Value chain logistics (Scope 3) remains highly reliant on outsourced freight.',
+          'text':
+              'Value chain logistics (Scope 3) remains highly reliant on outsourced freight.',
         },
       ],
     },
@@ -103,7 +105,8 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
         },
         {
           'type': 'warning',
-          'text': 'Supplier decarbonisation engagement requires faster rollout.',
+          'text':
+              'Supplier decarbonisation engagement requires faster rollout.',
         },
       ],
     },
@@ -147,88 +150,96 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-                  // ── Header Row ─────────────────────────────────────────────
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 12,
-                    runSpacing: 10,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
-                          Text(
-                            'Reports',
-                            style: TextStyle(
-                              fontSize: 26,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF111827),
-                              letterSpacing: -0.5,
-                            ),
-                          ),
-                          SizedBox(height: 4),
-                          Text(
-                            'Generate, manage, and share compliance reports',
-                            style: TextStyle(fontSize: 13.5, color: Color(0xFF6B7280)),
-                          ),
-                        ],
+              // ── Header Row ─────────────────────────────────────────────
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 12,
+                runSpacing: 10,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: const [
+                      Text(
+                        'Reports',
+                        style: TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF111827),
+                          letterSpacing: -0.5,
+                        ),
                       ),
-                      ElevatedButton.icon(
-                        onPressed: _openGenerateDialog,
-                        icon: const Icon(Icons.add, size: 16),
-                        label: const Text('Generate Report', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF132A1C),
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                      SizedBox(height: 4),
+                      Text(
+                        'Generate, manage, and share compliance reports',
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          color: Color(0xFF6B7280),
                         ),
                       ),
                     ],
                   ),
-
-                  const SizedBox(height: 20),
-
-                  // If empty state
-                  if (_reports.isEmpty) ...[
-                    _buildEmptyStateCard(context),
-                  ] else ...[
-                    // ── Search & Filter Action Bar ───────────────────────────
-                    _buildActionBar(),
-
-                    const SizedBox(height: 20),
-
-                    // ── Main Content (List + Preview) ────────────────────────
-                    if (isDesktop)
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            flex: 6,
-                            child: _buildReportList(),
-                          ),
-                          const SizedBox(width: 20),
-                          Expanded(
-                            flex: 4,
-                            child: _buildSelectedReportPreview(),
-                          ),
-                        ],
-                      )
-                    else
-                      Column(
-                        children: [
-                          _buildSelectedReportPreview(),
-                          const SizedBox(height: 20),
-                          _buildReportList(),
-                        ],
+                  ElevatedButton.icon(
+                    onPressed: _openGenerateDialog,
+                    icon: const Icon(Icons.add, size: 16),
+                    label: const Text(
+                      'Generate Report',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
                       ),
-                  ],
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF132A1C),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    ),
+                  ),
                 ],
               ),
-            ),
+
+              const SizedBox(height: 20),
+
+              // If empty state
+              if (_reports.isEmpty) ...[
+                _buildEmptyStateCard(context),
+              ] else ...[
+                // ── Search & Filter Action Bar ───────────────────────────
+                _buildActionBar(),
+
+                const SizedBox(height: 20),
+
+                // ── Main Content (List + Preview) ────────────────────────
+                if (isDesktop)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(flex: 6, child: _buildReportList()),
+                      const SizedBox(width: 20),
+                      Expanded(flex: 4, child: _buildSelectedReportPreview()),
+                    ],
+                  )
+                else
+                  Column(
+                    children: [
+                      _buildSelectedReportPreview(),
+                      const SizedBox(height: 20),
+                      _buildReportList(),
+                    ],
+                  ),
+              ],
+            ],
           ),
-        );
+        ),
+      ),
+    );
   }
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -252,7 +263,11 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
               color: Color(0xFFF3F4F6),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.description_outlined, size: 28, color: Color(0xFF6B7280)),
+            child: const Icon(
+              Icons.description_outlined,
+              size: 28,
+              color: Color(0xFF6B7280),
+            ),
           ),
           const SizedBox(height: 16),
           const Text(
@@ -286,7 +301,9 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
               foregroundColor: Colors.white,
               elevation: 0,
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(6),
+              ),
             ),
           ),
         ],
@@ -308,9 +325,19 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
             onChanged: (val) => setState(() => _searchQuery = val),
             decoration: InputDecoration(
               hintText: 'Search reports...',
-              hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF9CA3AF)),
-              prefixIcon: const Icon(Icons.search, size: 18, color: Color(0xFF9CA3AF)),
-              contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 12),
+              hintStyle: const TextStyle(
+                fontSize: 13,
+                color: Color(0xFF9CA3AF),
+              ),
+              prefixIcon: const Icon(
+                Icons.search,
+                size: 18,
+                color: Color(0xFF9CA3AF),
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                vertical: 0,
+                horizontal: 12,
+              ),
               filled: true,
               fillColor: const Color(0xFFF9FAFB),
               border: OutlineInputBorder(
@@ -341,16 +368,30 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
               value: _selectedType,
-              icon: const Icon(Icons.keyboard_arrow_down, size: 16, color: Color(0xFF6B7280)),
-              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF374151)),
+              icon: const Icon(
+                Icons.keyboard_arrow_down,
+                size: 16,
+                color: Color(0xFF6B7280),
+              ),
+              style: const TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF374151),
+              ),
               onChanged: (val) {
                 if (val != null) setState(() => _selectedType = val);
               },
               items: const [
-                DropdownMenuItem(value: 'All Types', child: Text('Type: All Types')),
+                DropdownMenuItem(
+                  value: 'All Types',
+                  child: Text('Type: All Types'),
+                ),
                 DropdownMenuItem(value: 'Annual', child: Text('Type: Annual')),
                 DropdownMenuItem(value: 'Custom', child: Text('Type: Custom')),
-                DropdownMenuItem(value: 'Quarterly', child: Text('Type: Quarterly')),
+                DropdownMenuItem(
+                  value: 'Quarterly',
+                  child: Text('Type: Quarterly'),
+                ),
               ],
             ),
           ),
@@ -361,13 +402,19 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
           icon: const Icon(Icons.add, size: 16, color: Colors.white),
           label: const Text(
             'Generate New Report',
-            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Colors.white),
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: Colors.white,
+            ),
           ),
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF10B981), // Emerald green
             elevation: 0,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(6),
+            ),
           ),
         );
 
@@ -389,10 +436,7 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
                       runSpacing: 10,
                       alignment: WrapAlignment.spaceBetween,
                       crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        typeFilter,
-                        generateButton,
-                      ],
+                      children: [typeFilter, generateButton],
                     ),
                   ],
                 )
@@ -415,9 +459,12 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildReportList() {
     final filtered = _reports.where((r) {
-      if (_selectedType != 'All Types' && r['category'] != _selectedType) return false;
+      if (_selectedType != 'All Types' && r['category'] != _selectedType)
+        return false;
       if (_searchQuery.isNotEmpty &&
-          !r['title'].toString().toLowerCase().contains(_searchQuery.toLowerCase())) {
+          !r['title'].toString().toLowerCase().contains(
+            _searchQuery.toLowerCase(),
+          )) {
         return false;
       }
       return true;
@@ -439,7 +486,9 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
-                  color: isSelected ? const Color(0xFF132A1C) : const Color(0xFFE5E7EB),
+                  color: isSelected
+                      ? const Color(0xFF132A1C)
+                      : const Color(0xFFE5E7EB),
                   width: isSelected ? 1.5 : 1,
                 ),
                 boxShadow: [
@@ -454,14 +503,20 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Badges & Date Row
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    runSpacing: 6,
                     children: [
                       Wrap(
                         spacing: 8,
                         children: [
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: r['categoryBg'] as Color,
                               borderRadius: BorderRadius.circular(4),
@@ -476,7 +531,10 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
                             ),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: r['statusBg'] as Color,
                               borderRadius: BorderRadius.circular(4),
@@ -494,7 +552,10 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
                       ),
                       Text(
                         r['date'] as String,
-                        style: const TextStyle(fontSize: 11.5, color: Color(0xFF6B7280)),
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          color: Color(0xFF6B7280),
+                        ),
                       ),
                     ],
                   ),
@@ -514,7 +575,10 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
                   // Description
                   Text(
                     r['description'] as String,
-                    style: const TextStyle(fontSize: 12.5, color: Color(0xFF6B7280)),
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      color: Color(0xFF6B7280),
+                    ),
                   ),
                   const SizedBox(height: 14),
 
@@ -522,17 +586,25 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
+                      Wrap(
+                        spacing: 4,
+                        runSpacing: 4,
                         children: [
                           InkWell(
                             onTap: () {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('Viewing ${r['title']}...')),
+                                SnackBar(
+                                  content: Text('Viewing ${r['title']}...'),
+                                ),
                               );
                             },
                             child: Row(
                               children: const [
-                                Icon(Icons.visibility_outlined, size: 14, color: Color(0xFF374151)),
+                                Icon(
+                                  Icons.visibility_outlined,
+                                  size: 14,
+                                  color: Color(0xFF374151),
+                                ),
                                 SizedBox(width: 4),
                                 Text(
                                   'View',
@@ -550,7 +622,11 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
                             onTap: () => _downloadReport(r),
                             child: Row(
                               children: const [
-                                Icon(Icons.download_outlined, size: 14, color: Color(0xFF374151)),
+                                Icon(
+                                  Icons.download_outlined,
+                                  size: 14,
+                                  color: Color(0xFF374151),
+                                ),
                                 SizedBox(width: 4),
                                 Text(
                                   'Download',
@@ -568,10 +644,16 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
                       IconButton(
                         onPressed: () {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Share link copied to clipboard.')),
+                            const SnackBar(
+                              content: Text('Share link copied to clipboard.'),
+                            ),
                           );
                         },
-                        icon: const Icon(Icons.share_outlined, size: 16, color: Color(0xFF6B7280)),
+                        icon: const Icon(
+                          Icons.share_outlined,
+                          size: 16,
+                          color: Color(0xFF6B7280),
+                        ),
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
                       ),
@@ -627,11 +709,16 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
           const SizedBox(height: 3),
 
           // Subtitle + Verified
-          Row(
+          Wrap(
+            spacing: 4,
+            runSpacing: 4,
             children: [
               Text(
                 'Generated ${r['date']} • ',
-                style: const TextStyle(fontSize: 11.5, color: Color(0xFF6B7280)),
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  color: Color(0xFF6B7280),
+                ),
               ),
               const Text(
                 'Verified',
@@ -661,12 +748,20 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
                     children: [
                       const Text(
                         'TOTAL FOOTPRINT',
-                        style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w600, color: Color(0xFF6B7280)),
+                        style: TextStyle(
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF6B7280),
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         r['totalFootprint'] as String,
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF111827)),
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF111827),
+                        ),
                       ),
                     ],
                   ),
@@ -686,12 +781,20 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
                     children: [
                       const Text(
                         'YOY CHANGE',
-                        style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w600, color: Color(0xFF6B7280)),
+                        style: TextStyle(
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF6B7280),
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         r['yoyChange'] as String,
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF059669)),
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF059669),
+                        ),
                       ),
                     ],
                   ),
@@ -705,12 +808,16 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
           // Scope Contribution Donut
           const Text(
             'Scope Contribution',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF111827),
+            ),
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              SizedBox(
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final donut = SizedBox(
                 width: 72,
                 height: 72,
                 child: CustomPaint(
@@ -727,20 +834,43 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
                     ],
                   ),
                 ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  children: [
-                    _buildScopeLegend('Scope 1 (Direct)', '${r['scope1Pct']}%', const Color(0xFF132A1C)),
-                    const SizedBox(height: 6),
-                    _buildScopeLegend('Scope 2 (Indirect)', '${r['scope2Pct']}%', const Color(0xFF2D6A4F)),
-                    const SizedBox(height: 6),
-                    _buildScopeLegend('Scope 3 (Value Chain)', '${r['scope3Pct']}%', const Color(0xFF86EFAC)),
-                  ],
-                ),
-              ),
-            ],
+              );
+              final legend = Column(
+                children: [
+                  _buildScopeLegend(
+                    'Scope 1 (Direct)',
+                    '${r['scope1Pct']}%',
+                    const Color(0xFF132A1C),
+                  ),
+                  const SizedBox(height: 6),
+                  _buildScopeLegend(
+                    'Scope 2 (Indirect)',
+                    '${r['scope2Pct']}%',
+                    const Color(0xFF2D6A4F),
+                  ),
+                  const SizedBox(height: 6),
+                  _buildScopeLegend(
+                    'Scope 3 (Value Chain)',
+                    '${r['scope3Pct']}%',
+                    const Color(0xFF86EFAC),
+                  ),
+                ],
+              );
+
+              if (constraints.maxWidth < 480) {
+                return Column(
+                  children: [donut, const SizedBox(height: 16), legend],
+                );
+              }
+
+              return Row(
+                children: [
+                  donut,
+                  const SizedBox(width: 16),
+                  Expanded(child: legend),
+                ],
+              );
+            },
           ),
 
           const SizedBox(height: 20),
@@ -748,7 +878,11 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
           // Key Findings Section
           const Text(
             'Key Findings',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF111827),
+            ),
           ),
           const SizedBox(height: 10),
           ...((r['findings'] as List).map((f) {
@@ -759,15 +893,23 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(
-                    isSuccess ? Icons.check_circle_outline : Icons.warning_amber_rounded,
+                    isSuccess
+                        ? Icons.check_circle_outline
+                        : Icons.warning_amber_rounded,
                     size: 15,
-                    color: isSuccess ? const Color(0xFF059669) : const Color(0xFFD97706),
+                    color: isSuccess
+                        ? const Color(0xFF059669)
+                        : const Color(0xFFD97706),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       f['text'] as String,
-                      style: const TextStyle(fontSize: 11.5, color: Color(0xFF374151), height: 1.35),
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        color: Color(0xFF374151),
+                        height: 1.35,
+                      ),
                     ),
                   ),
                 ],
@@ -783,16 +925,28 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
               Expanded(
                 child: ElevatedButton.icon(
                   onPressed: () => _downloadReport(r),
-                  icon: const Icon(Icons.picture_as_pdf_outlined, size: 16, color: Colors.white),
+                  icon: const Icon(
+                    Icons.picture_as_pdf_outlined,
+                    size: 16,
+                    color: Colors.white,
+                  ),
                   label: const Text(
                     'Download PDF',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white),
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF132A1C), // Dark forest green
+                    backgroundColor: const Color(
+                      0xFF132A1C,
+                    ), // Dark forest green
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(6),
+                    ),
                   ),
                 ),
               ),
@@ -805,10 +959,16 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
                 child: IconButton(
                   onPressed: () {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Report share link copied to clipboard.')),
+                      const SnackBar(
+                        content: Text('Report share link copied to clipboard.'),
+                      ),
                     );
                   },
-                  icon: const Icon(Icons.share_outlined, size: 18, color: Color(0xFF374151)),
+                  icon: const Icon(
+                    Icons.share_outlined,
+                    size: 18,
+                    color: Color(0xFF374151),
+                  ),
                 ),
               ),
             ],
@@ -822,24 +982,39 @@ class _ReportsTabViewState extends ConsumerState<ReportsTabView> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2)),
-            ),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: const TextStyle(fontSize: 11, color: Color(0xFF4B5563), fontWeight: FontWeight.w500),
-            ),
-          ],
+        Expanded(
+          child: Row(
+            children: [
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: Color(0xFF4B5563),
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
+        const SizedBox(width: 8),
         Text(
           pct,
-          style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
+          style: const TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF111827),
+          ),
         ),
       ],
     );

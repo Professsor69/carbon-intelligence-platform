@@ -314,13 +314,10 @@ class _SustainabilityScoreCardState
                   borderRadius: BorderRadius.circular(8),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      runSpacing: 4,
-                      children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
+                    child: LayoutBuilder(
+                      builder: (ctx, constraints) {
+                        final isMobile = constraints.maxWidth < 620;
+                        final titleRow = Row(
                           children: [
                             Icon(
                               _showFactors
@@ -330,7 +327,7 @@ class _SustainabilityScoreCardState
                               color: CIColors.forest700,
                             ),
                             const SizedBox(width: 6),
-                            Flexible(
+                            Expanded(
                               child: Text(
                                 _showFactors
                                     ? 'Hide Scoring Pillars & Historical Trend'
@@ -344,16 +341,40 @@ class _SustainabilityScoreCardState
                               ),
                             ),
                           ],
-                        ),
-                        Text(
+                        );
+
+                        final coverageText = Text(
                           'Coverage: ${scoreData.trackedDaysCount} days (${scoreData.dataConfidencePercentage.toStringAsFixed(0)}% confidence)',
                           style: const TextStyle(
                             fontSize: 11,
                             color: CIColors.textSecondary,
                             fontWeight: FontWeight.w500,
                           ),
-                        ),
-                      ],
+                        );
+
+                        if (isMobile) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              titleRow,
+                              const SizedBox(height: 4),
+                              Padding(
+                                padding: const EdgeInsets.only(left: 26),
+                                child: coverageText,
+                              ),
+                            ],
+                          );
+                        }
+
+                        return Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(child: titleRow),
+                            const SizedBox(width: 12),
+                            coverageText,
+                          ],
+                        );
+                      },
                     ),
                   ),
                 ),

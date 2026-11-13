@@ -57,11 +57,7 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
           ? null
           : Drawer(
               child: SafeArea(
-                child: _buildSidebar(
-                  context,
-                  user,
-                  isDrawer: true,
-                ),
+                child: _buildSidebar(context, user, isDrawer: true),
               ),
             ),
       body: Row(
@@ -71,11 +67,7 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
           if (isDesktop)
             SizedBox(
               width: 240,
-              child: _buildSidebar(
-                context,
-                user,
-                isDrawer: false,
-              ),
+              child: _buildSidebar(context, user, isDrawer: false),
             ),
 
           // ── Main Content Area with Fixed Top Bar ────────────────────────────
@@ -85,9 +77,7 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
               children: [
                 _buildTopBar(context, user, isDesktop: isDesktop),
                 if (!isDesktop) _buildMobileTabBar(),
-                Expanded(
-                  child: _buildActiveTabContent(dashboardState),
-                ),
+                Expanded(child: _buildActiveTabContent(dashboardState, user)),
               ],
             ),
           ),
@@ -287,14 +277,18 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
             Icon(
               icon,
               size: 18,
-              color: isActive ? const Color(0xFF0F291E) : const Color(0xFFCBD5E1),
+              color: isActive
+                  ? const Color(0xFF0F291E)
+                  : const Color(0xFFCBD5E1),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
                 label,
                 style: TextStyle(
-                  color: isActive ? const Color(0xFF0F291E) : const Color(0xFFE2E8F0),
+                  color: isActive
+                      ? const Color(0xFF0F291E)
+                      : const Color(0xFFE2E8F0),
                   fontSize: 13.5,
                   fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
                 ),
@@ -312,7 +306,9 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
                 child: Text(
                   badge,
                   style: TextStyle(
-                    color: isActive ? const Color(0xFF0F291E) : const Color(0xFF86EFAC),
+                    color: isActive
+                        ? const Color(0xFF0F291E)
+                        : const Color(0xFF86EFAC),
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                   ),
@@ -354,12 +350,19 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
                 onTap: () => setState(() => _currentTab = t.$1),
                 borderRadius: BorderRadius.circular(20),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
                   decoration: BoxDecoration(
-                    color: isSelected ? const Color(0xFF0F291E) : const Color(0xFFF3F4F6),
+                    color: isSelected
+                        ? const Color(0xFF0F291E)
+                        : const Color(0xFFF3F4F6),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: isSelected ? const Color(0xFF0F291E) : const Color(0xFFE5E7EB),
+                      color: isSelected
+                          ? const Color(0xFF0F291E)
+                          : const Color(0xFFE5E7EB),
                     ),
                   ),
                   child: Row(
@@ -368,15 +371,21 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
                       Icon(
                         t.$3,
                         size: 13,
-                        color: isSelected ? const Color(0xFF86EFAC) : const Color(0xFF6B7280),
+                        color: isSelected
+                            ? const Color(0xFF86EFAC)
+                            : const Color(0xFF6B7280),
                       ),
                       const SizedBox(width: 5),
                       Text(
                         t.$2,
                         style: TextStyle(
                           fontSize: 11.5,
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                          color: isSelected ? Colors.white : const Color(0xFF374151),
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          color: isSelected
+                              ? Colors.white
+                              : const Color(0xFF374151),
                         ),
                       ),
                     ],
@@ -402,7 +411,12 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
         ? user.fullName
         : 'Sustainability Lead';
     final userInitials = userName.isNotEmpty
-        ? userName.split(' ').where((s) => s.isNotEmpty).map((s) => s[0]).take(2).join()
+        ? userName
+              .split(' ')
+              .where((s) => s.isNotEmpty)
+              .map((s) => s[0])
+              .take(2)
+              .join()
         : 'SL';
     final orgName = user != null && user.organizationName.isNotEmpty
         ? user.organizationName
@@ -436,7 +450,10 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
               onTap: () => context.go('/enterprise/dashboard'),
               borderRadius: BorderRadius.circular(8),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF3F4F6),
                   borderRadius: BorderRadius.circular(8),
@@ -445,7 +462,11 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.business_rounded, size: 15, color: Color(0xFF374151)),
+                    const Icon(
+                      Icons.business_rounded,
+                      size: 15,
+                      color: Color(0xFF374151),
+                    ),
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
@@ -459,7 +480,11 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
                       ),
                     ),
                     const SizedBox(width: 4),
-                    const Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: Color(0xFF6B7280)),
+                    const Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      size: 16,
+                      color: Color(0xFF6B7280),
+                    ),
                   ],
                 ),
               ),
@@ -476,13 +501,21 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
                 );
               },
               icon: const Icon(Icons.add, size: 14),
-              label: const Text('Log Activity', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+              label: const Text(
+                'Log Activity',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF132A1C),
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 elevation: 0,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(6),
+                ),
               ),
             ),
             const SizedBox(width: 16),
@@ -499,12 +532,19 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Row(
                   children: const [
-                    Icon(Icons.search_rounded, size: 18, color: Color(0xFF9CA3AF)),
+                    Icon(
+                      Icons.search_rounded,
+                      size: 18,
+                      color: Color(0xFF9CA3AF),
+                    ),
                     SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'Search transactions, metrics...',
-                        style: TextStyle(color: Color(0xFF9CA3AF), fontSize: 13),
+                        style: TextStyle(
+                          color: Color(0xFF9CA3AF),
+                          fontSize: 13,
+                        ),
                       ),
                     ),
                   ],
@@ -521,11 +561,16 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
               IconButton(
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
-                icon: const Icon(Icons.notifications_none_rounded, color: Color(0xFF4B5563)),
+                icon: const Icon(
+                  Icons.notifications_none_rounded,
+                  color: Color(0xFF4B5563),
+                ),
                 tooltip: 'Notifications',
                 onPressed: () {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('3 new emission notifications.')),
+                    const SnackBar(
+                      content: Text('3 new emission notifications.'),
+                    ),
                   );
                 },
               ),
@@ -540,7 +585,11 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
                   ),
                   child: const Text(
                     '3',
-                    style: TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 8,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ),
@@ -596,7 +645,10 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
   // ═══════════════════════════════════════════════════════════════════════════
   // 3. TAB CONTENT ROUTER (Separate Window for Every Topic)
   // ═══════════════════════════════════════════════════════════════════════════
-  Widget _buildActiveTabContent(PersonalDashboardState dashboardState) {
+  Widget _buildActiveTabContent(
+    PersonalDashboardState dashboardState,
+    UserModel? user,
+  ) {
     switch (_currentTab) {
       case DashboardNavTab.overview:
         return const OverviewTabView();
@@ -615,7 +667,7 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
       case DashboardNavTab.reports:
         return const ReportsTabView();
       case DashboardNavTab.settings:
-        return const SettingsTabView();
+        return SettingsTabView(user: user);
     }
   }
 
@@ -628,7 +680,9 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
     // Filter user's logged real activities
     final userActivities = dashboardState.activities.where((act) {
       if (_selectedScope != 'All' && act.scope != _selectedScope) return false;
-      if (_selectedCategory != 'All' && act.category.toLowerCase() != _selectedCategory.toLowerCase()) return false;
+      if (_selectedCategory != 'All' &&
+          act.category.toLowerCase() != _selectedCategory.toLowerCase())
+        return false;
       if (_emissionsSearchQuery.isNotEmpty) {
         final q = _emissionsSearchQuery.toLowerCase();
         return act.displayTitle.toLowerCase().contains(q) ||
@@ -639,7 +693,10 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
     }).toList();
 
     final hasAnyData = userActivities.isNotEmpty;
-    final totalUserEmissionsKg = dashboardState.activities.fold<double>(0, (sum, a) => sum + a.calculatedEmissionsKg);
+    final totalUserEmissionsKg = dashboardState.activities.fold<double>(
+      0,
+      (sum, a) => sum + a.calculatedEmissionsKg,
+    );
 
     return SingleChildScrollView(
       padding: EdgeInsets.symmetric(
@@ -665,10 +722,7 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
               const SizedBox(height: 4),
               const Text(
                 'Track and analyse your organisation\'s carbon footprint across Scopes 1, 2, and 3.',
-                style: TextStyle(
-                  fontSize: 13.5,
-                  color: Color(0xFF6B7280),
-                ),
+                style: TextStyle(fontSize: 13.5, color: Color(0xFF6B7280)),
               ),
 
               const SizedBox(height: 20),
@@ -681,7 +735,10 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
                 children: [
                   // Date range picker pill
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(6),
@@ -690,11 +747,19 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: const [
-                        Icon(Icons.calendar_today_outlined, size: 15, color: Color(0xFF4B5563)),
+                        Icon(
+                          Icons.calendar_today_outlined,
+                          size: 15,
+                          color: Color(0xFF4B5563),
+                        ),
                         SizedBox(width: 8),
                         Text(
                           'Jan 2025 – Dec 2025',
-                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFF374151)),
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: Color(0xFF374151),
+                          ),
                         ),
                       ],
                     ),
@@ -703,11 +768,15 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
                   // Scopes dropdown pill
                   PopupMenuButton<String>(
                     onSelected: (val) => setState(() => _selectedScope = val),
-                    itemBuilder: (ctx) => ['All', 'Scope 1', 'Scope 2', 'Scope 3']
-                        .map((s) => PopupMenuItem(value: s, child: Text(s)))
-                        .toList(),
+                    itemBuilder: (ctx) =>
+                        ['All', 'Scope 1', 'Scope 2', 'Scope 3']
+                            .map((s) => PopupMenuItem(value: s, child: Text(s)))
+                            .toList(),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(6),
@@ -718,10 +787,18 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
                         children: [
                           Text(
                             'Scopes: $_selectedScope',
-                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFF374151)),
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                              color: Color(0xFF374151),
+                            ),
                           ),
                           const SizedBox(width: 4),
-                          const Icon(Icons.arrow_drop_down, size: 18, color: Color(0xFF6B7280)),
+                          const Icon(
+                            Icons.arrow_drop_down,
+                            size: 18,
+                            color: Color(0xFF6B7280),
+                          ),
                         ],
                       ),
                     ),
@@ -729,12 +806,26 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
 
                   // Categories dropdown pill
                   PopupMenuButton<String>(
-                    onSelected: (val) => setState(() => _selectedCategory = val),
-                    itemBuilder: (ctx) => ['All', 'transportation', 'energy', 'waste', 'food']
-                        .map((c) => PopupMenuItem(value: c, child: Text(c == 'All' ? 'All' : c[0].toUpperCase() + c.substring(1))))
-                        .toList(),
+                    onSelected: (val) =>
+                        setState(() => _selectedCategory = val),
+                    itemBuilder: (ctx) =>
+                        ['All', 'transportation', 'energy', 'waste', 'food']
+                            .map(
+                              (c) => PopupMenuItem(
+                                value: c,
+                                child: Text(
+                                  c == 'All'
+                                      ? 'All'
+                                      : c[0].toUpperCase() + c.substring(1),
+                                ),
+                              ),
+                            )
+                            .toList(),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(6),
@@ -745,10 +836,18 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
                         children: [
                           Text(
                             'Categories: ${_selectedCategory == 'All' ? 'All' : _selectedCategory[0].toUpperCase() + _selectedCategory.substring(1)}',
-                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFF374151)),
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                              color: Color(0xFF374151),
+                            ),
                           ),
                           const SizedBox(width: 4),
-                          const Icon(Icons.arrow_drop_down, size: 18, color: Color(0xFF6B7280)),
+                          const Icon(
+                            Icons.arrow_drop_down,
+                            size: 18,
+                            color: Color(0xFF6B7280),
+                          ),
                         ],
                       ),
                     ),
@@ -758,17 +857,30 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
                   ElevatedButton(
                     onPressed: () {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Filters applied successfully.')),
+                        const SnackBar(
+                          content: Text('Filters applied successfully.'),
+                        ),
                       );
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF132A1C),
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 10,
+                      ),
                       elevation: 0,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(6),
+                      ),
                     ),
-                    child: const Text('Apply Filters', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                    child: const Text(
+                      'Apply Filters',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
 
                   // Reset button
@@ -794,12 +906,16 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
               Builder(
                 builder: (ctx) {
                   final screenWidth = MediaQuery.sizeOf(ctx).width;
-                  final availableWidth = (screenWidth > 1264 ? 1200.0 : screenWidth - (isDesktop ? 64 : 32)).clamp(280.0, 1200.0);
+                  final availableWidth =
+                      (screenWidth > 1264
+                              ? 1200.0
+                              : screenWidth - (isDesktop ? 64 : 32))
+                          .clamp(280.0, 1200.0);
                   final isNarrow = availableWidth < 900;
                   final totalDisplay = dashboardState.activities.isNotEmpty
                       ? (totalUserEmissionsKg >= 1000
-                          ? '${(totalUserEmissionsKg / 1000).toStringAsFixed(2)} tCO₂e'
-                          : '${totalUserEmissionsKg.toStringAsFixed(1)} kg CO₂e')
+                            ? '${(totalUserEmissionsKg / 1000).toStringAsFixed(2)} tCO₂e'
+                            : '${totalUserEmissionsKg.toStringAsFixed(1)} kg CO₂e')
                       : '0.00 tCO₂e';
 
                   final cards = [
@@ -809,7 +925,9 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
                     ),
                     _buildEmissionsKpiCard(
                       label: 'Year-over-Year Change',
-                      value: dashboardState.activities.isNotEmpty ? '-4.5%' : '--',
+                      value: dashboardState.activities.isNotEmpty
+                          ? '-4.5%'
+                          : '--',
                       valueColor: dashboardState.activities.isNotEmpty
                           ? const Color(0xFF16A34A)
                           : const Color(0xFF9CA3AF),
@@ -822,7 +940,9 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
                     ),
                     _buildEmissionsKpiCard(
                       label: 'Data Completeness',
-                      value: dashboardState.activities.isNotEmpty ? '100.0%' : '0.0%',
+                      value: dashboardState.activities.isNotEmpty
+                          ? '100.0%'
+                          : '0.0%',
                     ),
                   ];
 
@@ -841,7 +961,16 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
 
                   return Row(
                     children: cards
-                        .map((c) => Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: c)))
+                        .map(
+                          (c) => Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                              ),
+                              child: c,
+                            ),
+                          ),
+                        )
                         .toList(),
                   );
                 },
@@ -869,14 +998,22 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       child: Row(
                         children: [
-                          const Icon(Icons.search, size: 16, color: Color(0xFF9CA3AF)),
+                          const Icon(
+                            Icons.search,
+                            size: 16,
+                            color: Color(0xFF9CA3AF),
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: TextField(
-                              onChanged: (val) => setState(() => _emissionsSearchQuery = val),
+                              onChanged: (val) =>
+                                  setState(() => _emissionsSearchQuery = val),
                               decoration: const InputDecoration(
                                 hintText: 'Search activities...',
-                                hintStyle: TextStyle(fontSize: 13, color: Color(0xFF9CA3AF)),
+                                hintStyle: TextStyle(
+                                  fontSize: 13,
+                                  color: Color(0xFF9CA3AF),
+                                ),
                                 border: InputBorder.none,
                                 isDense: true,
                               ),
@@ -894,41 +1031,80 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
                       );
                     },
                     icon: const Icon(Icons.add, size: 15),
-                    label: const Text('Log Activity', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                    label: const Text(
+                      'Log Activity',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF132A1C),
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
                       elevation: 0,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(6),
+                      ),
                     ),
                   ),
                   OutlinedButton.icon(
                     onPressed: () {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Exporting emissions log as CSV...')),
+                        const SnackBar(
+                          content: Text('Exporting emissions log as CSV...'),
+                        ),
                       );
                     },
-                    icon: const Icon(Icons.description_outlined, size: 14, color: Color(0xFF374151)),
-                    label: const Text('Export CSV', style: TextStyle(color: Color(0xFF374151), fontSize: 12.5)),
+                    icon: const Icon(
+                      Icons.description_outlined,
+                      size: 14,
+                      color: Color(0xFF374151),
+                    ),
+                    label: const Text(
+                      'Export CSV',
+                      style: TextStyle(
+                        color: Color(0xFF374151),
+                        fontSize: 12.5,
+                      ),
+                    ),
                     style: OutlinedButton.styleFrom(
                       backgroundColor: Colors.white,
                       side: const BorderSide(color: Color(0xFFE5E7EB)),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(6),
+                      ),
                     ),
                   ),
                   OutlinedButton.icon(
                     onPressed: () {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Exporting emissions audit as PDF...')),
+                        const SnackBar(
+                          content: Text('Exporting emissions audit as PDF...'),
+                        ),
                       );
                     },
-                    icon: const Icon(Icons.picture_as_pdf_outlined, size: 14, color: Color(0xFF374151)),
-                    label: const Text('Export PDF', style: TextStyle(color: Color(0xFF374151), fontSize: 12.5)),
+                    icon: const Icon(
+                      Icons.picture_as_pdf_outlined,
+                      size: 14,
+                      color: Color(0xFF374151),
+                    ),
+                    label: const Text(
+                      'Export PDF',
+                      style: TextStyle(
+                        color: Color(0xFF374151),
+                        fontSize: 12.5,
+                      ),
+                    ),
                     style: OutlinedButton.styleFrom(
                       backgroundColor: Colors.white,
                       side: const BorderSide(color: Color(0xFFE5E7EB)),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(6),
+                      ),
                     ),
                   ),
                 ],
@@ -951,213 +1127,380 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
                     child: SizedBox(
                       width: 700,
                       child: Column(
-                  children: [
-                    // Table Header
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      color: const Color(0xFFF9FAFB),
-                      child: Row(
-                        children: const [
-                          SizedBox(width: 90, child: Text('Date', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF4B5563)))),
-                          Expanded(flex: 3, child: Text('Source / Category', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF4B5563)))),
-                          Expanded(flex: 1, child: Text('Scope', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF4B5563)))),
-                          SizedBox(width: 140, child: Text('Emissions (CO₂e)', textAlign: TextAlign.right, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF4B5563)))),
-                          SizedBox(width: 110, child: Text('Status / Actions', textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF4B5563)))),
-                        ],
-                      ),
-                    ),
-
-                    const Divider(height: 1, color: Color(0xFFE5E7EB)),
-
-                    // Table Rows or Empty State
-                    if (!hasAnyData)
-                      Container(
-                        padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 24),
-                        width: 700,
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Container(
-                              width: 52,
-                              height: 52,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFF3F4F6),
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(Icons.cloud_off_outlined, size: 26, color: Color(0xFF9CA3AF)),
+                        children: [
+                          // Table Header
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 12,
                             ),
-                            const SizedBox(height: 14),
-                            const Text(
-                              'No emissions activity logged yet',
-                              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFF111827)),
-                            ),
-                            const SizedBox(height: 6),
-                            const Text(
-                              'Your carbon account is clean. Log your daily commute or electricity usage to calculate authoritative emissions.',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(fontSize: 13, color: Color(0xFF6B7280)),
-                            ),
-                            const SizedBox(height: 16),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                ElevatedButton.icon(
-                                  onPressed: () {
-                                    showDialog(
-                                      context: context,
-                                      builder: (_) => const AddActivityDialog(),
-                                    );
-                                  },
-                                  icon: const Icon(Icons.add, size: 16),
-                                  label: const Text('+ Log First Activity'),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF132A1C),
-                                    foregroundColor: Colors.white,
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                            color: const Color(0xFFF9FAFB),
+                            child: Row(
+                              children: const [
+                                SizedBox(
+                                  width: 90,
+                                  child: Text(
+                                    'Date',
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF4B5563),
+                                    ),
+                                  ),
+                                ),
+                                Expanded(
+                                  flex: 3,
+                                  child: Text(
+                                    'Source / Category',
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF4B5563),
+                                    ),
+                                  ),
+                                ),
+                                Expanded(
+                                  flex: 1,
+                                  child: Text(
+                                    'Scope',
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF4B5563),
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: 140,
+                                  child: Text(
+                                    'Emissions (CO₂e)',
+                                    textAlign: TextAlign.right,
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF4B5563),
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: 110,
+                                  child: Text(
+                                    'Status / Actions',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF4B5563),
+                                    ),
                                   ),
                                 ),
                               ],
                             ),
-                          ],
-                        ),
-                      )
-                    else ...[
-                      // 1. Render User-Logged Real Activities First
-                      ...userActivities.map((act) {
-                        final dateStr = '${act.activityDate.year}-${act.activityDate.month.toString().padLeft(2, '0')}-${act.activityDate.day.toString().padLeft(2, '0')}';
-                        return Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFF0FDF4), // Gentle green highlight for user's real entries
-                            border: Border(bottom: BorderSide(color: Color(0xFFE5E7EB))),
                           ),
-                          child: Row(
-                            children: [
-                              SizedBox(
-                                width: 90,
-                                child: Text(dateStr, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF065F46))),
+
+                          const Divider(height: 1, color: Color(0xFFE5E7EB)),
+
+                          // Table Rows or Empty State
+                          if (!hasAnyData)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 48,
+                                horizontal: 24,
                               ),
-                              Expanded(
-                                flex: 3,
+                              width: 700,
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Container(
+                                    width: 52,
+                                    height: 52,
+                                    decoration: const BoxDecoration(
+                                      color: Color(0xFFF3F4F6),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: const Icon(
+                                      Icons.cloud_off_outlined,
+                                      size: 26,
+                                      color: Color(0xFF9CA3AF),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 14),
+                                  const Text(
+                                    'No emissions activity logged yet',
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF111827),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  const Text(
+                                    'Your carbon account is clean. Log your daily commute or electricity usage to calculate authoritative emissions.',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      color: Color(0xFF6B7280),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 16),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      ElevatedButton.icon(
+                                        onPressed: () {
+                                          showDialog(
+                                            context: context,
+                                            builder: (_) =>
+                                                const AddActivityDialog(),
+                                          );
+                                        },
+                                        icon: const Icon(Icons.add, size: 16),
+                                        label: const Text(
+                                          '+ Log First Activity',
+                                        ),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: const Color(
+                                            0xFF132A1C,
+                                          ),
+                                          foregroundColor: Colors.white,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              6,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            )
+                          else ...[
+                            // 1. Render User-Logged Real Activities First
+                            ...userActivities.map((act) {
+                              final dateStr =
+                                  '${act.activityDate.year}-${act.activityDate.month.toString().padLeft(2, '0')}-${act.activityDate.day.toString().padLeft(2, '0')}';
+                              return Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 10,
+                                ),
+                                decoration: const BoxDecoration(
+                                  color: Color(
+                                    0xFFF0FDF4,
+                                  ), // Gentle green highlight for user's real entries
+                                  border: Border(
+                                    bottom: BorderSide(
+                                      color: Color(0xFFE5E7EB),
+                                    ),
+                                  ),
+                                ),
                                 child: Row(
                                   children: [
-                                    Icon(act.iconData, size: 16, color: const Color(0xFF065F46)),
-                                    const SizedBox(width: 8),
+                                    SizedBox(
+                                      width: 90,
+                                      child: Text(
+                                        dateStr,
+                                        style: const TextStyle(
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: Color(0xFF065F46),
+                                        ),
+                                      ),
+                                    ),
                                     Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                      flex: 3,
+                                      child: Row(
                                         children: [
-                                          Text(
-                                            act.displayTitle,
-                                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF111827)),
+                                          Icon(
+                                            act.iconData,
+                                            size: 16,
+                                            color: const Color(0xFF065F46),
                                           ),
-                                          Text(
-                                            '${act.displayAmountWithUnit} • Region: ${act.region}',
-                                            style: const TextStyle(fontSize: 11.5, color: Color(0xFF6B7280)),
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  act.displayTitle,
+                                                  style: const TextStyle(
+                                                    fontSize: 13,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: Color(0xFF111827),
+                                                  ),
+                                                ),
+                                                Text(
+                                                  '${act.displayAmountWithUnit} • Region: ${act.region}',
+                                                  style: const TextStyle(
+                                                    fontSize: 11.5,
+                                                    color: Color(0xFF6B7280),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Expanded(
+                                      flex: 1,
+                                      child: _buildScopeBadge(act.scope),
+                                    ),
+                                    SizedBox(
+                                      width: 140,
+                                      child: Text(
+                                        '${act.calculatedEmissionsKg.toStringAsFixed(2)} kg',
+                                        textAlign: TextAlign.right,
+                                        style: const TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
+                                          color: Color(0xFF111827),
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: 110,
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          IconButton(
+                                            icon: const Icon(
+                                              Icons.edit_outlined,
+                                              size: 16,
+                                              color: Color(0xFF4B5563),
+                                            ),
+                                            tooltip: 'Edit Activity',
+                                            padding: EdgeInsets.zero,
+                                            constraints: const BoxConstraints(),
+                                            onPressed: () {
+                                              showDialog(
+                                                context: context,
+                                                builder: (_) =>
+                                                    AddActivityDialog(
+                                                      initialActivity: act,
+                                                    ),
+                                              );
+                                            },
+                                          ),
+                                          const SizedBox(width: 8),
+                                          IconButton(
+                                            icon: const Icon(
+                                              Icons.delete_outline,
+                                              size: 16,
+                                              color: Color(0xFFDC2626),
+                                            ),
+                                            tooltip: 'Delete Activity',
+                                            padding: EdgeInsets.zero,
+                                            constraints: const BoxConstraints(),
+                                            onPressed: () {
+                                              ref
+                                                  .read(
+                                                    personalDashboardProvider
+                                                        .notifier,
+                                                  )
+                                                  .deleteActivity(act.id);
+                                              ScaffoldMessenger.of(
+                                                context,
+                                              ).showSnackBar(
+                                                const SnackBar(
+                                                  content: Text(
+                                                    'Activity removed.',
+                                                  ),
+                                                ),
+                                              );
+                                            },
                                           ),
                                         ],
                                       ),
                                     ),
                                   ],
                                 ),
-                              ),
-                              Expanded(
-                                flex: 1,
-                                child: _buildScopeBadge(act.scope),
-                              ),
-                              SizedBox(
-                                width: 140,
-                                child: Text(
-                                  '${act.calculatedEmissionsKg.toStringAsFixed(2)} kg',
-                                  textAlign: TextAlign.right,
-                                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
+                              );
+                            }),
+                          ],
+
+                          // Table Footer with Pagination
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 12,
+                            ),
+                            color: Colors.white,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  hasAnyData
+                                      ? 'Showing ${userActivities.length} records'
+                                      : 'Showing 0 of 0 records',
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    color: Color(0xFF6B7280),
+                                  ),
                                 ),
-                              ),
-                              SizedBox(
-                                width: 110,
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
+                                Row(
                                   children: [
-                                    IconButton(
-                                      icon: const Icon(Icons.edit_outlined, size: 16, color: Color(0xFF4B5563)),
-                                      tooltip: 'Edit Activity',
-                                      padding: EdgeInsets.zero,
-                                      constraints: const BoxConstraints(),
-                                      onPressed: () {
-                                        showDialog(
-                                          context: context,
-                                          builder: (_) => AddActivityDialog(initialActivity: act),
-                                        );
-                                      },
+                                    OutlinedButton(
+                                      onPressed: () {},
+                                      style: OutlinedButton.styleFrom(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 6,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            4,
+                                          ),
+                                        ),
+                                      ),
+                                      child: const Text(
+                                        'Previous',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: Color(0xFF374151),
+                                        ),
+                                      ),
                                     ),
                                     const SizedBox(width: 8),
-                                    IconButton(
-                                      icon: const Icon(Icons.delete_outline, size: 16, color: Color(0xFFDC2626)),
-                                      tooltip: 'Delete Activity',
-                                      padding: EdgeInsets.zero,
-                                      constraints: const BoxConstraints(),
-                                      onPressed: () {
-                                        ref.read(personalDashboardProvider.notifier).deleteActivity(act.id);
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          const SnackBar(content: Text('Activity removed.')),
-                                        );
-                                      },
+                                    ElevatedButton(
+                                      onPressed: () {},
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: const Color(
+                                          0xFF132A1C,
+                                        ),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 14,
+                                          vertical: 6,
+                                        ),
+                                        elevation: 0,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            4,
+                                          ),
+                                        ),
+                                      ),
+                                      child: const Text(
+                                        'Next',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: Colors.white,
+                                        ),
+                                      ),
                                     ),
                                   ],
                                 ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }),
-
-                    ],
-
-                    // Table Footer with Pagination
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      color: Colors.white,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            hasAnyData
-                                ? 'Showing ${userActivities.length} records'
-                                : 'Showing 0 of 0 records',
-                            style: const TextStyle(fontSize: 12.5, color: Color(0xFF6B7280)),
-                          ),
-                          Row(
-                            children: [
-                              OutlinedButton(
-                                onPressed: () {},
-                                style: OutlinedButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-                                ),
-                                child: const Text('Previous', style: TextStyle(fontSize: 12, color: Color(0xFF374151))),
-                              ),
-                              const SizedBox(width: 8),
-                              ElevatedButton(
-                                onPressed: () {},
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF132A1C),
-                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                                  elevation: 0,
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-                                ),
-                                child: const Text('Next', style: TextStyle(fontSize: 12, color: Colors.white)),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ],
                       ),
                     ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ),
-        ),
             ],
           ),
         ),
@@ -1189,7 +1532,11 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
         children: [
           Text(
             label,
-            style: const TextStyle(fontSize: 12.5, color: Color(0xFF6B7280), fontWeight: FontWeight.w500),
+            style: const TextStyle(
+              fontSize: 12.5,
+              color: Color(0xFF6B7280),
+              fontWeight: FontWeight.w500,
+            ),
           ),
           const SizedBox(height: 6),
           Text(
@@ -1234,7 +1581,11 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
       ),
       child: Text(
         status,
-        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: text),
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: text,
+        ),
       ),
     );
   }
@@ -1270,7 +1621,11 @@ class _PersonalDashboardPageState extends ConsumerState<PersonalDashboardPage> {
       ),
       child: Text(
         scope,
-        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: text),
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: text,
+        ),
       ),
     );
   }

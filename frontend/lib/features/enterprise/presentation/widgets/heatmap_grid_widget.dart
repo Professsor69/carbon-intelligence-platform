@@ -33,12 +33,14 @@ class HeatmapGridWidget extends StatelessWidget {
 
     final numFmt = NumberFormat('#,##0.1');
 
-    return Builder(
-      builder: (context) {
-        final width = MediaQuery.sizeOf(context).width;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
         // Desktop: 3 to 4 columns; Tablet: 2 columns; Mobile: 1 column
-        final crossAxisCount = width > 1100 ? 4 : (width > 700 ? 3 : (width > 480 ? 2 : 1));
-        final childAspectRatio = width > 700 ? 1.65 : 1.45;
+        final crossAxisCount = width > 1100
+            ? 4
+            : (width > 1024 ? 3 : (width >= 600 ? 2 : 1));
+        final childAspectRatio = width >= 600 ? 1.65 : 1.45;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -57,11 +59,15 @@ class HeatmapGridWidget extends StatelessWidget {
                 spacing: 12,
                 runSpacing: 8,
                 children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
                     children: [
-                      const Icon(Icons.grid_view_rounded, size: 16, color: Color(0xFF111827)),
-                      const SizedBox(width: 8),
+                      const Icon(
+                        Icons.grid_view_rounded,
+                        size: 16,
+                        color: Color(0xFF111827),
+                      ),
                       Text(
                         'Department Emission Intensity Matrix (${departments.length} Analyzed)',
                         style: const TextStyle(
@@ -78,13 +84,33 @@ class HeatmapGridWidget extends StatelessWidget {
                     runSpacing: 6,
                     children: [
                       const Text(
-                        'Intensity: ',
-                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF6B7280)),
+                        'Intensity:',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF6B7280),
+                        ),
                       ),
-                      _buildLegendItem('Low (<15%)', const Color(0xFF059669), const Color(0xFFECFDF5)),
-                      _buildLegendItem('Medium (15-40%)', const Color(0xFFD97706), const Color(0xFFFEFCE8)),
-                      _buildLegendItem('High (40-70%)', const Color(0xFFEA580C), const Color(0xFFFFF7ED)),
-                      _buildLegendItem('Hotspot (≥70%)', const Color(0xFFDC2626), const Color(0xFFFEF2F2)),
+                      _buildLegendItem(
+                        'Low (<15%)',
+                        const Color(0xFF059669),
+                        const Color(0xFFECFDF5),
+                      ),
+                      _buildLegendItem(
+                        'Medium (15-40%)',
+                        const Color(0xFFD97706),
+                        const Color(0xFFFEFCE8),
+                      ),
+                      _buildLegendItem(
+                        'High (40-70%)',
+                        const Color(0xFFEA580C),
+                        const Color(0xFFFFF7ED),
+                      ),
+                      _buildLegendItem(
+                        'Hotspot (≥70%)',
+                        const Color(0xFFDC2626),
+                        const Color(0xFFFEF2F2),
+                      ),
                     ],
                   ),
                 ],
@@ -134,11 +160,7 @@ class HeatmapGridWidget extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(
-          fontSize: 10,
-          fontWeight: FontWeight.w700,
-          color: fg,
-        ),
+        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: fg),
       ),
     );
   }
@@ -179,7 +201,9 @@ class _HeatmapCellState extends State<_HeatmapCell> {
           decoration: BoxDecoration(
             color: _isHovered
                 ? d.intensityBgColor
-                : (isTop3 ? d.intensityBgColor.withValues(alpha: 0.8) : Colors.white),
+                : (isTop3
+                      ? d.intensityBgColor.withValues(alpha: 0.8)
+                      : Colors.white),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
               color: isTop3
@@ -191,7 +215,9 @@ class _HeatmapCellState extends State<_HeatmapCell> {
               BoxShadow(
                 color: isTop3
                     ? d.intensityColor.withValues(alpha: 0.18)
-                    : (_isHovered ? const Color(0x12000000) : const Color(0x06000000)),
+                    : (_isHovered
+                          ? const Color(0x12000000)
+                          : const Color(0x06000000)),
                 blurRadius: _isHovered ? 8 : (isTop3 ? 6 : 2),
                 offset: const Offset(0, 2),
               ),
@@ -206,9 +232,14 @@ class _HeatmapCellState extends State<_HeatmapCell> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
-                      color: isTop3 ? d.intensityColor : const Color(0xFFF3F4F6),
+                      color: isTop3
+                          ? d.intensityColor
+                          : const Color(0xFFF3F4F6),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
@@ -223,7 +254,10 @@ class _HeatmapCellState extends State<_HeatmapCell> {
                   if (d.hotspotBadge != null)
                     Flexible(
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: d.intensityColor.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(4),
@@ -242,7 +276,10 @@ class _HeatmapCellState extends State<_HeatmapCell> {
                   else
                     Text(
                       '${d.activityCount} acts',
-                      style: const TextStyle(fontSize: 10.5, color: Color(0xFF9CA3AF)),
+                      style: const TextStyle(
+                        fontSize: 10.5,
+                        color: Color(0xFF9CA3AF),
+                      ),
                     ),
                 ],
               ),

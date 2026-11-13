@@ -21,7 +21,8 @@ class DecarbonizationStrategyTabView extends ConsumerStatefulWidget {
 
 class _DecarbonizationStrategyTabViewState
     extends ConsumerState<DecarbonizationStrategyTabView> {
-  int _activeSubSection = 0; // 0: Targets & Progress, 1: Simulation Sandbox, 2: Scenario Comparison
+  int _activeSubSection =
+      0; // 0: Targets & Progress, 1: Simulation Sandbox, 2: Scenario Comparison
 
   @override
   void initState() {
@@ -61,9 +62,12 @@ class _DecarbonizationStrategyTabViewState
                   ),
                 )
               else ...[
-                if (_activeSubSection == 0) _buildTargetsAndProgressSection(state),
-                if (_activeSubSection == 1) _buildSimulationSandboxSection(state),
-                if (_activeSubSection == 2) _buildScenarioComparisonSection(state),
+                if (_activeSubSection == 0)
+                  _buildTargetsAndProgressSection(state),
+                if (_activeSubSection == 1)
+                  _buildSimulationSandboxSection(state),
+                if (_activeSubSection == 2)
+                  _buildScenarioComparisonSection(state),
               ],
             ],
           ),
@@ -85,13 +89,20 @@ class _DecarbonizationStrategyTabViewState
               spacing: 8,
               runSpacing: 4,
               children: [
-                const Icon(Icons.track_changes_rounded, color: CIColors.forest800, size: 24),
+                const Icon(
+                  Icons.track_changes_rounded,
+                  color: CIColors.forest800,
+                  size: 24,
+                ),
                 Text(
                   'Decarbonization Strategy & What-If Simulation',
                   style: CITypography.h2,
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: CIColors.forestBadgeBg,
                     borderRadius: BorderRadius.circular(4),
@@ -106,7 +117,9 @@ class _DecarbonizationStrategyTabViewState
             const SizedBox(height: 4),
             Text(
               'GHG Protocol Corporate Targets, Science-aligned Pathways, Deterministic Interventions & Financial Impact',
-              style: CITypography.caption.copyWith(color: const Color(0xFF6B7280)),
+              style: CITypography.caption.copyWith(
+                color: const Color(0xFF6B7280),
+              ),
             ),
           ],
         );
@@ -117,20 +130,44 @@ class _DecarbonizationStrategyTabViewState
           children: [
             OutlinedButton.icon(
               onPressed: () => _showAddTargetDialog(context),
-              icon: const Icon(Icons.add_task_rounded, size: 16, color: CIColors.forest800),
-              label: const Text('Set Target', style: TextStyle(color: CIColors.forest800, fontWeight: FontWeight.w600)),
+              icon: const Icon(
+                Icons.add_task_rounded,
+                size: 16,
+                color: CIColors.forest800,
+              ),
+              label: const Text(
+                'Set Target',
+                style: TextStyle(
+                  color: CIColors.forest800,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
               style: OutlinedButton.styleFrom(
                 side: const BorderSide(color: CIColors.forest800),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(6),
+                ),
               ),
             ),
             ElevatedButton.icon(
               onPressed: () => _showCreateScenarioDialog(context),
-              icon: const Icon(Icons.add_rounded, size: 16, color: Colors.white),
-              label: const Text('New Scenario', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+              icon: const Icon(
+                Icons.add_rounded,
+                size: 16,
+                color: Colors.white,
+              ),
+              label: const Text(
+                'New Scenario',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: CIColors.forest800,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(6),
+                ),
               ),
             ),
           ],
@@ -139,11 +176,7 @@ class _DecarbonizationStrategyTabViewState
         if (isNarrow) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              titleSection,
-              const SizedBox(height: 12),
-              buttonSection,
-            ],
+            children: [titleSection, const SizedBox(height: 12), buttonSection],
           );
         }
 
@@ -170,10 +203,17 @@ class _DecarbonizationStrategyTabViewState
       ),
       child: Row(
         children: [
-          const Icon(Icons.error_outline_rounded, color: Color(0xFFDC2626), size: 20),
+          const Icon(
+            Icons.error_outline_rounded,
+            color: Color(0xFFDC2626),
+            size: 20,
+          ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(message, style: const TextStyle(color: Color(0xFF991B1B), fontSize: 13)),
+            child: Text(
+              message,
+              style: const TextStyle(color: Color(0xFF991B1B), fontSize: 13),
+            ),
           ),
         ],
       ),
@@ -194,9 +234,17 @@ class _DecarbonizationStrategyTabViewState
           children: [
             _buildNavTab(0, Icons.flag_rounded, 'Targets & Measured Progress'),
             const SizedBox(width: 4),
-            _buildNavTab(1, Icons.auto_graph_rounded, 'What-If Simulation Sandbox'),
+            _buildNavTab(
+              1,
+              Icons.auto_graph_rounded,
+              'What-If Simulation Sandbox',
+            ),
             const SizedBox(width: 4),
-            _buildNavTab(2, Icons.compare_arrows_rounded, 'Scenario Comparison'),
+            _buildNavTab(
+              2,
+              Icons.compare_arrows_rounded,
+              'Scenario Comparison',
+            ),
           ],
         ),
       ),
@@ -219,7 +267,7 @@ class _DecarbonizationStrategyTabViewState
                     color: Colors.black.withValues(alpha: 0.05),
                     blurRadius: 4,
                     offset: const Offset(0, 2),
-                  )
+                  ),
                 ]
               : null,
         ),
@@ -238,7 +286,9 @@ class _DecarbonizationStrategyTabViewState
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected ? const Color(0xFF111827) : const Color(0xFF6B7280),
+                color: isSelected
+                    ? const Color(0xFF111827)
+                    : const Color(0xFF6B7280),
               ),
             ),
           ],
@@ -260,7 +310,11 @@ class _DecarbonizationStrategyTabViewState
           padding: const EdgeInsets.all(32),
           child: Column(
             children: [
-              const Icon(Icons.track_changes_rounded, size: 48, color: Color(0xFF9CA3AF)),
+              const Icon(
+                Icons.track_changes_rounded,
+                size: 48,
+                color: Color(0xFF9CA3AF),
+              ),
               const SizedBox(height: 12),
               Text('No Reduction Targets Defined', style: CITypography.h3),
               const SizedBox(height: 6),
@@ -272,9 +326,15 @@ class _DecarbonizationStrategyTabViewState
               const SizedBox(height: 16),
               ElevatedButton.icon(
                 onPressed: () => _showAddTargetDialog(context),
-                icon: const Icon(Icons.add_rounded, size: 16, color: Colors.white),
+                icon: const Icon(
+                  Icons.add_rounded,
+                  size: 16,
+                  color: Colors.white,
+                ),
                 label: const Text('Define Target'),
-                style: ElevatedButton.styleFrom(backgroundColor: CIColors.forest800),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: CIColors.forest800,
+                ),
               ),
             ],
           ),
@@ -320,7 +380,9 @@ class _DecarbonizationStrategyTabViewState
               prog?.status ?? 'ON_TRACK',
               'Verified Ledger Data Only',
               Icons.verified_rounded,
-              prog?.status == 'BEHIND' ? const Color(0xFFDC2626) : const Color(0xFF059669),
+              prog?.status == 'BEHIND'
+                  ? const Color(0xFFDC2626)
+                  : const Color(0xFF059669),
             );
 
             if (isNarrow) {
@@ -359,25 +421,44 @@ class _DecarbonizationStrategyTabViewState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 10,
+                    runSpacing: 8,
                     children: [
-                      Row(
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
+                        runSpacing: 4,
                         children: [
-                          const Icon(Icons.verified_user_rounded, color: CIColors.forest800, size: 20),
-                          const SizedBox(width: 8),
-                          Text('Target Achievement Tracker (${prog.currentYear})', style: CITypography.h3),
+                          const Icon(
+                            Icons.verified_user_rounded,
+                            color: CIColors.forest800,
+                            size: 20,
+                          ),
+                          Text(
+                            'Target Achievement Tracker (${prog.currentYear})',
+                            style: CITypography.h3,
+                          ),
                         ],
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
-                          color: prog.status == 'AHEAD' || prog.status == 'ON_TRACK'
+                          color:
+                              prog.status == 'AHEAD' ||
+                                  prog.status == 'ON_TRACK'
                               ? const Color(0xFFECFDF5)
                               : const Color(0xFFFEF2F2),
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(
-                            color: prog.status == 'AHEAD' || prog.status == 'ON_TRACK'
+                            color:
+                                prog.status == 'AHEAD' ||
+                                    prog.status == 'ON_TRACK'
                                 ? const Color(0xFFA7F3D0)
                                 : const Color(0xFFFECACA),
                           ),
@@ -387,7 +468,9 @@ class _DecarbonizationStrategyTabViewState
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
-                            color: prog.status == 'AHEAD' || prog.status == 'ON_TRACK'
+                            color:
+                                prog.status == 'AHEAD' ||
+                                    prog.status == 'ON_TRACK'
                                 ? const Color(0xFF065F46)
                                 : const Color(0xFF991B1B),
                           ),
@@ -398,23 +481,36 @@ class _DecarbonizationStrategyTabViewState
                   const SizedBox(height: 16),
                   // Progress Bar
                   LinearProgressIndicator(
-                    value: (prog.targetAchievementPercentage / 100.0).clamp(0.0, 1.0),
+                    value: (prog.targetAchievementPercentage / 100.0).clamp(
+                      0.0,
+                      1.0,
+                    ),
                     minHeight: 10,
                     borderRadius: BorderRadius.circular(5),
                     backgroundColor: const Color(0xFFE5E7EB),
-                    color: prog.status == 'BEHIND' ? const Color(0xFFDC2626) : const Color(0xFF059669),
+                    color: prog.status == 'BEHIND'
+                        ? const Color(0xFFDC2626)
+                        : const Color(0xFF059669),
                   ),
                   const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    runSpacing: 4,
                     children: [
                       Text(
                         'Measured Reduction: ${prog.reductionAchievedTco2e.toStringAsFixed(1)} tCO2e (${prog.reductionAchievedPercentage.toStringAsFixed(1)}%)',
-                        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
                       ),
                       Text(
                         'Target Goal: ${prog.targetAchievementPercentage.toStringAsFixed(1)}% Achieved',
-                        style: const TextStyle(fontWeight: FontWeight.w700, color: CIColors.forest800, fontSize: 13),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: CIColors.forest800,
+                          fontSize: 13,
+                        ),
                       ),
                     ],
                   ),
@@ -429,38 +525,64 @@ class _DecarbonizationStrategyTabViewState
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 10,
-                    children: prog.scopeBreakdown.map((s) {
-                      return Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF9FAFB),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: const Color(0xFFE5E7EB)),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(s.scope, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 11)),
-                            const SizedBox(height: 4),
-                            Text(
-                              'Baseline: ${s.baselineEmissionsTco2e.toStringAsFixed(1)} tCO2e',
-                              style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280)),
-                            ),
-                            Text(
-                              'Current: ${s.currentEmissionsTco2e.toStringAsFixed(1)} tCO2e (${s.reductionPercentage >= 0 ? '-' : '+'}${s.reductionPercentage.abs().toStringAsFixed(1)}%)',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: s.reductionPercentage >= 0 ? const Color(0xFF059669) : const Color(0xFFDC2626),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final isMobile = constraints.maxWidth < 600;
+                      return Wrap(
+                        spacing: 12,
+                        runSpacing: 10,
+                        children: prog.scopeBreakdown.map((s) {
+                          return SizedBox(
+                            width: isMobile ? constraints.maxWidth : null,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF9FAFB),
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(
+                                  color: const Color(0xFFE5E7EB),
+                                ),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    s.scope,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'Baseline: ${s.baselineEmissionsTco2e.toStringAsFixed(1)} tCO2e',
+                                    softWrap: true,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: Color(0xFF6B7280),
+                                    ),
+                                  ),
+                                  Text(
+                                    'Current: ${s.currentEmissionsTco2e.toStringAsFixed(1)} tCO2e (${s.reductionPercentage >= 0 ? '-' : '+'}${s.reductionPercentage.abs().toStringAsFixed(1)}%)',
+                                    softWrap: true,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: s.reductionPercentage >= 0
+                                          ? const Color(0xFF059669)
+                                          : const Color(0xFFDC2626),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          ],
-                        ),
+                          );
+                        }).toList(),
                       );
-                    }).toList(),
+                    },
                   ),
                 ],
               ),
@@ -484,7 +606,11 @@ class _DecarbonizationStrategyTabViewState
           padding: const EdgeInsets.all(32),
           child: Column(
             children: [
-              const Icon(Icons.auto_graph_rounded, size: 48, color: Color(0xFF9CA3AF)),
+              const Icon(
+                Icons.auto_graph_rounded,
+                size: 48,
+                color: Color(0xFF9CA3AF),
+              ),
               const SizedBox(height: 12),
               Text('No Decarbonization Scenarios', style: CITypography.h3),
               const SizedBox(height: 6),
@@ -496,9 +622,15 @@ class _DecarbonizationStrategyTabViewState
               const SizedBox(height: 16),
               ElevatedButton.icon(
                 onPressed: () => _showCreateScenarioDialog(context),
-                icon: const Icon(Icons.add_rounded, size: 16, color: Colors.white),
+                icon: const Icon(
+                  Icons.add_rounded,
+                  size: 16,
+                  color: Colors.white,
+                ),
                 label: const Text('Create First Scenario'),
-                style: ElevatedButton.styleFrom(backgroundColor: CIColors.forest800),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: CIColors.forest800,
+                ),
               ),
             ],
           ),
@@ -510,10 +642,16 @@ class _DecarbonizationStrategyTabViewState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Scenario Selection & Version Snapshot Bar
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 10,
           children: [
-            Row(
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 6,
               children: [
                 DropdownButton<String>(
                   value: selectedScenario?.id,
@@ -531,33 +669,61 @@ class _DecarbonizationStrategyTabViewState
                     }
                   },
                 ),
-                const SizedBox(width: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFF3F4F6),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
                     '${selectedScenario?.scope2Method ?? 'LOCATION_BASED'} • ${selectedScenario?.currency ?? 'INR'}',
-                    style: const TextStyle(fontSize: 11, color: Color(0xFF4B5563)),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: Color(0xFF4B5563),
+                    ),
                   ),
                 ),
               ],
             ),
-            Row(
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 6,
               children: [
                 OutlinedButton.icon(
-                  onPressed: () => _showFreezeVersionDialog(context, selectedScenario!),
-                  icon: const Icon(Icons.camera_alt_outlined, size: 15, color: Color(0xFF374151)),
-                  label: const Text('Save Version Snapshot', style: TextStyle(fontSize: 12, color: Color(0xFF374151))),
+                  onPressed: () =>
+                      _showFreezeVersionDialog(context, selectedScenario!),
+                  icon: const Icon(
+                    Icons.camera_alt_outlined,
+                    size: 15,
+                    color: Color(0xFF374151),
+                  ),
+                  label: const Text(
+                    'Save Version Snapshot',
+                    style: TextStyle(fontSize: 12, color: Color(0xFF374151)),
+                  ),
                 ),
-                const SizedBox(width: 8),
                 ElevatedButton.icon(
-                  onPressed: () => _showAddInterventionDialog(context, selectedScenario!, state.interventionLibrary),
-                  icon: const Icon(Icons.add_rounded, size: 15, color: Colors.white),
-                  label: const Text('Add Intervention', style: TextStyle(fontSize: 12, color: Colors.white)),
-                  style: ElevatedButton.styleFrom(backgroundColor: CIColors.forest800),
+                  onPressed: () => _showAddInterventionDialog(
+                    context,
+                    selectedScenario!,
+                    state.interventionLibrary,
+                  ),
+                  icon: const Icon(
+                    Icons.add_rounded,
+                    size: 15,
+                    color: Colors.white,
+                  ),
+                  label: const Text(
+                    'Add Intervention',
+                    style: TextStyle(fontSize: 12, color: Colors.white),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: CIColors.forest800,
+                  ),
                 ),
               ],
             ),
@@ -592,12 +758,18 @@ class _DecarbonizationStrategyTabViewState
                           const SizedBox(height: 4),
                           Text(
                             'Deterministic simulation from verified baseline (${sim.baselineEmissionsTco2e.toStringAsFixed(1)} tCO2e)',
-                            style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Color(0xFF6B7280),
+                            ),
                           ),
                         ],
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: const Color(0xFFECFDF5),
                           borderRadius: BorderRadius.circular(6),
@@ -619,24 +791,116 @@ class _DecarbonizationStrategyTabViewState
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: DataTable(
-                      headingRowColor: WidgetStateProperty.all(const Color(0xFFF9FAFB)),
+                      headingRowColor: WidgetStateProperty.all(
+                        const Color(0xFFF9FAFB),
+                      ),
                       columns: const [
-                        DataColumn(label: Text('Year', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12))),
-                        DataColumn(label: Text('Baseline', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12))),
-                        DataColumn(label: Text('Simulated Footprint', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12))),
-                        DataColumn(label: Text('Annual Reduction', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12))),
-                        DataColumn(label: Text('Cumulative Avoided', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12))),
-                        DataColumn(label: Text('Active Interventions', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12))),
+                        DataColumn(
+                          label: Text(
+                            'Year',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                        DataColumn(
+                          label: Text(
+                            'Baseline',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                        DataColumn(
+                          label: Text(
+                            'Simulated Footprint',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                        DataColumn(
+                          label: Text(
+                            'Annual Reduction',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                        DataColumn(
+                          label: Text(
+                            'Cumulative Avoided',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                        DataColumn(
+                          label: Text(
+                            'Active Interventions',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
                       ],
                       rows: sim.pathway.map((p) {
-                        return DataRow(cells: [
-                          DataCell(Text('${p.year}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12))),
-                          DataCell(Text('${p.baselineEmissionsTco2e.toStringAsFixed(1)} tCO2e', style: const TextStyle(fontSize: 12))),
-                          DataCell(Text('${p.simulatedEmissionsTco2e.toStringAsFixed(1)} tCO2e', style: const TextStyle(fontWeight: FontWeight.w700, color: CIColors.forest800, fontSize: 12))),
-                          DataCell(Text('-${p.annualReductionTco2e.toStringAsFixed(1)} tCO2e', style: const TextStyle(fontSize: 12, color: Color(0xFF059669)))),
-                          DataCell(Text('${p.cumulativeReductionTco2e.toStringAsFixed(1)} tCO2e', style: const TextStyle(fontSize: 12))),
-                          DataCell(Text('${p.activeInterventionsCount}', style: const TextStyle(fontSize: 12))),
-                        ]);
+                        return DataRow(
+                          cells: [
+                            DataCell(
+                              Text(
+                                '${p.year}',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                            DataCell(
+                              Text(
+                                '${p.baselineEmissionsTco2e.toStringAsFixed(1)} tCO2e',
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                            ),
+                            DataCell(
+                              Text(
+                                '${p.simulatedEmissionsTco2e.toStringAsFixed(1)} tCO2e',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  color: CIColors.forest800,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                            DataCell(
+                              Text(
+                                '-${p.annualReductionTco2e.toStringAsFixed(1)} tCO2e',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Color(0xFF059669),
+                                ),
+                              ),
+                            ),
+                            DataCell(
+                              Text(
+                                '${p.cumulativeReductionTco2e.toStringAsFixed(1)} tCO2e',
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                            ),
+                            DataCell(
+                              Text(
+                                '${p.activeInterventionsCount}',
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                            ),
+                          ],
+                        );
                       }).toList(),
                     ),
                   ),
@@ -652,7 +916,10 @@ class _DecarbonizationStrategyTabViewState
         ],
 
         // Configured Interventions List
-        Text('Configured Decarbonization Interventions', style: CITypography.h3),
+        Text(
+          'Configured Decarbonization Interventions',
+          style: CITypography.h3,
+        ),
         const SizedBox(height: 12),
         if (selectedScenario != null && selectedScenario.interventions.isEmpty)
           const Padding(
@@ -680,12 +947,18 @@ class _DecarbonizationStrategyTabViewState
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: itv.isEligible ? const Color(0xFFE0F2FE) : const Color(0xFFFEE2E2),
+                          color: itv.isEligible
+                              ? const Color(0xFFE0F2FE)
+                              : const Color(0xFFFEE2E2),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Icon(
-                          itv.isEligible ? Icons.energy_savings_leaf_rounded : Icons.block_rounded,
-                          color: itv.isEligible ? const Color(0xFF0369A1) : const Color(0xFFDC2626),
+                          itv.isEligible
+                              ? Icons.energy_savings_leaf_rounded
+                              : Icons.block_rounded,
+                          color: itv.isEligible
+                              ? const Color(0xFF0369A1)
+                              : const Color(0xFFDC2626),
                           size: 20,
                         ),
                       ),
@@ -696,21 +969,41 @@ class _DecarbonizationStrategyTabViewState
                           children: [
                             Row(
                               children: [
-                                Text(itv.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                                Text(
+                                  itv.name,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 14,
+                                  ),
+                                ),
                                 const SizedBox(width: 8),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 2,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: const Color(0xFFF3F4F6),
                                     borderRadius: BorderRadius.circular(4),
                                   ),
-                                  child: Text(itv.interventionType, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600)),
+                                  child: Text(
+                                    itv.interventionType,
+                                    style: const TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
                                 ),
                                 const SizedBox(width: 6),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 2,
+                                  ),
                                   decoration: BoxDecoration(
-                                    color: itv.isEligible ? const Color(0xFFECFDF5) : const Color(0xFFFEF2F2),
+                                    color: itv.isEligible
+                                        ? const Color(0xFFECFDF5)
+                                        : const Color(0xFFFEF2F2),
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: Text(
@@ -718,7 +1011,9 @@ class _DecarbonizationStrategyTabViewState
                                     style: TextStyle(
                                       fontSize: 10,
                                       fontWeight: FontWeight.w700,
-                                      color: itv.isEligible ? const Color(0xFF065F46) : const Color(0xFF991B1B),
+                                      color: itv.isEligible
+                                          ? const Color(0xFF065F46)
+                                          : const Color(0xFF991B1B),
                                     ),
                                   ),
                                 ),
@@ -727,45 +1022,74 @@ class _DecarbonizationStrategyTabViewState
                             const SizedBox(height: 6),
                             Text(
                               '${itv.scope} • ${itv.category} • Timeline: ${itv.startYear} -> ${itv.completionYear}',
-                              style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Color(0xFF6B7280),
+                              ),
                             ),
                             const SizedBox(height: 6),
                             Row(
                               children: [
                                 Text(
                                   'Baseline: ${itv.baselineEmissionsTco2e.toStringAsFixed(1)} tCO2e',
-                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                 ),
                                 const SizedBox(width: 16),
                                 Text(
                                   'Reduction: -${itv.reductionPercentage.toStringAsFixed(0)}% (${itv.annualReductionTco2e.toStringAsFixed(1)} tCO2e/yr)',
-                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF059669)),
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF059669),
+                                  ),
                                 ),
                                 if (itv.paybackPeriodYears != null) ...[
                                   const SizedBox(width: 16),
                                   Text(
                                     'Payback: ${itv.paybackPeriodYears!.toStringAsFixed(1)} yrs',
-                                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF2563EB)),
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF2563EB),
+                                    ),
                                   ),
                                 ],
                               ],
                             ),
-                            if (!itv.isEligible && itv.eligibilityReason != null) ...[
+                            if (!itv.isEligible &&
+                                itv.eligibilityReason != null) ...[
                               const SizedBox(height: 4),
                               Text(
                                 itv.eligibilityReason!,
-                                style: const TextStyle(color: Color(0xFFDC2626), fontSize: 11, fontStyle: FontStyle.italic),
+                                style: const TextStyle(
+                                  color: Color(0xFFDC2626),
+                                  fontSize: 11,
+                                  fontStyle: FontStyle.italic,
+                                ),
                               ),
                             ],
                           ],
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFF9CA3AF), size: 18),
+                        icon: const Icon(
+                          Icons.delete_outline_rounded,
+                          color: Color(0xFF9CA3AF),
+                          size: 18,
+                        ),
                         onPressed: () {
                           ref
-                              .read(enterpriseStrategyControllerProvider.notifier)
-                              .deleteIntervention(widget.organizationId, selectedScenario.id, itv.id);
+                              .read(
+                                enterpriseStrategyControllerProvider.notifier,
+                              )
+                              .deleteIntervention(
+                                widget.organizationId,
+                                selectedScenario.id,
+                                itv.id,
+                              );
                         },
                       ),
                     ],
@@ -792,11 +1116,19 @@ class _DecarbonizationStrategyTabViewState
         children: [
           const Row(
             children: [
-              Icon(Icons.warning_amber_rounded, color: Color(0xFFD97706), size: 20),
+              Icon(
+                Icons.warning_amber_rounded,
+                color: Color(0xFFD97706),
+                size: 20,
+              ),
               SizedBox(width: 8),
               Text(
                 'Double-Counting Prevention Active (Sequential Residual Abatement)',
-                style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF92400E), fontSize: 13),
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF92400E),
+                  fontSize: 13,
+                ),
               ),
             ],
           ),
@@ -819,23 +1151,41 @@ class _DecarbonizationStrategyTabViewState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 10,
+              runSpacing: 8,
               children: [
                 Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.monetization_on_rounded, color: CIColors.forest800, size: 20),
+                    const Icon(
+                      Icons.monetization_on_rounded,
+                      color: CIColors.forest800,
+                      size: 20,
+                    ),
                     const SizedBox(width: 8),
-                    Text('Financial & Business Impact Assessment', style: CITypography.h3),
+                    Text(
+                      'Financial & Business Impact Assessment',
+                      style: CITypography.h3,
+                    ),
                   ],
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
-                    color: fin.isComplete ? const Color(0xFFECFDF5) : const Color(0xFFFFFBEB),
+                    color: fin.isComplete
+                        ? const Color(0xFFECFDF5)
+                        : const Color(0xFFFFFBEB),
                     borderRadius: BorderRadius.circular(4),
                     border: Border.all(
-                      color: fin.isComplete ? const Color(0xFFA7F3D0) : const Color(0xFFFDE68A),
+                      color: fin.isComplete
+                          ? const Color(0xFFA7F3D0)
+                          : const Color(0xFFFDE68A),
                     ),
                   ),
                   child: Text(
@@ -843,7 +1193,9 @@ class _DecarbonizationStrategyTabViewState
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
-                      color: fin.isComplete ? const Color(0xFF065F46) : const Color(0xFF92400E),
+                      color: fin.isComplete
+                          ? const Color(0xFF065F46)
+                          : const Color(0xFF92400E),
                     ),
                   ),
                 ),
@@ -859,44 +1211,69 @@ class _DecarbonizationStrategyTabViewState
                 ),
                 child: Text(
                   'Missing financial inputs: ${fin.missingInputs.join(", ")}. Financial metrics are only evaluated when inputs are supplied; zero returns are invented.',
-                  style: const TextStyle(fontSize: 11.5, color: Color(0xFF6B7280)),
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: Color(0xFF6B7280),
+                  ),
                 ),
               ),
               const SizedBox(height: 14),
             ],
-            Row(
-              children: [
-                Expanded(
-                  child: _buildFinancialMetricTile(
+            Builder(
+              builder: (context) {
+                final isMobile = MediaQuery.sizeOf(context).width < 700;
+                final items = [
+                  _buildFinancialMetricTile(
                     'Total CAPEX',
-                    fin.totalCapex != null ? '${fin.currency} ${fin.totalCapex!.toStringAsFixed(0)}' : 'N/A',
+                    fin.totalCapex != null
+                        ? '${fin.currency} ${fin.totalCapex!.toStringAsFixed(0)}'
+                        : 'N/A',
                   ),
-                ),
-                Expanded(
-                  child: _buildFinancialMetricTile(
+                  _buildFinancialMetricTile(
                     'Annual Net Savings',
-                    fin.netAnnualSavings != null ? '${fin.currency} ${fin.netAnnualSavings!.toStringAsFixed(0)}/yr' : 'N/A',
+                    fin.netAnnualSavings != null
+                        ? '${fin.currency} ${fin.netAnnualSavings!.toStringAsFixed(0)}/yr'
+                        : 'N/A',
                   ),
-                ),
-                Expanded(
-                  child: _buildFinancialMetricTile(
+                  _buildFinancialMetricTile(
                     'Payback Period',
-                    fin.paybackPeriodYears != null ? '${fin.paybackPeriodYears!.toStringAsFixed(1)} yrs' : 'N/A',
+                    fin.paybackPeriodYears != null
+                        ? '${fin.paybackPeriodYears!.toStringAsFixed(1)} yrs'
+                        : 'N/A',
                   ),
-                ),
-                Expanded(
-                  child: _buildFinancialMetricTile(
+                  _buildFinancialMetricTile(
                     'Net Present Value (NPV)',
-                    fin.npv != null ? '${fin.currency} ${fin.npv!.toStringAsFixed(0)}' : 'N/A',
+                    fin.npv != null
+                        ? '${fin.currency} ${fin.npv!.toStringAsFixed(0)}'
+                        : 'N/A',
                   ),
-                ),
-                Expanded(
-                  child: _buildFinancialMetricTile(
+                  _buildFinancialMetricTile(
                     'Cost per tCO2e Avoided',
-                    fin.costPerTco2eAvoided != null ? '${fin.currency} ${fin.costPerTco2eAvoided!.toStringAsFixed(1)}' : 'N/A',
+                    fin.costPerTco2eAvoided != null
+                        ? '${fin.currency} ${fin.costPerTco2eAvoided!.toStringAsFixed(1)}'
+                        : 'N/A',
                   ),
-                ),
-              ],
+                ];
+
+                if (isMobile) {
+                  return Wrap(
+                    spacing: 16,
+                    runSpacing: 14,
+                    children: items.map((tile) {
+                      final itemWidth =
+                          (MediaQuery.sizeOf(context).width - 88) / 2;
+                      return SizedBox(
+                        width: itemWidth.clamp(130.0, 300.0),
+                        child: tile,
+                      );
+                    }).toList(),
+                  );
+                }
+
+                return Row(
+                  children: items.map((tile) => Expanded(child: tile)).toList(),
+                );
+              },
             ),
           ],
         ),
@@ -908,11 +1285,18 @@ class _DecarbonizationStrategyTabViewState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280))),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280)),
+        ),
         const SizedBox(height: 4),
         Text(
           value,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF111827),
+          ),
         ),
       ],
     );
@@ -928,7 +1312,11 @@ class _DecarbonizationStrategyTabViewState
           padding: const EdgeInsets.all(32),
           child: Column(
             children: [
-              const Icon(Icons.compare_arrows_rounded, size: 48, color: Color(0xFF9CA3AF)),
+              const Icon(
+                Icons.compare_arrows_rounded,
+                size: 48,
+                color: Color(0xFF9CA3AF),
+              ),
               const SizedBox(height: 12),
               Text('At Least 2 Scenarios Required', style: CITypography.h3),
               const SizedBox(height: 6),
@@ -957,22 +1345,34 @@ class _DecarbonizationStrategyTabViewState
                     .read(enterpriseStrategyControllerProvider.notifier)
                     .compareScenarios(widget.organizationId, ids);
               },
-              icon: const Icon(Icons.refresh_rounded, size: 15, color: Colors.white),
-              label: const Text('Run Comparison', style: TextStyle(fontSize: 12, color: Colors.white)),
-              style: ElevatedButton.styleFrom(backgroundColor: CIColors.forest800),
+              icon: const Icon(
+                Icons.refresh_rounded,
+                size: 15,
+                color: Colors.white,
+              ),
+              label: const Text(
+                'Run Comparison',
+                style: TextStyle(fontSize: 12, color: Colors.white),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: CIColors.forest800,
+              ),
             ),
           ],
         ),
         const SizedBox(height: 16),
         // Comparison Cards
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: scenarios.map((s) {
-            final sim = s.simulationResult;
-            return Expanded(
-              child: Card(
+        Builder(
+          builder: (context) {
+            final isMobile = MediaQuery.sizeOf(context).width < 700;
+            final cards = scenarios.map((s) {
+              final sim = s.simulationResult;
+              return Card(
                 elevation: 0,
-                margin: const EdgeInsets.only(right: 12),
+                margin: EdgeInsets.only(
+                  right: isMobile ? 0 : 12,
+                  bottom: isMobile ? 12 : 0,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                   side: const BorderSide(color: Color(0xFFE5E7EB)),
@@ -982,25 +1382,70 @@ class _DecarbonizationStrategyTabViewState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(s.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                      Text(
+                        s.name,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                        ),
+                      ),
                       const SizedBox(height: 4),
-                      Text('v${s.currentVersion} • ${s.baselineYear} -> ${s.targetYear}', style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280))),
+                      Text(
+                        'v${s.currentVersion} • ${s.baselineYear} -> ${s.targetYear}',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: Color(0xFF6B7280),
+                        ),
+                      ),
                       const SizedBox(height: 12),
-                      _buildMetricRow('Baseline Footprint', '${sim?.baselineEmissionsTco2e.toStringAsFixed(1) ?? s.baselineYear} tCO2e'),
-                      _buildMetricRow('Target Year Simulated', '${sim?.targetYearSimulatedEmissionsTco2e.toStringAsFixed(1) ?? 'N/A'} tCO2e'),
-                      _buildMetricRow('Annual Reduction', '-${sim?.totalAnnualReductionTco2e.toStringAsFixed(1) ?? 'N/A'} tCO2e'),
-                      _buildMetricRow('Total Abatement', '-${sim?.reductionPercentage.toStringAsFixed(1) ?? 'N/A'}%'),
-                      _buildMetricRow('Active Interventions', '${s.interventions.length}'),
+                      _buildMetricRow(
+                        'Baseline Footprint',
+                        '${sim?.baselineEmissionsTco2e.toStringAsFixed(1) ?? s.baselineYear} tCO2e',
+                      ),
+                      _buildMetricRow(
+                        'Target Year Simulated',
+                        '${sim?.targetYearSimulatedEmissionsTco2e.toStringAsFixed(1) ?? 'N/A'} tCO2e',
+                      ),
+                      _buildMetricRow(
+                        'Annual Reduction',
+                        '-${sim?.totalAnnualReductionTco2e.toStringAsFixed(1) ?? 'N/A'} tCO2e',
+                      ),
+                      _buildMetricRow(
+                        'Total Abatement',
+                        '-${sim?.reductionPercentage.toStringAsFixed(1) ?? 'N/A'}%',
+                      ),
+                      _buildMetricRow(
+                        'Active Interventions',
+                        '${s.interventions.length}',
+                      ),
                       if (sim?.financialAssessment.totalCapex != null)
-                        _buildMetricRow('CAPEX', '${sim!.financialAssessment.currency} ${sim.financialAssessment.totalCapex!.toStringAsFixed(0)}'),
+                        _buildMetricRow(
+                          'CAPEX',
+                          '${sim!.financialAssessment.currency} ${sim.financialAssessment.totalCapex!.toStringAsFixed(0)}',
+                        ),
                       if (sim?.financialAssessment.paybackPeriodYears != null)
-                        _buildMetricRow('Payback', '${sim!.financialAssessment.paybackPeriodYears!.toStringAsFixed(1)} yrs'),
+                        _buildMetricRow(
+                          'Payback',
+                          '${sim!.financialAssessment.paybackPeriodYears!.toStringAsFixed(1)} yrs',
+                        ),
                     ],
                   ),
                 ),
-              ),
+              );
+            }).toList();
+
+            if (isMobile) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: cards,
+              );
+            }
+
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: cards.map((c) => Expanded(child: c)).toList(),
             );
-          }).toList(),
+          },
         ),
       ],
     );
@@ -1012,14 +1457,30 @@ class _DecarbonizationStrategyTabViewState
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(fontSize: 11.5, color: Color(0xFF6B7280))),
-          Text(value, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(fontSize: 11.5, color: Color(0xFF6B7280)),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            value,
+            style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildKpiCard(String title, String value, String subtitle, IconData icon, Color color) {
+  Widget _buildKpiCard(
+    String title,
+    String value,
+    String subtitle,
+    IconData icon,
+    Color color,
+  ) {
     return CICard(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -1029,14 +1490,35 @@ class _DecarbonizationStrategyTabViewState
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(title, style: const TextStyle(fontSize: 11.5, color: Color(0xFF6B7280), fontWeight: FontWeight.w500)),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: Color(0xFF6B7280),
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
                 Icon(icon, color: color, size: 18),
               ],
             ),
             const SizedBox(height: 8),
-            Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF111827))),
+            Text(
+              value,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF111827),
+              ),
+            ),
             const SizedBox(height: 4),
-            Text(subtitle, style: TextStyle(fontSize: 10.5, color: color, fontWeight: FontWeight.w600)),
+            Text(
+              subtitle,
+              style: TextStyle(
+                fontSize: 10.5,
+                color: color,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ],
         ),
       ),
@@ -1047,7 +1529,9 @@ class _DecarbonizationStrategyTabViewState
 
   void _showAddTargetDialog(BuildContext context) {
     final nameCtrl = TextEditingController(text: '2030 Climate Net-50 Goal');
-    final descCtrl = TextEditingController(text: '50% reduction against verified base year');
+    final descCtrl = TextEditingController(
+      text: '50% reduction against verified base year',
+    );
     final baseYearCtrl = TextEditingController(text: '2024');
     final targetYearCtrl = TextEditingController(text: '2030');
     final redPctCtrl = TextEditingController(text: '50.0');
@@ -1059,6 +1543,10 @@ class _DecarbonizationStrategyTabViewState
         return StatefulBuilder(
           builder: (ctx, setDialogState) {
             return AlertDialog(
+              insetPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 24,
+              ),
               title: const Text('Define Enterprise Reduction Target'),
               content: SingleChildScrollView(
                 child: Column(
@@ -1066,12 +1554,18 @@ class _DecarbonizationStrategyTabViewState
                   children: [
                     TextField(
                       controller: nameCtrl,
-                      decoration: const InputDecoration(labelText: 'Target Name', border: OutlineInputBorder()),
+                      decoration: const InputDecoration(
+                        labelText: 'Target Name',
+                        border: OutlineInputBorder(),
+                      ),
                     ),
                     const SizedBox(height: 12),
                     TextField(
                       controller: descCtrl,
-                      decoration: const InputDecoration(labelText: 'Description', border: OutlineInputBorder()),
+                      decoration: const InputDecoration(
+                        labelText: 'Description',
+                        border: OutlineInputBorder(),
+                      ),
                     ),
                     const SizedBox(height: 12),
                     Row(
@@ -1080,7 +1574,10 @@ class _DecarbonizationStrategyTabViewState
                           child: TextField(
                             controller: baseYearCtrl,
                             keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(labelText: 'Baseline Year', border: OutlineInputBorder()),
+                            decoration: const InputDecoration(
+                              labelText: 'Baseline Year',
+                              border: OutlineInputBorder(),
+                            ),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -1088,7 +1585,10 @@ class _DecarbonizationStrategyTabViewState
                           child: TextField(
                             controller: targetYearCtrl,
                             keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(labelText: 'Target Year', border: OutlineInputBorder()),
+                            decoration: const InputDecoration(
+                              labelText: 'Target Year',
+                              border: OutlineInputBorder(),
+                            ),
                           ),
                         ),
                       ],
@@ -1097,15 +1597,27 @@ class _DecarbonizationStrategyTabViewState
                     TextField(
                       controller: redPctCtrl,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'Reduction Target (%)', border: OutlineInputBorder()),
+                      decoration: const InputDecoration(
+                        labelText: 'Reduction Target (%)',
+                        border: OutlineInputBorder(),
+                      ),
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       initialValue: scope2Method,
-                      decoration: const InputDecoration(labelText: 'Scope 2 Accounting Method', border: OutlineInputBorder()),
+                      decoration: const InputDecoration(
+                        labelText: 'Scope 2 Accounting Method',
+                        border: OutlineInputBorder(),
+                      ),
                       items: const [
-                        DropdownMenuItem(value: 'LOCATION_BASED', child: Text('Location-Based (Grid)')),
-                        DropdownMenuItem(value: 'MARKET_BASED', child: Text('Market-Based (Contractual)')),
+                        DropdownMenuItem(
+                          value: 'LOCATION_BASED',
+                          child: Text('Location-Based (Grid)'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'MARKET_BASED',
+                          child: Text('Market-Based (Contractual)'),
+                        ),
                       ],
                       onChanged: (v) {
                         if (v != null) setDialogState(() => scope2Method = v);
@@ -1115,25 +1627,35 @@ class _DecarbonizationStrategyTabViewState
                 ),
               ),
               actions: [
-                TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text('Cancel'),
+                ),
                 ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: CIColors.forest800),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: CIColors.forest800,
+                  ),
                   onPressed: () async {
                     Navigator.pop(ctx);
-                    await ref.read(enterpriseStrategyControllerProvider.notifier).createTarget(
-                      widget.organizationId,
-                      {
-                        'name': nameCtrl.text.trim(),
-                        'description': descCtrl.text.trim(),
-                        'baseline_year': int.tryParse(baseYearCtrl.text) ?? 2024,
-                        'target_year': int.tryParse(targetYearCtrl.text) ?? 2030,
-                        'target_reduction_percentage': double.tryParse(redPctCtrl.text) ?? 50.0,
-                        'scope2_method': scope2Method,
-                        'pathway_type': 'LINEAR',
-                      },
-                    );
+                    await ref
+                        .read(enterpriseStrategyControllerProvider.notifier)
+                        .createTarget(widget.organizationId, {
+                          'name': nameCtrl.text.trim(),
+                          'description': descCtrl.text.trim(),
+                          'baseline_year':
+                              int.tryParse(baseYearCtrl.text) ?? 2024,
+                          'target_year':
+                              int.tryParse(targetYearCtrl.text) ?? 2030,
+                          'target_reduction_percentage':
+                              double.tryParse(redPctCtrl.text) ?? 50.0,
+                          'scope2_method': scope2Method,
+                          'pathway_type': 'LINEAR',
+                        });
                   },
-                  child: const Text('Create Target', style: TextStyle(color: Colors.white)),
+                  child: const Text(
+                    'Create Target',
+                    style: TextStyle(color: Colors.white),
+                  ),
                 ),
               ],
             );
@@ -1144,7 +1666,9 @@ class _DecarbonizationStrategyTabViewState
   }
 
   void _showCreateScenarioDialog(BuildContext context) {
-    final nameCtrl = TextEditingController(text: 'Accelerated Clean Energy 2030');
+    final nameCtrl = TextEditingController(
+      text: 'Accelerated Clean Energy 2030',
+    );
     final baseYearCtrl = TextEditingController(text: '2024');
     final targetYearCtrl = TextEditingController(text: '2030');
     String currency = 'INR';
@@ -1162,7 +1686,10 @@ class _DecarbonizationStrategyTabViewState
                   children: [
                     TextField(
                       controller: nameCtrl,
-                      decoration: const InputDecoration(labelText: 'Scenario Name', border: OutlineInputBorder()),
+                      decoration: const InputDecoration(
+                        labelText: 'Scenario Name',
+                        border: OutlineInputBorder(),
+                      ),
                     ),
                     const SizedBox(height: 12),
                     Row(
@@ -1171,7 +1698,10 @@ class _DecarbonizationStrategyTabViewState
                           child: TextField(
                             controller: baseYearCtrl,
                             keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(labelText: 'Baseline Year', border: OutlineInputBorder()),
+                            decoration: const InputDecoration(
+                              labelText: 'Baseline Year',
+                              border: OutlineInputBorder(),
+                            ),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -1179,7 +1709,10 @@ class _DecarbonizationStrategyTabViewState
                           child: TextField(
                             controller: targetYearCtrl,
                             keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(labelText: 'Target Year', border: OutlineInputBorder()),
+                            decoration: const InputDecoration(
+                              labelText: 'Target Year',
+                              border: OutlineInputBorder(),
+                            ),
                           ),
                         ),
                       ],
@@ -1187,7 +1720,10 @@ class _DecarbonizationStrategyTabViewState
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       initialValue: currency,
-                      decoration: const InputDecoration(labelText: 'Currency', border: OutlineInputBorder()),
+                      decoration: const InputDecoration(
+                        labelText: 'Currency',
+                        border: OutlineInputBorder(),
+                      ),
                       items: const [
                         DropdownMenuItem(value: 'INR', child: Text('INR (₹)')),
                         DropdownMenuItem(value: 'USD', child: Text('USD (\$)')),
@@ -1202,23 +1738,32 @@ class _DecarbonizationStrategyTabViewState
                 ),
               ),
               actions: [
-                TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text('Cancel'),
+                ),
                 ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: CIColors.forest800),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: CIColors.forest800,
+                  ),
                   onPressed: () async {
                     Navigator.pop(ctx);
-                    await ref.read(enterpriseStrategyControllerProvider.notifier).createScenario(
-                      widget.organizationId,
-                      {
-                        'name': nameCtrl.text.trim(),
-                        'baseline_year': int.tryParse(baseYearCtrl.text) ?? 2024,
-                        'target_year': int.tryParse(targetYearCtrl.text) ?? 2030,
-                        'currency': currency,
-                        'scope2_method': 'LOCATION_BASED',
-                      },
-                    );
+                    await ref
+                        .read(enterpriseStrategyControllerProvider.notifier)
+                        .createScenario(widget.organizationId, {
+                          'name': nameCtrl.text.trim(),
+                          'baseline_year':
+                              int.tryParse(baseYearCtrl.text) ?? 2024,
+                          'target_year':
+                              int.tryParse(targetYearCtrl.text) ?? 2030,
+                          'currency': currency,
+                          'scope2_method': 'LOCATION_BASED',
+                        });
                   },
-                  child: const Text('Create Scenario', style: TextStyle(color: Colors.white)),
+                  child: const Text(
+                    'Create Scenario',
+                    style: TextStyle(color: Colors.white),
+                  ),
                 ),
               ],
             );
@@ -1249,8 +1794,12 @@ class _DecarbonizationStrategyTabViewState
 
     final nameCtrl = TextEditingController(text: selectedTpl.title);
     final redPctCtrl = TextEditingController(text: '35.0');
-    final startYearCtrl = TextEditingController(text: '${scenario.baselineYear + 1}');
-    final compYearCtrl = TextEditingController(text: '${scenario.baselineYear + 2}');
+    final startYearCtrl = TextEditingController(
+      text: '${scenario.baselineYear + 1}',
+    );
+    final compYearCtrl = TextEditingController(
+      text: '${scenario.baselineYear + 2}',
+    );
     final capexCtrl = TextEditingController();
     final savingsCtrl = TextEditingController();
 
@@ -1260,6 +1809,10 @@ class _DecarbonizationStrategyTabViewState
         return StatefulBuilder(
           builder: (ctx, setDialogState) {
             return AlertDialog(
+              insetPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 24,
+              ),
               title: const Text('Add Decarbonization Intervention'),
               content: SingleChildScrollView(
                 child: Column(
@@ -1268,16 +1821,24 @@ class _DecarbonizationStrategyTabViewState
                     if (library.isNotEmpty) ...[
                       DropdownButtonFormField<String>(
                         initialValue: selectedTpl.interventionType,
-                        decoration: const InputDecoration(labelText: 'Template Library', border: OutlineInputBorder()),
+                        decoration: const InputDecoration(
+                          labelText: 'Template Library',
+                          border: OutlineInputBorder(),
+                        ),
                         items: library.map((t) {
                           return DropdownMenuItem<String>(
                             value: t.interventionType,
-                            child: Text(t.title, overflow: TextOverflow.ellipsis),
+                            child: Text(
+                              t.title,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           );
                         }).toList(),
                         onChanged: (type) {
                           if (type != null) {
-                            final found = library.firstWhere((t) => t.interventionType == type);
+                            final found = library.firstWhere(
+                              (t) => t.interventionType == type,
+                            );
                             setDialogState(() {
                               selectedTpl = found;
                               nameCtrl.text = found.title;
@@ -1289,7 +1850,10 @@ class _DecarbonizationStrategyTabViewState
                     ],
                     TextField(
                       controller: nameCtrl,
-                      decoration: const InputDecoration(labelText: 'Intervention Name', border: OutlineInputBorder()),
+                      decoration: const InputDecoration(
+                        labelText: 'Intervention Name',
+                        border: OutlineInputBorder(),
+                      ),
                     ),
                     const SizedBox(height: 12),
                     Row(
@@ -1298,7 +1862,10 @@ class _DecarbonizationStrategyTabViewState
                           child: TextField(
                             controller: startYearCtrl,
                             keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(labelText: 'Start Year', border: OutlineInputBorder()),
+                            decoration: const InputDecoration(
+                              labelText: 'Start Year',
+                              border: OutlineInputBorder(),
+                            ),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -1306,7 +1873,10 @@ class _DecarbonizationStrategyTabViewState
                           child: TextField(
                             controller: compYearCtrl,
                             keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(labelText: 'Completion Year', border: OutlineInputBorder()),
+                            decoration: const InputDecoration(
+                              labelText: 'Completion Year',
+                              border: OutlineInputBorder(),
+                            ),
                           ),
                         ),
                       ],
@@ -1315,7 +1885,10 @@ class _DecarbonizationStrategyTabViewState
                     TextField(
                       controller: redPctCtrl,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'Reduction Potential (%)', border: OutlineInputBorder()),
+                      decoration: const InputDecoration(
+                        labelText: 'Reduction Potential (%)',
+                        border: OutlineInputBorder(),
+                      ),
                     ),
                     const SizedBox(height: 12),
                     Row(
@@ -1349,28 +1922,43 @@ class _DecarbonizationStrategyTabViewState
                 ),
               ),
               actions: [
-                TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text('Cancel'),
+                ),
                 ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: CIColors.forest800),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: CIColors.forest800,
+                  ),
                   onPressed: () async {
                     Navigator.pop(ctx);
-                    await ref.read(enterpriseStrategyControllerProvider.notifier).addIntervention(
-                      widget.organizationId,
-                      scenario.id,
-                      {
-                        'name': nameCtrl.text.trim(),
-                        'intervention_type': selectedTpl.interventionType,
-                        'scope': selectedTpl.defaultScope,
-                        'category': selectedTpl.defaultCategory,
-                        'start_year': int.tryParse(startYearCtrl.text) ?? (scenario.baselineYear + 1),
-                        'completion_year': int.tryParse(compYearCtrl.text) ?? (scenario.baselineYear + 2),
-                        'reduction_percentage': double.tryParse(redPctCtrl.text) ?? 35.0,
-                        if (capexCtrl.text.isNotEmpty) 'capex': double.tryParse(capexCtrl.text),
-                        if (savingsCtrl.text.isNotEmpty) 'annual_opex_savings': double.tryParse(savingsCtrl.text),
-                      },
-                    );
+                    await ref
+                        .read(enterpriseStrategyControllerProvider.notifier)
+                        .addIntervention(widget.organizationId, scenario.id, {
+                          'name': nameCtrl.text.trim(),
+                          'intervention_type': selectedTpl.interventionType,
+                          'scope': selectedTpl.defaultScope,
+                          'category': selectedTpl.defaultCategory,
+                          'start_year':
+                              int.tryParse(startYearCtrl.text) ??
+                              (scenario.baselineYear + 1),
+                          'completion_year':
+                              int.tryParse(compYearCtrl.text) ??
+                              (scenario.baselineYear + 2),
+                          'reduction_percentage':
+                              double.tryParse(redPctCtrl.text) ?? 35.0,
+                          if (capexCtrl.text.isNotEmpty)
+                            'capex': double.tryParse(capexCtrl.text),
+                          if (savingsCtrl.text.isNotEmpty)
+                            'annual_opex_savings': double.tryParse(
+                              savingsCtrl.text,
+                            ),
+                        });
                   },
-                  child: const Text('Add Intervention', style: TextStyle(color: Colors.white)),
+                  child: const Text(
+                    'Add Intervention',
+                    style: TextStyle(color: Colors.white),
+                  ),
                 ),
               ],
             );
@@ -1380,8 +1968,13 @@ class _DecarbonizationStrategyTabViewState
     );
   }
 
-  void _showFreezeVersionDialog(BuildContext context, DecarbonizationScenarioModel scenario) {
-    final nameCtrl = TextEditingController(text: 'v${scenario.currentVersion}.0 Approved Plan');
+  void _showFreezeVersionDialog(
+    BuildContext context,
+    DecarbonizationScenarioModel scenario,
+  ) {
+    final nameCtrl = TextEditingController(
+      text: 'v${scenario.currentVersion}.0 Approved Plan',
+    );
     final descCtrl = TextEditingController();
 
     showDialog(
@@ -1394,29 +1987,45 @@ class _DecarbonizationStrategyTabViewState
             children: [
               TextField(
                 controller: nameCtrl,
-                decoration: const InputDecoration(labelText: 'Version Name', border: OutlineInputBorder()),
+                decoration: const InputDecoration(
+                  labelText: 'Version Name',
+                  border: OutlineInputBorder(),
+                ),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: descCtrl,
-                decoration: const InputDecoration(labelText: 'Audit Notes / Approver', border: OutlineInputBorder()),
+                decoration: const InputDecoration(
+                  labelText: 'Audit Notes / Approver',
+                  border: OutlineInputBorder(),
+                ),
               ),
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: CIColors.forest800),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: CIColors.forest800,
+              ),
               onPressed: () async {
                 Navigator.pop(ctx);
-                await ref.read(enterpriseStrategyControllerProvider.notifier).freezeVersion(
-                  widget.organizationId,
-                  scenario.id,
-                  nameCtrl.text.trim(),
-                  descCtrl.text.trim(),
-                );
+                await ref
+                    .read(enterpriseStrategyControllerProvider.notifier)
+                    .freezeVersion(
+                      widget.organizationId,
+                      scenario.id,
+                      nameCtrl.text.trim(),
+                      descCtrl.text.trim(),
+                    );
               },
-              child: const Text('Freeze Snapshot', style: TextStyle(color: Colors.white)),
+              child: const Text(
+                'Freeze Snapshot',
+                style: TextStyle(color: Colors.white),
+              ),
             ),
           ],
         );
