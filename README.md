@@ -33,72 +33,96 @@ The **Carbon Intelligence Platform** bridges individual climate responsibility a
 
 ## 📸 Visual Feature Showcase
 
-### 1. Enterprise Authentication & Multi-Tenant Access
-Secure, token-based authentication supporting both enterprise corporate administrators and personal user accounts with role-based access control (RBAC) and isolated workspace contexts.
+### 🧑 Part 1: Personal Carbon Intelligence Platform
+
+#### 1. Personal Sustainability Overview & Dynamic 0–100 Scoring
+An interactive personal carbon intelligence overview displaying live footprint tracking across Scope 1 (Direct - Transport), Scope 2 (Indirect - Electricity), and Scope 3 (Value Chain - Public Transit). Includes an automated 0–100 Personal Sustainability Score with 4-pillar evaluation (US-09-P) and personalized AI-driven reduction recommendations (EV transition, transit substitution, carpooling, and active mobility).
 
 <div align="center">
-  <img src="docs/screenshots/enterprise_auth_login.png" alt="Enterprise Authentication & Login" width="90%" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" />
-  <p><em>Figure 1: Enterprise corporate sign-in and workspace authentication.</em></p>
+  <img src="docs/screenshots/personal_overview.png" alt="Personal Sustainability Overview & Scoring" width="90%" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" />
+  <p><em>Figure 1: Personal carbon intelligence overview, dynamic sustainability index (0–100), and AI-driven reduction recommendations.</em></p>
 </div>
 
 ---
 
-### 2. Personal Carbon Tracking & Sustainability Scoring
-Individual carbon tracking engine featuring automated footprint classification, habit logging across commuting, diet, and energy, and dynamic sustainability scoring with peer benchmarking.
+#### 2. Scope-Level Emissions Tracking & Historical Attribution
+Granular emissions accounting categorizing emissions across Scopes 1, 2, and 3 with year-over-year percentage shifts (-4.5% YoY), highest category isolation (Car Commute / Travel at 3.91 kg CO₂e), 100% data completeness audit, and a paginated activity records log with CSV and PDF export capabilities.
 
 <div align="center">
-  <img src="docs/screenshots/personal_sustainability_dashboard.png" alt="Personal Sustainability Dashboard & Scoring" width="90%" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" />
-  <p><em>Figure 2: Personal footprint dashboard, category breakdowns, and reduction milestones.</em></p>
+  <img src="docs/screenshots/personal_emissions.png" alt="Personal Emissions Tracking & Scope Breakdown" width="90%" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" />
+  <p><em>Figure 2: Granular emissions ledger across Scopes 1, 2 & 3 with activity filters and reporting.</em></p>
 </div>
 
 ---
 
-### 3. Enterprise Dashboard & Multi-Scope Intelligence
-Holistic executive overview aggregating Scope 1 (Direct), Scope 2 (Indirect - Electricity), and Scope 3 (Supply Chain & Business Operations) emissions with live time-series tracking and consolidation controls.
+#### 3. Activity & Emission Sources Management with Utility Ingestion
+Comprehensive emission sources management across Electricity, Transportation, Fleet, Public Transit, Natural Gas, and Waste. Features drag-and-drop CSV utility data import with interactive column mapping previews, as well as pre-configured direct enterprise API integrations (SAP ERP Utility Link, Salesforce Net Zero).
 
 <div align="center">
-  <img src="docs/screenshots/enterprise_dashboard_overview.png" alt="Enterprise Dashboard Overview" width="90%" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" />
-  <p><em>Figure 3: Corporate executive dashboard and multi-scope emissions aggregation.</em></p>
+  <img src="docs/screenshots/personal_activity_sources.png" alt="Activity & Emission Sources Management" width="90%" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" />
+  <p><em>Figure 3: Activity source management, consumption logging, and CSV / ERP utility import pipeline.</em></p>
 </div>
 
 ---
 
-### 4. Operational Activity Ingestion & Provenance Audit
-Canonical data ingestion pipeline with dual ingestion paths: high-speed tabular import (CSV / XLSX) with automated column mapping, and manual operational entry with immediate verification workflows and unit normalization.
+#### 4. Real-Time What-If Scenario Simulation & ROI Sandbox (US-06-P)
+Interactive lifestyle adjustment simulator allowing users to model environmental and financial returns in real time without altering historical activity records (AC-06-05). Configurable sliders for daily car driving distance, vehicle fuel efficiency, fuel type, public transit adoption, and active mobility dynamically project annual avoided emissions (2.39 tonnes CO₂e/yr) and estimated financial savings ($1,109/yr across fuel, power, and shadow carbon value).
 
 <div align="center">
-  <img src="docs/screenshots/operational_activity_ingestion.png" alt="Operational Activity Ingestion & Provenance" width="90%" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" />
-  <p><em>Figure 4: Data ingestion workbench with audit provenance, batch history, and manual entry.</em></p>
+  <img src="docs/screenshots/personal_what_if_scenarios.png" alt="What-If Scenario Simulation & ROI Sandbox" width="90%" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" />
+  <p><em>Figure 4: Real-time What-If scenario sandbox with configurable lifestyle levers and sub-second financial ROI recalculation.</em></p>
 </div>
 
 ---
 
-### 5. GHG Protocol Accounting Engine & Verifiable Ledger
-Automated carbon accounting ledger delivering double-entry greenhouse gas calculations, emission factor lineage tracking, market-based versus location-based Scope 2 dual-reporting, and audit sign-off workflows.
+#### 5. Financial Carbon Costs & Operational Exposure (US-01 / US-02)
+Correlating historical monthly corporate and personal carbon emissions with regional carbon taxation, ETS prices, and energy surcharges. Features real-time carbon liability calculation ($636,939 total liability, $78.20/t effective EU/global carbon price), high-precision correlation modeling (r = 0.989 direct exposure), What-If cost mitigation projections ($127,388 annual savings), and focus-period expense breakdowns.
 
 <div align="center">
-  <img src="docs/screenshots/carbon_accounting_ledger.png" alt="GHG Protocol Carbon Accounting Engine & Ledger" width="90%" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" />
-  <p><em>Figure 5: Immutable emissions ledger, factor versioning, and compliance sign-offs.</em></p>
+  <img src="docs/screenshots/financial_carbon_costs.png" alt="Financial Carbon Costs & Operational Exposure" width="90%" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" />
+  <p><em>Figure 5: Financial liability correlation curve, effective carbon price tracking, and operational cost exposure.</em></p>
 </div>
 
 ---
 
-### 6. Decarbonization Strategy & Interactive What-If Simulator
-Interactive policy simulator enabling sustainability planners to model renewable energy switches, fleet electrification, and supply-chain supplier targets before committing capital expenditure.
+#### 6. Reduction Attribution Tracking & Behavioral AI Insights (US-10-P)
+Verifiable before-and-after emissions attribution isolating real lifestyle adjustments using paired pre/post period normalization. Tracks verified active initiatives (-8.4 kg CO₂e saved/day, 27.5% average footprint drop) including plant-forward dietary shifts, public transit commuting, and renewable home energy retrofits.
 
 <div align="center">
-  <img src="docs/screenshots/enterprise_decarbonization.png" alt="Decarbonization Strategy & What-If Simulation" width="90%" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" />
-  <p><em>Figure 6: Interactive scenario simulation and predictive carbon reduction impact modeling.</em></p>
+  <img src="docs/screenshots/personal_reduction_attribution.png" alt="Reduction Attribution Tracking & AI Insights" width="90%" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" />
+  <p><em>Figure 6: Verified reduction attribution tracking, initiative timelines, and normalized trend analysis.</em></p>
 </div>
 
 ---
 
-### 7. Strategic Decarbonization Roadmap & Initiative Attribution
-Program management suite for tracking corporate net-zero pledges, milestone completion, capital expenditure (CapEx) ROI, and verified initiative attribution.
+### 🏢 Part 2: Enterprise Carbon Suite & Infrastructure
+
+#### 7. Enterprise Operational Activity Ingestion & Canonical Provenance (Phase 2)
+Multi-tenant operational activity pipeline supporting high-throughput CSV/Excel uploads and manual operational entries. Automatically normalizes heterogeneous physical units (e.g. m³ of natural gas to canonical liters, metric weights, flight kilometers) and provides immutable audit provenance, reviewer sign-off workflows, and verified ledger transition.
 
 <div align="center">
-  <img src="docs/screenshots/decarbonization_roadmap.png" alt="Decarbonization Roadmap & Initiatives" width="90%" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" />
-  <p><em>Figure 7: Long-term decarbonization trajectory, milestone gantt, and initiative attribution.</em></p>
+  <img src="docs/screenshots/enterprise_activity_ingestion.png" alt="Enterprise Operational Activity Ingestion" width="90%" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" />
+  <p><em>Figure 7: Enterprise data ingestion pipeline with automated unit normalization, verified records, and audit status.</em></p>
+</div>
+
+---
+
+#### 8. Decarbonization Strategy & Science-Aligned Targets (Phase 5)
+Enterprise target management suite aligned with GHG Protocol corporate standards and SBTi pathways. Features active target monitoring (e.g. 2030 Climate Net-50 Goal, -50% reduction pledge), real-time Target Achievement Tracking (2026), verified historical performance breakdown by Scope 1, Scope 2 Location, and Scope 3, and deterministic intervention modeling.
+
+<div align="center">
+  <img src="docs/screenshots/enterprise_decarbonization_strategy.png" alt="Decarbonization Strategy & Targets" width="90%" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" />
+  <p><em>Figure 8: Corporate decarbonization roadmap, Target Achievement Tracker, and multi-scope progress breakdown.</em></p>
+</div>
+
+---
+
+#### 9. Software Infrastructure Carbon Footprint (US-04)
+Dedicated cloud and on-premise compute footprint accounting engine. Computes server emissions using dynamic SPECpower utilization curves, memory power draw, and cloud provider PUE averages (AWS: 1.15, GCP: 1.10, Azure: 1.18). Delivers compute vs. memory/storage breakdowns (69% compute, 31% memory/storage), daily energy consumption metrics (0.4 kWh/d), and monthly annualized carbon trajectory forecasts.
+
+<div align="center">
+  <img src="docs/screenshots/enterprise_software_footprint.png" alt="Software Infrastructure Carbon Footprint" width="90%" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" />
+  <p><em>Figure 9: Cloud and compute infrastructure carbon measurement (US-04) with SPECpower curves and monthly trajectory.</em></p>
 </div>
 
 ---
@@ -219,7 +243,16 @@ carbon-intelligence-platform/
 │   └── serve_no_cache.py                 # Local server with zero-cache HTTP headers
 │
 └── docs/                                 # Platform Specifications & Assets
-    ├── screenshots/                      # Feature showcase screenshots
+    ├── screenshots/                      # High-resolution feature showcase screenshots
+    │   ├── personal_overview.png         # Personal sustainability overview & score
+    │   ├── personal_emissions.png        # Scope 1, 2 & 3 emissions breakdown
+    │   ├── personal_activity_sources.png # Activity logging & utility data ingestion
+    │   ├── personal_what_if_scenarios.png# What-If scenario simulation sandbox
+    │   ├── financial_carbon_costs.png    # Financial carbon liability & correlation
+    │   ├── personal_reduction_attribution.png # Attribution tracking & AI insights
+    │   ├── enterprise_activity_ingestion.png # Operational activity ingestion & audit
+    │   ├── enterprise_decarbonization_strategy.png # Decarbonization strategy & targets
+    │   └── enterprise_software_footprint.png # Software compute footprint (US-04)
     └── phase-1-requirements/             # Functional & system specifications
 ```
 
