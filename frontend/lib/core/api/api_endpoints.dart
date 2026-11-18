@@ -81,14 +81,22 @@ class ApiEndpoints {
   static String personalInitiativeDelete(String id) => '/personal/initiatives/$id';
 
   // Phase 2: Enterprise Activities & Data Ingestion
-  static String orgActivities(String orgId) => '/organizations/$orgId/activities';
-  static String orgActivityDetail(String orgId, String activityId) => '/organizations/$orgId/activities/$activityId';
-  static String orgIngestionUpload(String orgId) => '/organizations/$orgId/ingestion/upload';
-  static String orgIngestionValidate(String orgId, String batchId) => '/organizations/$orgId/ingestion/$batchId/validate';
-  static String orgIngestionCommit(String orgId, String batchId) => '/organizations/$orgId/ingestion/$batchId/commit';
-  static String orgIngestionCancel(String orgId, String batchId) => '/organizations/$orgId/ingestion/$batchId/cancel';
-  static String orgIngestionBatches(String orgId) => '/organizations/$orgId/ingestion/batches';
-  static String orgIngestionBatchDetail(String orgId, String batchId) => '/organizations/$orgId/ingestion/batches/$batchId';
+  static String orgActivities(String orgId) =>
+      orgId.trim().isEmpty ? '/organizations/activities' : '/organizations/$orgId/activities';
+  static String orgActivityDetail(String orgId, String activityId) =>
+      orgId.trim().isEmpty ? '/organizations/activities/$activityId' : '/organizations/$orgId/activities/$activityId';
+  static String orgIngestionUpload(String orgId) =>
+      orgId.trim().isEmpty ? '/organizations/ingestion/upload' : '/organizations/$orgId/ingestion/upload';
+  static String orgIngestionValidate(String orgId, String batchId) =>
+      orgId.trim().isEmpty ? '/organizations/ingestion/$batchId/validate' : '/organizations/$orgId/ingestion/$batchId/validate';
+  static String orgIngestionCommit(String orgId, String batchId) =>
+      orgId.trim().isEmpty ? '/organizations/ingestion/$batchId/commit' : '/organizations/$orgId/ingestion/$batchId/commit';
+  static String orgIngestionCancel(String orgId, String batchId) =>
+      orgId.trim().isEmpty ? '/organizations/ingestion/$batchId/cancel' : '/organizations/$orgId/ingestion/$batchId/cancel';
+  static String orgIngestionBatches(String orgId) =>
+      orgId.trim().isEmpty ? '/organizations/ingestion/batches' : '/organizations/$orgId/ingestion/batches';
+  static String orgIngestionBatchDetail(String orgId, String batchId) =>
+      orgId.trim().isEmpty ? '/organizations/ingestion/batches/$batchId' : '/organizations/$orgId/ingestion/batches/$batchId';
 
   // Phase 2: Authoritative Emission Factor Registry
   static const String emissionFactors = '/emission-factors';

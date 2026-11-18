@@ -16,14 +16,20 @@ router = APIRouter()
 
 
 @router.post(
+    "/activities",
+    response_model=ActivityResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Record manual operational activity entry"
+)
+@router.post(
     "/{org_id}/activities",
     response_model=ActivityResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Record manual operational activity entry"
 )
 def create_manual_activity(
-    org_id: str,
     payload: ActivityCreate,
+    org_id: Optional[str] = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
     membership: OrganizationMember = Depends(require_org_member),
@@ -36,10 +42,11 @@ def create_manual_activity(
     ),
 ):
     """Creates a normalized manual activity record with organization-level authorization."""
+    target_org = membership.organization_id
     norm_qty, norm_unit = normalize_activity_quantity(payload.quantity, payload.unit)
 
     rec = ActivityRecord(
-        organization_id=org_id,
+        organization_id=target_org,
         unit_id=payload.unit_id,
         category=payload.category.upper(),
         activity_type=payload.activity_type,
@@ -66,7 +73,7 @@ def create_manual_activity(
             from app.services.accounting_engine import CarbonAccountingEngine
             CarbonAccountingEngine.process_organization_activities(
                 db=db,
-                organization_id=org_id,
+                organization_id=target_org,
                 reporting_period="ALL",
                 include_unverified=False,
                 user_id=current_user.id,
@@ -79,12 +86,17 @@ def create_manual_activity(
 
 
 @router.get(
+    "/activities",
+    response_model=List[ActivityResponse],
+    summary="List organization activity records"
+)
+@router.get(
     "/{org_id}/activities",
     response_model=List[ActivityResponse],
     summary="List organization activity records"
 )
 def list_activities(
-    org_id: str,
+    org_id: Optional[str] = None,
     category: Optional[str] = Query(None),
     status_filter: Optional[str] = Query(None, alias="status"),
     unit_id: Optional[str] = Query(None),
@@ -97,7 +109,8 @@ def list_activities(
     membership: OrganizationMember = Depends(require_org_member),
 ):
     """Retrieves paginated normalized activity records strictly scoped to tenant."""
-    query = select(ActivityRecord).where(ActivityRecord.organization_id == org_id)
+    target_org = membership.organization_id
+    query = select(ActivityRecord).where(ActivityRecord.organization_id == target_org)
 
     if category:
         query = query.where(ActivityRecord.category == category.upper())
@@ -116,22 +129,28 @@ def list_activities(
 
 
 @router.get(
+    "/activities/{activity_id}",
+    response_model=ActivityResponse,
+    summary="Get activity record details"
+)
+@router.get(
     "/{org_id}/activities/{activity_id}",
     response_model=ActivityResponse,
     summary="Get activity record details"
 )
 def get_activity_detail(
-    org_id: str,
     activity_id: str,
+    org_id: Optional[str] = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
     membership: OrganizationMember = Depends(require_org_member),
 ):
+    target_org = membership.organization_id
     rec = db.execute(
         select(ActivityRecord).where(
             and_(
                 ActivityRecord.id == activity_id,
-                ActivityRecord.organization_id == org_id
+                ActivityRecord.organization_id == target_org
             )
         )
     ).scalars().first()
@@ -142,7 +161,17 @@ def get_activity_detail(
 
 
 @router.patch(
+    "/activities/{activity_id}",
+    response_model=ActivityResponse,
+    summary="Update activity record"
+)
+@router.patch(
     "/{org_id}/activities/{activity_id}",
+    response_model=ActivityResponse,
+    summary="Update activity record"
+)
+@router.put(
+    "/activities/{activity_id}",
     response_model=ActivityResponse,
     summary="Update activity record"
 )
@@ -152,9 +181,9 @@ def get_activity_detail(
     summary="Update activity record"
 )
 def update_activity(
-    org_id: str,
     activity_id: str,
     payload: ActivityUpdate,
+    org_id: Optional[str] = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
     membership: OrganizationMember = Depends(require_org_member),
@@ -166,11 +195,12 @@ def update_activity(
         )
     ),
 ):
+    target_org = membership.organization_id
     rec = db.execute(
         select(ActivityRecord).where(
             and_(
                 ActivityRecord.id == activity_id,
-                ActivityRecord.organization_id == org_id
+                ActivityRecord.organization_id == target_org
             )
         )
     ).scalars().first()
@@ -200,13 +230,18 @@ def update_activity(
 
 
 @router.delete(
+    "/activities/{activity_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Delete activity record"
+)
+@router.delete(
     "/{org_id}/activities/{activity_id}",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Delete activity record"
 )
 def delete_activity(
-    org_id: str,
     activity_id: str,
+    org_id: Optional[str] = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
     membership: OrganizationMember = Depends(require_org_member),
@@ -217,11 +252,12 @@ def delete_activity(
         )
     ),
 ):
+    target_org = membership.organization_id
     rec = db.execute(
         select(ActivityRecord).where(
             and_(
                 ActivityRecord.id == activity_id,
-                ActivityRecord.organization_id == org_id
+                ActivityRecord.organization_id == target_org
             )
         )
     ).scalars().first()
@@ -235,7 +271,17 @@ def delete_activity(
 
 
 @router.post(
+    "/activities/{activity_id}/verify",
+    response_model=ActivityResponse,
+    summary="Approve and verify individual activity record"
+)
+@router.post(
     "/{org_id}/activities/{activity_id}/verify",
+    response_model=ActivityResponse,
+    summary="Approve and verify individual activity record"
+)
+@router.post(
+    "/activities/{activity_id}/approve",
     response_model=ActivityResponse,
     summary="Approve and verify individual activity record"
 )
@@ -245,8 +291,8 @@ def delete_activity(
     summary="Approve and verify individual activity record"
 )
 def verify_activity(
-    org_id: str,
     activity_id: str,
+    org_id: Optional[str] = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
     membership: OrganizationMember = Depends(require_org_member),
@@ -258,11 +304,12 @@ def verify_activity(
         )
     ),
 ):
+    target_org = membership.organization_id
     rec = db.execute(
         select(ActivityRecord).where(
             and_(
                 ActivityRecord.id == activity_id,
-                ActivityRecord.organization_id == org_id,
+                ActivityRecord.organization_id == target_org,
             )
         )
     ).scalars().first()
@@ -278,7 +325,7 @@ def verify_activity(
         from app.services.accounting_engine import CarbonAccountingEngine
         CarbonAccountingEngine.process_organization_activities(
             db=db,
-            organization_id=org_id,
+            organization_id=target_org,
             reporting_period="ALL",
             include_unverified=False,
             user_id=current_user.id,
@@ -291,13 +338,18 @@ def verify_activity(
 
 
 @router.post(
+    "/activities/{activity_id}/reject",
+    response_model=ActivityResponse,
+    summary="Reject individual activity record"
+)
+@router.post(
     "/{org_id}/activities/{activity_id}/reject",
     response_model=ActivityResponse,
     summary="Reject individual activity record"
 )
 def reject_activity(
-    org_id: str,
     activity_id: str,
+    org_id: Optional[str] = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
     membership: OrganizationMember = Depends(require_org_member),
@@ -309,11 +361,12 @@ def reject_activity(
         )
     ),
 ):
+    target_org = membership.organization_id
     rec = db.execute(
         select(ActivityRecord).where(
             and_(
                 ActivityRecord.id == activity_id,
-                ActivityRecord.organization_id == org_id,
+                ActivityRecord.organization_id == target_org,
             )
         )
     ).scalars().first()
@@ -328,7 +381,15 @@ def reject_activity(
 
 
 @router.post(
+    "/activities/verify-all",
+    summary="Approve and verify all pending activity records for organization"
+)
+@router.post(
     "/{org_id}/activities/verify-all",
+    summary="Approve and verify all pending activity records for organization"
+)
+@router.post(
+    "/activities/approve-all",
     summary="Approve and verify all pending activity records for organization"
 )
 @router.post(
@@ -336,7 +397,7 @@ def reject_activity(
     summary="Approve and verify all pending activity records for organization"
 )
 def verify_all_activities(
-    org_id: str,
+    org_id: Optional[str] = None,
     auto_calculate: bool = Query(True, description="Automatically trigger GHG calculation for verified activities"),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -349,10 +410,11 @@ def verify_all_activities(
         )
     ),
 ):
+    target_org = membership.organization_id
     pending_records = db.execute(
         select(ActivityRecord).where(
             and_(
-                ActivityRecord.organization_id == org_id,
+                ActivityRecord.organization_id == target_org,
                 ActivityRecord.review_status == ActivityReviewStatus.PENDING_REVIEW,
             )
         )
@@ -370,7 +432,7 @@ def verify_all_activities(
             from app.services.accounting_engine import CarbonAccountingEngine
             run, _ = CarbonAccountingEngine.process_organization_activities(
                 db=db,
-                organization_id=org_id,
+                organization_id=target_org,
                 reporting_period="ALL",
                 include_unverified=False,
                 user_id=current_user.id,
@@ -380,6 +442,12 @@ def verify_all_activities(
         except Exception as e:
             # Continue even if calculation needs manual parameters
             pass
+
+    return {
+        "verified_count": count,
+        "calculation_run_id": calc_run_id,
+        "message": f"Successfully approved and verified {count} activity records.",
+    }
 
     return {
         "verified_count": count,

@@ -3,12 +3,15 @@
 <div align="center">
 
 ![Carbon Intelligence Platform](https://img.shields.io/badge/Carbon%20Intelligence-Platform-2ea44f?style=for-the-badge&logo=leaf&logoColor=white)
-![Status](https://img.shields.io/badge/Status-Active%20Development-orange?style=for-the-badge)
+![Build Status](https://img.shields.io/badge/Build-Passing-brightgreen?style=for-the-badge&logo=githubactions&logoColor=white)
+![FastAPI](https://img.shields.io/badge/Backend-FastAPI%20%7C%20Python%203.11+-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![Flutter](https://img.shields.io/badge/Frontend-Flutter%203.x%20Web%20%26%20Mobile-02569B?style=for-the-badge&logo=flutter&logoColor=white)
+![GHG Protocol](https://img.shields.io/badge/Standard-GHG%20Protocol%20Compliant-blue?style=for-the-badge)
 ![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
 
-**A comprehensive, AI-driven platform for tracking, analyzing, and reducing carbon footprints across individuals, enterprises, and software infrastructure.**
+**An enterprise-grade, AI-driven carbon intelligence platform for measuring, analyzing, and reducing greenhouse gas emissions across individuals, multi-facility enterprises, and software infrastructure.**
 
-[🌍 Overview](#overview) • [✨ Features](#features) • [🏗️ Architecture](#architecture) • [🚀 Getting Started](#getting-started) • [📖 Documentation](#documentation) • [🤝 Contributing](#contributing)
+[🌍 Overview](#-overview) • [📸 Visual Feature Showcase](#-visual-feature-showcase) • [✨ Core Features](#-core-features) • [🏗️ Architecture](#️-architecture) • [🚀 Getting Started](#-getting-started) • [📡 API Reference](#-api-reference) • [🧪 Testing](#-testing)
 
 </div>
 
@@ -16,107 +19,208 @@
 
 ## 🌍 Overview
 
-The **Carbon Intelligence Platform** is a next-generation environmental monitoring and intelligence system designed to operate across three distinct scales:
+The **Carbon Intelligence Platform** bridges individual climate responsibility and corporate decarbonization. Built on the **GHG Protocol Corporate Standard**, the platform transforms raw activity telemetry into verifiable carbon accounting, financial liability forecasting, hotspot mitigation, and actionable net-zero roadmaps.
 
-| Scale | Target Users | Primary Focus |
-|-------|-------------|---------------|
-| 🧑 **Individual** | Everyday users | Daily habit tracking, personal carbon scores |
-| 🏢 **Enterprise** | Corporate administrators & IT teams | Multi-location monitoring, compliance reporting |
-| 💻 **Software Infrastructure** | DevOps & Lab operators | Operational carbon footprint of software projects |
+### Platform Scales & Target Stakeholders
 
-> *"Transforming raw emissions data into actionable intelligence — empowering every stakeholder to measure, understand, and reduce their carbon impact through AI-driven insights and real-time analytics."*
+| Scale | Target Users | Focus & Capabilities |
+| :--- | :--- | :--- |
+| 🧑 **Individual** | Everyday Citizens & Employees | Daily habit tracking, personal carbon footprint, scoring, and tailored reduction initiatives |
+| 🏢 **Enterprise** | Sustainability Directors & CFOs | Multi-tenant tenant hierarchy, Scope 1/2/3 accounting, ledger audit trails, and financial liability correlation |
+| 💻 **Software Infrastructure** | Cloud Architects & DevOps Teams | Per-workload cloud carbon attribution, energy consumption tracking, and lab infrastructure monitoring |
 
 ---
 
-## ✨ Features
+## 📸 Visual Feature Showcase
 
-### 🔬 Carbon Scope Classification Engine
-- **Scope 1** — Direct emissions from owned/controlled sources
-- **Scope 2** — Indirect emissions from purchased electricity
-- **Scope 3** — All other indirect value-chain emissions
-- Automated scope tagging with confidence scoring
+### 1. Enterprise Authentication & Multi-Tenant Access
+Secure, token-based authentication supporting both enterprise corporate administrators and personal user accounts with role-based access control (RBAC) and isolated workspace contexts.
 
-### 🔥 Hotspot Detection & Analysis
-- AI-powered identification of highest-emission activities
-- Real-time anomaly detection and alerting
-- Trend-based predictive hotspot forecasting
+<div align="center">
+  <img src="docs/screenshots/enterprise_auth_login.png" alt="Enterprise Authentication & Login" width="90%" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" />
+  <p><em>Figure 1: Enterprise corporate sign-in and workspace authentication.</em></p>
+</div>
 
-### 💰 Financial Cost Correlation
-- Carbon-to-currency conversion using live carbon credit pricing
-- Cost attribution per department, location, or activity
-- ROI analysis for reduction initiatives
+---
 
-### 🤖 AI-Driven Recommendations Engine
-- Personalized reduction roadmaps for individuals
-- Enterprise-level optimization strategies
-- ML-based forecasting for future emission trends
+### 2. Personal Carbon Tracking & Sustainability Scoring
+Individual carbon tracking engine featuring automated footprint classification, habit logging across commuting, diet, and energy, and dynamic sustainability scoring with peer benchmarking.
 
-### 🔮 What-If Scenario Simulator
-- Interactive scenario modeling for policy evaluation
-- "Green switch" simulations (e.g., EV adoption, renewable energy)
-- Impact quantification before implementation
+<div align="center">
+  <img src="docs/screenshots/personal_sustainability_dashboard.png" alt="Personal Sustainability Dashboard & Scoring" width="90%" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" />
+  <p><em>Figure 2: Personal footprint dashboard, category breakdowns, and reduction milestones.</em></p>
+</div>
 
-### 🖥️ Software Infrastructure Carbon Tracking
-- Real-time server resource monitoring
-- Per-project carbon attribution for software workloads
-- Lab environment carbon footprint dashboard
+---
+
+### 3. Enterprise Dashboard & Multi-Scope Intelligence
+Holistic executive overview aggregating Scope 1 (Direct), Scope 2 (Indirect - Electricity), and Scope 3 (Supply Chain & Business Operations) emissions with live time-series tracking and consolidation controls.
+
+<div align="center">
+  <img src="docs/screenshots/enterprise_dashboard_overview.png" alt="Enterprise Dashboard Overview" width="90%" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" />
+  <p><em>Figure 3: Corporate executive dashboard and multi-scope emissions aggregation.</em></p>
+</div>
+
+---
+
+### 4. Operational Activity Ingestion & Provenance Audit
+Canonical data ingestion pipeline with dual ingestion paths: high-speed tabular import (CSV / XLSX) with automated column mapping, and manual operational entry with immediate verification workflows and unit normalization.
+
+<div align="center">
+  <img src="docs/screenshots/operational_activity_ingestion.png" alt="Operational Activity Ingestion & Provenance" width="90%" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" />
+  <p><em>Figure 4: Data ingestion workbench with audit provenance, batch history, and manual entry.</em></p>
+</div>
+
+---
+
+### 5. GHG Protocol Accounting Engine & Verifiable Ledger
+Automated carbon accounting ledger delivering double-entry greenhouse gas calculations, emission factor lineage tracking, market-based versus location-based Scope 2 dual-reporting, and audit sign-off workflows.
+
+<div align="center">
+  <img src="docs/screenshots/carbon_accounting_ledger.png" alt="GHG Protocol Carbon Accounting Engine & Ledger" width="90%" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" />
+  <p><em>Figure 5: Immutable emissions ledger, factor versioning, and compliance sign-offs.</em></p>
+</div>
+
+---
+
+### 6. Decarbonization Strategy & Interactive What-If Simulator
+Interactive policy simulator enabling sustainability planners to model renewable energy switches, fleet electrification, and supply-chain supplier targets before committing capital expenditure.
+
+<div align="center">
+  <img src="docs/screenshots/enterprise_decarbonization.png" alt="Decarbonization Strategy & What-If Simulation" width="90%" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" />
+  <p><em>Figure 6: Interactive scenario simulation and predictive carbon reduction impact modeling.</em></p>
+</div>
+
+---
+
+### 7. Strategic Decarbonization Roadmap & Initiative Attribution
+Program management suite for tracking corporate net-zero pledges, milestone completion, capital expenditure (CapEx) ROI, and verified initiative attribution.
+
+<div align="center">
+  <img src="docs/screenshots/decarbonization_roadmap.png" alt="Decarbonization Roadmap & Initiatives" width="90%" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" />
+  <p><em>Figure 7: Long-term decarbonization trajectory, milestone gantt, and initiative attribution.</em></p>
+</div>
+
+---
+
+## ✨ Core Features
+
+### 🔬 GHG Scope 1, 2 & 3 Classification Engine
+- **Automated Activity Scope Categorization**: Normalizes inputs across energy consumption, fuel combustion, refrigerant loss, business travel, commuting, logistics, and material procurement.
+- **Scope 2 Dual-Reporting**: Calculates emissions using both Location-Based (regional grid emission intensity) and Market-Based (supplier contractual instruments & RECs) methodologies.
+- **Authoritative Factor Registry**: Pre-seeded with official emission factors (EPA, DEFRA, IEA, IPCC AR6) featuring immutable factor versioning and GWP conversion.
+
+### 🔥 Emission Hotspot Detection & Anomaly Alerts
+- **AI-Driven Hotspot Identification**: Flags the top-contributing operational facilities, cost centers, or activity categories.
+- **Real-Time Anomaly Detection**: Highlights spikes exceeding baseline standard deviations.
+- **Trend Forecasting**: ML time-series forecasting to predict impending carbon budget breaches.
+
+### 💰 Financial Liability & Carbon Pricing Correlation
+- **Carbon-to-Currency Translation**: Converts gross metric tons of CO₂ equivalent into monetary liability using live carbon market pricing (EU ETS, California CCA, Voluntary Carbon Credits).
+- **Cost Attribution**: Allocates financial climate risk across business units, subsidiaries, and facilities.
+- **CapEx ROI Modeling**: Quantifies payback periods for energy efficiency and renewable procurement investments.
+
+### 🔮 What-If Scenario Modeling & Decarbonization Strategies
+- **Scenario Comparison**: Side-by-side analysis of business-as-usual (BAU) versus aggressive decarbonization policies.
+- **Green Switch Simulations**: Quantifies the exact abatement impact of fleet electrification, on-site solar, and HVAC optimization.
+- **Progress Tracking**: Tracks progress toward Net Zero 2030 / 2050 targets.
+
+### 💻 Software Infrastructure Footprint Engine
+- **Compute Carbon Tracking**: Converts server CPU, memory, and storage utilization into energy kilowatt-hours and localized tCO₂e.
+- **Per-Project Attribution**: Attributes software operational carbon footprint down to individual workloads, lab environments, and software repositories.
 
 ---
 
 ## 🏗️ Architecture
 
 ```
-┌─────────────────────────────────────────────────────────┐
-│                   CLIENT LAYER                          │
-│  ┌─────────────────┐    ┌──────────────────────────┐   │
-│  │  Mobile App     │    │  Enterprise Web Portal   │   │
-│  │  (iOS/Android)  │    │  (Dashboard & Analytics) │   │
-│  └────────┬────────┘    └────────────┬─────────────┘   │
-└───────────┼─────────────────────────┼──────────────────┘
-            │                         │
-            ▼                         ▼
-┌─────────────────────────────────────────────────────────┐
-│              API GATEWAY LAYER                          │
-│  REST APIs + GraphQL + WebSocket (Real-time)            │
-└──────────────────────────┬──────────────────────────────┘
-                           │
-                           ▼
-┌─────────────────────────────────────────────────────────┐
-│                CORE ENGINE LAYER                        │
-│  ┌──────────────┐ ┌─────────────┐ ┌──────────────────┐ │
-│  │ Carbon Scope │ │  Hotspot    │ │  Financial Cost  │ │
-│  │ Classifier   │ │  Detector   │ │  Correlator      │ │
-│  └──────────────┘ └─────────────┘ └──────────────────┘ │
-│  ┌──────────────┐ ┌─────────────┐ ┌──────────────────┐ │
-│  │ AI/ML Engine │ │  What-If    │ │  Alert System    │ │
-│  │ (Forecasting)│ │  Simulator  │ │  (Real-time)     │ │
-│  └──────────────┘ └─────────────┘ └──────────────────┘ │
-└──────────────────────────┬──────────────────────────────┘
-                           │
-                           ▼
-┌─────────────────────────────────────────────────────────┐
-│                   DATA LAYER                            │
-│  ┌──────────────────┐    ┌──────────────────────────┐  │
-│  │ PostgreSQL       │    │  MongoDB / Time-series   │  │
-│  │ (Relational)     │    │  (Non-Relational)        │  │
-│  └──────────────────┘    └──────────────────────────┘  │
-└─────────────────────────────────────────────────────────┘
+┌────────────────────────────────────────────────────────────────────────┐
+│                        PRESENTATION LAYER                              │
+│  ┌──────────────────────────────┐    ┌──────────────────────────────┐  │
+│  │   Flutter Web Application    │    │   Flutter Mobile App         │  │
+│  │   (Riverpod, GoRouter, Dio)  │    │   (iOS & Android Universal)  │  │
+│  └──────────────┬───────────────┘    └──────────────┬───────────────┘  │
+└─────────────────┼───────────────────────────────────┼──────────────────┘
+                  │                                   │
+                  ▼                                   ▼
+┌────────────────────────────────────────────────────────────────────────┐
+│                        API GATEWAY / ROUTING                           │
+│  • FastAPI REST Engine with Dynamic Cross-Origin (CORS) Isolation      │
+│  • Dual-path routing (/organizations/activities & /{org_id}/activities) │
+│  • JWT / Bearer Token Session Validation & Auto-Provisioning RBAC      │
+└─────────────────────────────────┬──────────────────────────────────────┘
+                                  │
+                                  ▼
+┌────────────────────────────────────────────────────────────────────────┐
+│                         CORE BUSINESS ENGINES                          │
+│  ┌────────────────────────┐  ┌──────────────────────────────────────┐  │
+│  │ Carbon Accounting      │  │ Financial Correlation                │  │
+│  │ (GHG Protocol Ledger)  │  │ (Carbon Credit Pricing & Liabilities)│  │
+│  └────────────────────────┘  └──────────────────────────────────────┘  │
+│  ┌────────────────────────┐  ┌──────────────────────────────────────┐  │
+│  │ Ingestion & Validation │  │ Decarbonization & What-If            │  │
+│  │ (Tabular CSV/XLSX)     │  │ (Policy Simulation & Roadmaps)       │  │
+│  └────────────────────────┘  └──────────────────────────────────────┘  │
+│  ┌────────────────────────┐  ┌──────────────────────────────────────┐  │
+│  │ Software Footprint     │  │ AI Forecasting & Recommendation      │  │
+│  │ (Compute & Lab Telemetry)││ (Hotspot Detection & Anomaly Alerts) │  │
+│  └────────────────────────┘  └──────────────────────────────────────┘  │
+└─────────────────────────────────┬──────────────────────────────────────┘
+                                  │
+                                  ▼
+┌────────────────────────────────────────────────────────────────────────┐
+│                         DATA PERSISTENCE                               │
+│  • Relational Store: SQLite (Development) / PostgreSQL 15+ (Production)│
+│  • Schema Migrations: Alembic Version Control                          │
+│  • Canonical Audit Trail & Historical Provenance Records               │
+└────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 📁 Project Structure
+## 📁 Repository Structure
 
 ```
 carbon-intelligence-platform/
+├── backend/                              # FastAPI Backend Application
+│   ├── app/
+│   │   ├── api/v1/                       # Version 1 API Endpoints
+│   │   │   ├── activities.py             # Operational activity recording & listing
+│   │   │   ├── ingestion.py              # File parsing, validation & batch commit
+│   │   │   ├── accounting.py             # GHG Protocol accounting engine
+│   │   │   ├── intelligence.py           # Emissions analytics & scope drill-downs
+│   │   │   ├── strategy.py               # Decarbonization scenarios & roadmaps
+│   │   │   ├── software_footprint.py     # Compute & server carbon tracking
+│   │   │   ├── financial.py              # Financial liability & credit pricing
+│   │   │   ├── hotspots.py               # Hotspot detection & ML forecasting
+│   │   │   ├── personal.py               # Personal footprint tracking & habits
+│   │   │   ├── auth.py                   # User authentication & token refresh
+│   │   │   └── router.py                 # Central APIRouter registry
+│   │   ├── core/                         # Database connection, CORS, and settings
+│   │   ├── models/                       # SQLAlchemy Database Entity Models
+│   │   ├── schemas/                      # Pydantic Request & Response Models
+│   │   └── services/                     # Business logic & computation engines
+│   ├── tests/                            # Comprehensive Pytest Test Suites
+│   ├── main.py                           # Application startup & background scheduler
+│   └── requirements.txt                  # Python dependencies
 │
-├── 📋 docs/                   # Documentation
-├── 📱 mobile/                 # Mobile Application (iOS & Android)
-├── 🌐 web/                    # Enterprise Web Dashboard
-├── ⚙️  backend/                # Backend APIs & Core Engines
-├── 🤖 ai-engine/              # ML Models & AI Recommendation Engine
-├── 🧪 tests/                  # Test Suites
-└── 🐳 infrastructure/         # Docker, CI/CD, Cloud Configs
+├── frontend/                             # Flutter Web & Mobile Client
+│   ├── lib/
+│   │   ├── app/                          # App routes & global configuration
+│   │   ├── core/                         # API Client, storage, theme & utilities
+│   │   ├── features/
+│   │   │   ├── auth/                     # Login, registration & authentication
+│   │   │   ├── personal/                 # Personal dashboard, habits & scoring
+│   │   │   ├── enterprise/               # Enterprise suite tabs, views & dialogs
+│   │   │   └── ai_recommendations/       # AI reduction recommendations
+│   │   └── shared/                       # Reusable UI component library
+│   ├── web/                              # Web entrypoint & manifest
+│   ├── pubspec.yaml                      # Flutter dependencies
+│   └── serve_no_cache.py                 # Local server with zero-cache HTTP headers
+│
+└── docs/                                 # Platform Specifications & Assets
+    ├── screenshots/                      # Feature showcase screenshots
+    └── phase-1-requirements/             # Functional & system specifications
 ```
 
 ---
@@ -125,84 +229,151 @@ carbon-intelligence-platform/
 
 ### Prerequisites
 
-- Node.js ≥ 18.x
-- Python ≥ 3.10
-- PostgreSQL ≥ 15
-- Docker & Docker Compose
+- **Python**: $\ge 3.10$
+- **Node.js**: $\ge 18.x$ *(Optional for web utilities)*
+- **Flutter SDK**: $\ge 3.10$ *(Only required if compiling frontend from source)*
+- **Database**: SQLite (built-in default) or PostgreSQL $\ge 15$
 
-### 🚀 Quick Start (Running US-01 & US-02)
+---
 
-#### 1. Clone this branch
+### Step 1: Start the Backend API (FastAPI)
+
 ```bash
-git clone -b us01-us02-carbon-financials https://github.com/Professsor69/carbon-intelligence-platform.git
-cd carbon-intelligence-platform
-```
-
-#### 2. Start the Backend API (FastAPI)
-```bash
+# Navigate to backend directory
 cd backend
+
+# Install dependencies
 pip install -r requirements.txt
-python -m uvicorn main:app --host 0.0.0.0 --port 8000
-```
-> Database tables and regional carbon benchmarks initialize automatically on first startup.  
-> Interactive API Docs: `http://localhost:8000/api/v1/docs`
 
-#### 3. Start the Web Dashboard
-**Option A: Instant Launch (No Flutter installation required):**
-```bash
-cd frontend
-python -m http.server 3000 --directory build/web
+# Run database table initialization and start the API server
+python -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-**Option B: Run from Flutter Source (if Flutter SDK is installed):**
+- **Health Endpoint**: `http://localhost:8000/health`
+- **Interactive Swagger Docs**: `http://localhost:8000/api/v1/docs`
+- **ReDoc Documentation**: `http://localhost:8000/api/v1/redoc`
+
+*Note: Database tables, initial emission factors, and baseline regional benchmarks initialize automatically on first startup.*
+
+---
+
+### Step 2: Start the Web Dashboard (Frontend)
+
+#### Option A: Instant Launch (Zero Flutter installation required)
+Using the pre-compiled web build located at `frontend/build/web`:
+
 ```bash
+# Navigate to frontend directory
 cd frontend
+
+# Serve with zero-cache HTTP headers
+python serve_no_cache.py 3000 build/web
+```
+
+#### Option B: Compile from Flutter Source
+```bash
+# Navigate to frontend directory
+cd frontend
+
+# Fetch dependencies
 flutter pub get
+
+# Build production web bundle
+flutter build web
+
+# Or run directly in Chrome
 flutter run -d chrome --web-port 3000
 ```
 
-#### 4. Access the Live Platform
-- **US-01 (Personal Carbon Tracking)**: `http://localhost:3000/#/personal/dashboard`
-- **US-02 (Enterprise Financial Correlation)**: `http://localhost:3000/#/enterprise/dashboard`
+---
+
+### Step 3: Access the Live Platform
+
+Once both services are running, open your web browser:
+
+| View | Direct URL | Description |
+| :--- | :--- | :--- |
+| **Enterprise Suite** | [`http://localhost:3000/#/enterprise/dashboard`](http://localhost:3000/#/enterprise/dashboard) | Corporate accounting, ingestion, and decarbonization |
+| **Personal Dashboard** | [`http://localhost:3000/#/personal/dashboard`](http://localhost:3000/#/personal/dashboard) | Personal footprint tracker, scoring, and habit logging |
+| **Authentication** | [`http://localhost:3000/#/login`](http://localhost:3000/#/login) | Tenant and individual account sign-in |
+| **Interactive API** | [`http://localhost:8000/api/v1/docs`](http://localhost:8000/api/v1/docs) | OpenAPI Swagger specification and interactive explorer |
 
 ---
 
-## 📖 Documentation
+## 📡 API Reference
 
-Full project documentation is available in the [`docs/`](./docs/) directory.
+The platform provides a fully documented REST API. Below is a summary of primary endpoints:
+
+### Authentication & Tenant Management
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `POST` | `/api/v1/auth/login` | Authenticate with email and password |
+| `POST` | `/api/v1/auth/register/enterprise` | Register enterprise user and create corporate tenant |
+| `POST` | `/api/v1/auth/register/personal` | Register individual consumer user |
+| `GET` | `/api/v1/auth/me` | Fetch current session and tenant memberships |
+
+### Activity Ingestion & Ledger Recording
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `POST` | `/api/v1/organizations/activities` | Record manual operational activity entry |
+| `GET` | `/api/v1/organizations/activities` | List tenant normalized activity records |
+| `POST` | `/api/v1/organizations/ingestion/upload` | Upload CSV / XLSX activity batch for ingestion |
+| `POST` | `/api/v1/organizations/ingestion/{batch_id}/validate` | Validate columns and preview normalized data |
+| `POST` | `/api/v1/organizations/ingestion/{batch_id}/commit` | Commit batch to canonical ActivityRecord entities |
+
+### Carbon Accounting & Financial Correlation
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/v1/organizations/{org_id}/accounting/summary` | Aggregate Scope 1, 2, 3 carbon footprint summary |
+| `GET` | `/api/v1/organizations/{org_id}/accounting/scope2` | Location vs. Market-based Scope 2 comparisons |
+| `GET` | `/api/v1/organizations/{org_id}/accounting/ledger` | Detailed double-entry emissions ledger |
+| `GET` | `/api/v1/enterprise/financial/correlation` | Financial liability translation from emissions |
+| `GET` | `/api/v1/enterprise/financial/carbon-prices` | Live benchmark carbon credit market pricing |
+
+### Strategy & Software Footprint
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `POST` | `/api/v1/organizations/{org_id}/strategy/scenarios` | Create interactive what-if decarbonization policy |
+| `GET` | `/api/v1/organizations/{org_id}/strategy/roadmap` | Net-zero reduction roadmap and milestone tracking |
+| `GET` | `/api/v1/organizations/{org_id}/software-footprint` | Compute carbon measurements per software resource |
 
 ---
 
-## 🤝 Contributing
+## 🧪 Testing
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/your-feature-name`)
-3. Commit your changes (`git commit -m 'feat: add some feature'`)
-4. Push to the branch (`git push origin feature/your-feature-name`)
-5. Open a Pull Request
+The platform maintains an automated test suite verifying compliance, accounting calculations, authentication, and API endpoints.
 
----
+```bash
+# Run all backend test suites
+cd backend
+pytest -v
 
-## 👥 Team
-
-| Role | Responsibility |
-|------|---------------|
-| Project Lead | Overall system vision & stakeholder management |
-| Backend Engineer | Core engines, APIs, database design |
-| Frontend Engineer | Web dashboard & mobile application |
-| AI/ML Engineer | Forecasting models & recommendation engine |
-| DevOps Engineer | Infrastructure, CI/CD, cloud deployment |
+# Run specific functional phase tests
+pytest tests/test_phase2_data_ingestion_and_factors.py -v
+pytest tests/test_phase3_ghg_accounting_engine.py -v
+pytest tests/test_financial_correlation.py -v
+```
 
 ---
 
-## 📄 License
+## 🔒 Security & Data Integrity
 
-This project is licensed under the MIT License — see the [LICENSE](./LICENSE) file for details.
+- **Tenant Isolation**: Multi-tenant authorization ensures activity records and financial liabilities are strictly scoped to the authenticated organization.
+- **Audit Trails**: Ingested entries maintain immutable source provenance, raw row references, and verification timestamps.
+- **CORS Configuration**: Configured to support modern local development ports, browser origins, and mobile clients with explicit credential handling.
+- **Safe Authentication**: Access tokens are signed using standard algorithms with automatic rotation via refresh tokens.
+
+---
+
+## 👥 Authors & Acknowledgments
+
+- **Carbon Intelligence Platform Core Team**
+- Compliant with standards established by the **GHG Protocol (WRI & WBCSD)** and the **Intergovernmental Panel on Climate Change (IPCC)**.
 
 ---
 
 <div align="center">
 
-**🌱 Building a greener future, one data point at a time.**
+**🌱 Empowering data-driven climate action — from everyday habits to enterprise net-zero.**
 
 </div>

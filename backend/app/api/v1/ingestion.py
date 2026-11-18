@@ -22,14 +22,20 @@ router = APIRouter()
 
 
 @router.post(
+    "/ingestion/upload",
+    response_model=ImportUploadResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Upload CSV or XLSX activity file for ingestion"
+)
+@router.post(
     "/{org_id}/ingestion/upload",
     response_model=ImportUploadResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Upload CSV or XLSX activity file for ingestion"
 )
 async def upload_ingestion_file(
-    org_id: str,
     file: UploadFile = File(...),
+    org_id: Optional[str] = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
     membership: OrganizationMember = Depends(require_org_member),
@@ -42,6 +48,7 @@ async def upload_ingestion_file(
     ),
 ):
     """Parses tabular file, detects headers, suggests column mappings, and creates an ImportBatch in PREVIEW status."""
+    target_org = membership.organization_id
     content_bytes = await file.read()
     try:
         headers, rows, file_type = parse_tabular_file(file.filename or "upload.csv", content_bytes)
@@ -56,7 +63,7 @@ async def upload_ingestion_file(
 
     batch = IngestionService.create_batch_from_file(
         db=db,
-        organization_id=org_id,
+        organization_id=target_org,
         user_id=current_user.id,
         filename=file.filename or f"upload.{file_type.lower()}",
         file_type=file_type,
@@ -78,14 +85,19 @@ async def upload_ingestion_file(
 
 
 @router.post(
+    "/ingestion/{batch_id}/validate",
+    response_model=ValidationReportResponse,
+    summary="Validate column mappings and detect row errors/duplicates"
+)
+@router.post(
     "/{org_id}/ingestion/{batch_id}/validate",
     response_model=ValidationReportResponse,
     summary="Validate column mappings and detect row errors/duplicates"
 )
 def validate_ingestion_batch(
-    org_id: str,
     batch_id: str,
     payload: ColumnMappingRequest,
+    org_id: Optional[str] = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
     membership: OrganizationMember = Depends(require_org_member),
@@ -98,11 +110,12 @@ def validate_ingestion_batch(
     ),
 ):
     """Executes validation rules on mapped columns and checks for duplicates."""
+    target_org = membership.organization_id
     batch = db.execute(
         select(ImportBatch).where(
             and_(
                 ImportBatch.id == batch_id,
-                ImportBatch.organization_id == org_id
+                ImportBatch.organization_id == target_org
             )
         )
     ).scalars().first()
@@ -141,12 +154,16 @@ def validate_ingestion_batch(
 
 
 @router.post(
+    "/ingestion/{batch_id}/commit",
+    summary="Review and confirm commitment of valid activity records"
+)
+@router.post(
     "/{org_id}/ingestion/{batch_id}/commit",
     summary="Review and confirm commitment of valid activity records"
 )
 def commit_ingestion_batch(
-    org_id: str,
     batch_id: str,
+    org_id: Optional[str] = None,
     payload: Optional[CommitImportRequest] = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -159,11 +176,12 @@ def commit_ingestion_batch(
     ),
 ):
     """Atomically commits all validated records from the batch into canonical ActivityRecord entities."""
+    target_org = membership.organization_id
     batch = db.execute(
         select(ImportBatch).where(
             and_(
                 ImportBatch.id == batch_id,
-                ImportBatch.organization_id == org_id
+                ImportBatch.organization_id == target_org
             )
         )
     ).scalars().first()
@@ -204,7 +222,7 @@ def commit_ingestion_batch(
                 from app.services.accounting_engine import CarbonAccountingEngine
                 CarbonAccountingEngine.process_organization_activities(
                     db=db,
-                    organization_id=org_id,
+                    organization_id=target_org,
                     reporting_period="ALL",
                     include_unverified=False,
                     user_id=current_user.id,
@@ -225,12 +243,16 @@ def commit_ingestion_batch(
 
 
 @router.post(
+    "/ingestion/{batch_id}/cancel",
+    summary="Cancel or reject uncommitted import batch"
+)
+@router.post(
     "/{org_id}/ingestion/{batch_id}/cancel",
     summary="Cancel or reject uncommitted import batch"
 )
 def cancel_ingestion_batch(
-    org_id: str,
     batch_id: str,
+    org_id: Optional[str] = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
     membership: OrganizationMember = Depends(require_org_member),
@@ -241,11 +263,12 @@ def cancel_ingestion_batch(
         )
     ),
 ):
+    target_org = membership.organization_id
     batch = db.execute(
         select(ImportBatch).where(
             and_(
                 ImportBatch.id == batch_id,
-                ImportBatch.organization_id == org_id
+                ImportBatch.organization_id == target_org
             )
         )
     ).scalars().first()
@@ -262,12 +285,17 @@ def cancel_ingestion_batch(
 
 
 @router.get(
+    "/ingestion/history",
+    response_model=List[ImportBatchResponse],
+    summary="List data ingestion import history"
+)
+@router.get(
     "/{org_id}/ingestion/history",
     response_model=List[ImportBatchResponse],
     summary="List data ingestion import history"
 )
 def list_ingestion_history(
-    org_id: str,
+    org_id: Optional[str] = None,
     status_filter: Optional[str] = Query(None, alias="status"),
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
@@ -275,7 +303,8 @@ def list_ingestion_history(
     current_user: User = Depends(get_current_user),
     membership: OrganizationMember = Depends(require_org_member),
 ):
-    query = select(ImportBatch).where(ImportBatch.organization_id == org_id)
+    target_org = membership.organization_id
+    query = select(ImportBatch).where(ImportBatch.organization_id == target_org)
     if status_filter:
         query = query.where(ImportBatch.status == status_filter.upper())
     query = query.order_by(desc(ImportBatch.created_at)).offset(offset).limit(limit)
@@ -283,21 +312,26 @@ def list_ingestion_history(
 
 
 @router.get(
+    "/ingestion/{batch_id}",
+    summary="Get import batch details, errors, and mappings"
+)
+@router.get(
     "/{org_id}/ingestion/{batch_id}",
     summary="Get import batch details, errors, and mappings"
 )
 def get_ingestion_batch_detail(
-    org_id: str,
     batch_id: str,
+    org_id: Optional[str] = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
     membership: OrganizationMember = Depends(require_org_member),
 ):
+    target_org = membership.organization_id
     batch = db.execute(
         select(ImportBatch).where(
             and_(
                 ImportBatch.id == batch_id,
-                ImportBatch.organization_id == org_id
+                ImportBatch.organization_id == target_org
             )
         )
     ).scalars().first()

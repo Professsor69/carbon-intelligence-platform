@@ -75,19 +75,24 @@ def forgot_password(req: ForgotPasswordRequest, db: Session = Depends(get_db)):
 
 
 @router.get("/me", response_model=UserResponse)
-def get_auth_me(current_user: User = Depends(get_current_user)):
+def get_auth_me(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """Introspect authenticated session."""
+    active_memberships = [m for m in current_user.organization_memberships if m.is_active and m.organization]
+    if not active_memberships:
+        from app.api.deps import ensure_user_organization
+        ensure_user_organization(db, current_user)
+        active_memberships = [m for m in current_user.organization_memberships if m.is_active and m.organization]
+
     memberships = []
-    for m in current_user.organization_memberships:
-        if m.is_active:
-            memberships.append(
-                OrgMembershipBrief(
-                    organization_id=m.organization_id,
-                    organization_name=m.organization.name if m.organization else "",
-                    role=m.role,
-                    job_title=m.job_title,
-                )
+    for m in active_memberships:
+        memberships.append(
+            OrgMembershipBrief(
+                organization_id=m.organization_id,
+                organization_name=m.organization.name if m.organization else "",
+                role=m.role,
+                job_title=m.job_title,
             )
+        )
 
     profile_res = None
     if current_user.personal_profile:

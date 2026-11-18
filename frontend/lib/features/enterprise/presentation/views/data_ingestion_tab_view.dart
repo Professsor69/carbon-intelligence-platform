@@ -25,19 +25,21 @@ class _DataIngestionTabViewState extends ConsumerState<DataIngestionTabView> {
     });
   }
 
-  void _loadData() {
-    final user = ref.read(authControllerProvider).user;
+  void _loadData() async {
+    var user = ref.read(authControllerProvider).user;
+    if (user?.memberships.isEmpty ?? true) {
+      await ref.read(authControllerProvider.notifier).checkAuth();
+      user = ref.read(authControllerProvider).user;
+    }
     final orgId = user?.memberships.isNotEmpty == true
         ? user!.memberships.first.organizationId
-        : null;
-    if (orgId != null) {
-      ref
-          .read(enterpriseActivitiesControllerProvider.notifier)
-          .loadActivities(orgId);
-      ref
-          .read(enterpriseActivitiesControllerProvider.notifier)
-          .loadBatches(orgId);
-    }
+        : '';
+    ref
+        .read(enterpriseActivitiesControllerProvider.notifier)
+        .loadActivities(orgId);
+    ref
+        .read(enterpriseActivitiesControllerProvider.notifier)
+        .loadBatches(orgId);
   }
 
   @override
@@ -1182,13 +1184,19 @@ class _DataIngestionTabViewState extends ConsumerState<DataIngestionTabView> {
                       : () async {
                           if (formKey.currentState?.validate() == true) {
                             formKey.currentState?.save();
+                            final activeUser = ref.read(authControllerProvider).user;
+                            final resolvedOrgId = orgId.isNotEmpty
+                                ? orgId
+                                : (activeUser?.memberships.isNotEmpty == true
+                                    ? activeUser!.memberships.first.organizationId
+                                    : '');
                             final success = await ref
                                 .read(
                                   enterpriseActivitiesControllerProvider
                                       .notifier,
                                 )
                                 .createManualActivity(
-                                  orgId: orgId,
+                                  orgId: resolvedOrgId,
                                   data: {
                                     'category': category,
                                     'activity_date': dateStr,
